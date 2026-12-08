@@ -36,6 +36,15 @@ export function SiteFooter() {
         <Link href="/" className="underline hover:text-slate-900">
           Start writing
         </Link>
+        {" · "}
+        <a
+          href="https://t.me/nextnotepad"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-slate-900"
+        >
+          Contact Developer (@nextnotepad)
+        </a>
       </div>
     </footer>
   );

@@ -59,7 +59,7 @@ export function EditorTabs() {
     <div
       role="tablist"
       aria-label="Open editor tabs"
-      className="np-scrollbar flex h-[38px] shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b bg-[var(--np-tab-inactive-bg)] select-none"
+      className="np-scrollbar flex h-9 shrink-0 items-stretch overflow-x-auto overflow-y-hidden border-b bg-[var(--np-tab-inactive-bg)] select-none"
       style={{ borderBottomColor: "var(--np-tab-border)" }}
     >
       <div className="flex items-stretch min-w-0 flex-1 overflow-x-auto no-scrollbar">
@@ -92,7 +92,7 @@ export function EditorTabs() {
       </div>
 
       <div
-        className="flex shrink-0 items-center border-l px-1.5 gap-0.5"
+        className="flex shrink-0 items-center border-l px-2 gap-0.5 bg-[var(--np-tab-inactive-bg)]"
         style={{ borderColor: "var(--np-tab-border)" }}
       >
         {isMarkdown && (

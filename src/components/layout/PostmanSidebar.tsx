@@ -120,7 +120,7 @@ export function CollectionsSidebar() {
         }}
       >
         <div
-          className="flex h-10 shrink-0 items-center justify-between border-b px-2 gap-1.5"
+          className="flex h-9 shrink-0 items-center justify-between border-b px-2 gap-1.5"
           style={{ borderBottomColor: "var(--np-sidebar-border)" }}
         >
           <WorkspaceDropdown variant="sidebar" className="min-w-0 flex-1 text-xs" />
@@ -130,7 +130,7 @@ export function CollectionsSidebar() {
                 type="button"
                 onClick={() => toggleSidebar()}
                 aria-label="Collapse Sidebar (Ctrl+B)"
-                className="text-muted-foreground/60 hover:text-foreground hover:bg-accent/50 flex size-7 shrink-0 items-center justify-center rounded-lg transition-colors cursor-pointer"
+                className="text-muted-foreground hover:text-foreground hover:bg-accent/60 flex size-7 shrink-0 items-center justify-center rounded-md transition-colors cursor-pointer"
               >
                 <PanelLeftClose className="size-3.5" />
               </button>
@@ -142,89 +142,77 @@ export function CollectionsSidebar() {
         </div>
 
         <div
-          className="grid grid-cols-5 gap-0.5 border-b p-1 shrink-0"
-          style={{ borderBottomColor: "var(--np-sidebar-border)" }}
-        >
-          <QuickNavButton
-            icon={FilePlus}
-            label="New File (Ctrl+N)"
-            onClick={() => runAction("file.new")}
-          />
-          <QuickNavButton
-            icon={CalendarDays}
-            label="Today's Note"
-            onClick={() =>
-              void openTodayDailyNote().catch(() =>
-                toast.error("Couldn't open today's daily note."),
-              )
-            }
-          />
-          <QuickNavButton
-            icon={Search}
-            label="Search in Files (Ctrl+Shift+F)"
-            onClick={() => {
-              setActiveBottomTab("search");
-              setBottomPanelVisible(true);
-            }}
-          />
-          <QuickNavButton
-            icon={FolderOpen}
-            label="Import Files (Ctrl+O)"
-            onClick={() => runAction("file.open")}
-          />
-          <QuickNavButton
-            icon={Trash2}
-            label={showTrash ? "Back to Explorer" : `Recycle Bin (${trashCount})`}
-            active={showTrash}
-            badge={trashCount > 0 ? trashCount : undefined}
-            onClick={() => setShowTrash((v) => !v)}
-          />
-        </div>
-
-        <div
           className="flex h-8 shrink-0 items-center justify-between border-b px-2.5"
           style={{ borderBottomColor: "var(--np-sidebar-border)" }}
         >
-          <span className="text-foreground/70 truncate text-[10px] font-bold tracking-wider uppercase">
-            {showTrash ? "Recycle Bin" : "Files"}
+          <span className="text-muted-foreground truncate text-[10.5px] font-semibold tracking-wider uppercase">
+            {showTrash ? "Recycle Bin" : "Explorer"}
           </span>
 
-          {!showTrash && (
-            <div className="flex items-center gap-0.5">
-              <ToolbarButton
-                icon={FilePlus}
-                label="New File inside target"
-                size="compact"
-                onClick={() => createFileAndRename(targetParentId)}
-              />
-              <ToolbarButton
-                icon={FolderPlus}
-                label="New Folder"
-                size="compact"
-                onClick={() => createFolderAndRename(targetParentId)}
-              />
-              <ToolbarButton
-                icon={ChevronsDownUp}
-                label="Collapse All Folders"
-                size="compact"
-                onClick={() => {
-                  for (const node of Object.values(nodes)) {
-                    if (node.type === "folder")
-                      setFolderCollapsed(node.id, true);
+          <div className="flex items-center gap-0.5">
+            {!showTrash && (
+              <>
+                <ToolbarButton
+                  icon={FilePlus}
+                  label="New File (Ctrl+N)"
+                  size="compact"
+                  onClick={() => createFileAndRename(targetParentId)}
+                />
+                <ToolbarButton
+                  icon={FolderPlus}
+                  label="New Folder"
+                  size="compact"
+                  onClick={() => createFolderAndRename(targetParentId)}
+                />
+                <ToolbarButton
+                  icon={CalendarDays}
+                  label="Today's Daily Note"
+                  size="compact"
+                  onClick={() =>
+                    void openTodayDailyNote().catch(() =>
+                      toast.error("Couldn't open today's daily note."),
+                    )
                   }
-                }}
-              />
-            </div>
-          )}
+                />
+                <ToolbarButton
+                  icon={Search}
+                  label="Search in Files (Ctrl+Shift+F)"
+                  size="compact"
+                  onClick={() => {
+                    setActiveBottomTab("search");
+                    setBottomPanelVisible(true);
+                  }}
+                />
+                <ToolbarButton
+                  icon={ChevronsDownUp}
+                  label="Collapse All Folders"
+                  size="compact"
+                  onClick={() => {
+                    for (const node of Object.values(nodes)) {
+                      if (node.type === "folder")
+                        setFolderCollapsed(node.id, true);
+                    }
+                  }}
+                />
+              </>
+            )}
+            <QuickNavButton
+              icon={Trash2}
+              label={showTrash ? "Back to Explorer" : `Recycle Bin (${trashCount})`}
+              active={showTrash}
+              badge={trashCount > 0 ? trashCount : undefined}
+              onClick={() => setShowTrash((v) => !v)}
+            />
+          </div>
         </div>
 
         {!showTrash && (
           <div
-            className="relative flex h-8 shrink-0 items-center border-b px-2 py-1"
+            className="relative flex shrink-0 items-center border-b px-2 py-1.5"
             style={{ borderBottomColor: "var(--np-sidebar-border)" }}
           >
-            <div className="border-border/60 bg-background/70 focus-within:border-primary/40 focus-within:ring-primary/10 relative flex w-full items-center rounded-md border px-1.5 transition-all focus-within:ring-1">
-              <Search className="text-muted-foreground/40 pointer-events-none size-3 shrink-0" />
+            <div className="border-border/70 bg-background/80 focus-within:border-primary/50 focus-within:ring-primary/15 relative flex w-full items-center rounded-md border px-2 transition-all focus-within:ring-1">
+              <Search className="text-muted-foreground/60 pointer-events-none size-3 shrink-0" />
               <Input
                 value={search}
                 onChange={(e) => {
@@ -232,7 +220,7 @@ export function CollectionsSidebar() {
                   setFilterQuery(e.target.value);
                 }}
                 placeholder="Filter files…"
-                className="placeholder:text-muted-foreground/45 h-6 flex-1 border-none bg-transparent pr-4 pl-1.5 text-xs shadow-none focus-visible:ring-0"
+                className="placeholder:text-muted-foreground/60 h-6 flex-1 border-none bg-transparent pr-4 pl-1.5 text-xs shadow-none focus-visible:ring-0"
                 aria-label="Filter files"
               />
               {filterQuery && (
@@ -266,7 +254,13 @@ export function CollectionsSidebar() {
           className="flex h-8 shrink-0 items-center justify-between border-t px-2 text-muted-foreground"
           style={{ borderTopColor: "var(--np-sidebar-border)" }}
         >
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
+            <ToolbarButton
+              icon={FolderOpen}
+              label="Import Files (Ctrl+O)"
+              size="compact"
+              onClick={() => runAction("file.open")}
+            />
             <ToolbarButton
               icon={FileDiff}
               label="Diff Checker"
@@ -280,7 +274,7 @@ export function CollectionsSidebar() {
               onClick={() => runAction("tools.textStats")}
             />
           </div>
-          <div className="flex items-center gap-1">
+          <div className="flex items-center gap-0.5">
             <ToolbarButton
               icon={CommandIcon}
               label="Command Palette (Ctrl+Shift+P)"
@@ -321,10 +315,10 @@ function QuickNavButton({
           aria-label={label}
           onClick={onClick}
           className={cn(
-            "relative flex h-7 items-center justify-center rounded-md transition-colors cursor-pointer outline-none",
+            "relative flex size-6 items-center justify-center rounded-md transition-colors cursor-pointer outline-none",
             active
               ? "bg-primary text-primary-foreground shadow-xs"
-              : "text-muted-foreground/60 hover:text-foreground hover:bg-accent/60",
+              : "text-muted-foreground hover:text-foreground hover:bg-accent/70",
           )}
         >
           <Icon className="size-3.5" />

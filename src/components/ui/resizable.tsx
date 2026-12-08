@@ -35,15 +35,16 @@ function ResizableHandle({
     <ResizablePrimitive.Separator
       data-slot="resizable-handle"
       className={cn(
-        "bg-border/60 focus-visible:ring-ring/30 group relative z-10 flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-none",
-        "aria-[orientation=vertical]:hover:bg-primary/50 aria-[orientation=vertical]:active:bg-primary aria-[orientation=vertical]:h-full aria-[orientation=vertical]:w-px aria-[orientation=vertical]:cursor-col-resize",
-        "aria-[orientation=horizontal]:hover:bg-primary/50 aria-[orientation=horizontal]:active:bg-primary aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:cursor-row-resize",
+        "bg-border/70 focus-visible:ring-ring/30 group relative z-10 flex items-center justify-center transition-colors focus-visible:ring-2 focus-visible:outline-none",
+        "after:absolute after:content-['']",
+        "aria-[orientation=vertical]:hover:bg-primary/60 aria-[orientation=vertical]:active:bg-primary aria-[orientation=vertical]:h-full aria-[orientation=vertical]:w-px aria-[orientation=vertical]:cursor-col-resize aria-[orientation=vertical]:after:inset-y-0 aria-[orientation=vertical]:after:-inset-x-1",
+        "aria-[orientation=horizontal]:hover:bg-primary/60 aria-[orientation=horizontal]:active:bg-primary aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:cursor-row-resize aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:-inset-y-1",
         className,
       )}
       {...props}
     >
       {withHandle && (
-        <div className="bg-muted-foreground/30 hover:bg-primary z-10 flex h-6 w-1 shrink-0 rounded-full opacity-0 shadow-sm transition-[color,opacity] group-hover:opacity-100 aria-[orientation=horizontal]:h-1 aria-[orientation=horizontal]:w-6" />
+        <div className="bg-primary/70 z-10 flex h-7 w-1 shrink-0 rounded-full opacity-0 shadow-xs transition-opacity duration-150 group-hover:opacity-100 group-aria-[orientation=horizontal]:h-1 group-aria-[orientation=horizontal]:w-7" />
       )}
     </ResizablePrimitive.Separator>
   );

@@ -7,6 +7,8 @@ import {
   BookOpen,
   ShieldCheck,
   CircleHelp,
+  Heart,
+  Send,
 } from "lucide-react";
 import { TopMenu } from "./TopMenu";
 import {
@@ -34,6 +36,14 @@ export function HelpMenu() {
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => openDialog("about")}>
         <Info /> About NextNotePad.com
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => openDialog("support")}>
+        <Heart /> Support Developer (UPI)
+      </DropdownMenuItem>
+      <DropdownMenuItem asChild>
+        <a href="https://t.me/nextnotepad" target="_blank" rel="noopener noreferrer">
+          <Send /> Contact Developer (@nextnotepad)
+        </a>
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       {/* Opens in a new tab so the editor and any unsaved work stay put. */}

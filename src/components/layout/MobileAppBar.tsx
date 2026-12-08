@@ -1,10 +1,11 @@
 "use client";
 
-import { BookOpen, ChevronDown, Ellipsis, PanelLeft, PenLine } from "lucide-react";
+import { BookOpen, ChevronDown, Ellipsis, Heart, PanelLeft, PenLine } from "lucide-react";
 import { ToolbarButton } from "./ToolbarButton";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { useUIStore } from "@/store/uiStore";
 import { useAuthStore } from "@/store/authStore";
+import { useDialogStore } from "@/store/dialogStore";
 import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
 import { useActiveFile } from "@/hooks/useActiveFile";
 import { useMobileReadMode } from "@/hooks/useMobileReadMode";
@@ -17,6 +18,7 @@ export function MobileAppBar() {
   const setMobileWorkspaceSheetOpen = useUIStore(
     (s) => s.setMobileWorkspaceSheetOpen,
   );
+  const openDialog = useDialogStore((s) => s.openDialog);
   const authStatus = useAuthStore((s) => s.status);
   const workspaceName = useMultiWorkspaceStore(
     (s) => s.workspaces.find((w) => w.id === s.activeWorkspaceId)?.name,
@@ -78,6 +80,13 @@ export function MobileAppBar() {
             {reading ? "Edit" : "Read"}
           </button>
         )}
+
+        <ToolbarButton
+          icon={Heart}
+          label="Support Developer"
+          onClick={() => openDialog("support")}
+          size="touch"
+        />
 
         <ToolbarButton
           icon={Ellipsis}

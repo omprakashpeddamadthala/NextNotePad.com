@@ -39,9 +39,14 @@ import {
   Printer,
   LayoutTemplate,
   FileClock,
+  Heart,
+  Send,
+  Wrench,
   type LucideIcon,
 } from "lucide-react";
 import { useDialogStore } from "@/store/dialogStore";
+import { useDevToolsStore } from "@/store/devToolsStore";
+import { DEV_TOOLS } from "@/services/devTools/registry";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useLockStore } from "@/store/lockStore";
 import { SHORTCUTS } from "@/lib/constants/shortcuts";
@@ -98,6 +103,20 @@ function buildCommands(): PaletteCommand[] {
       category: "Settings",
       icon: Settings,
       run: () => useDialogStore.getState().openDialog("settings"),
+    },
+    {
+      id: "support-developer",
+      label: "Support Developer (UPI)",
+      category: "Help",
+      icon: Heart,
+      run: () => useDialogStore.getState().openDialog("support"),
+    },
+    {
+      id: "contact-developer-telegram",
+      label: "Contact Developer (@nextnotepad on Telegram)",
+      category: "Help",
+      icon: Send,
+      run: () => window.open("https://t.me/nextnotepad", "_blank", "noopener,noreferrer"),
     },
     {
       id: "lock-application",
@@ -477,6 +496,20 @@ function buildCommands(): PaletteCommand[] {
       category: "Theme",
       icon: Palette,
       run: () => useSettingsStore.getState().setTheme(id),
+    })),
+    {
+      id: "devtools-hub",
+      label: "Open Developer Tools Hub (45+ Tools)",
+      category: "Developer",
+      icon: Wrench,
+      run: () => useDevToolsStore.getState().openHub(null),
+    },
+    ...DEV_TOOLS.map((tool) => ({
+      id: `devtool-${tool.id}`,
+      label: `Dev Tool: ${tool.title}`,
+      category: "Developer",
+      icon: Wrench,
+      run: () => useDevToolsStore.getState().openHub(tool.id),
     })),
   ];
 

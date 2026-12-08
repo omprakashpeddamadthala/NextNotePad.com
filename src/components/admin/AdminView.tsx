@@ -9,6 +9,7 @@ import {
   ChevronRight,
   Users as UsersIcon,
   Bot,
+  Heart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -31,6 +32,7 @@ import { useAuthStore } from "@/store/authStore";
 import { fetchJson, jsonBody } from "@/lib/api/fetchJson";
 import { cn } from "@/lib/utils";
 import { AdminAiConfigSection } from "./AdminAiConfigSection";
+import { AdminSupportSection } from "./AdminSupportSection";
 
 interface AdminUserDto {
   id: string;
@@ -117,7 +119,7 @@ export function AdminView() {
           <span className="font-semibold text-xs tracking-tight">Admin Panel</span>
         </div>
 
-        <div className="flex items-center gap-1">
+        <div className="flex items-center gap-1 overflow-x-auto no-scrollbar">
           <button
             type="button"
             onClick={() => setSection("users")}
@@ -157,6 +159,20 @@ export function AdminView() {
             <Bot className="size-3.5" />
             <span>AI Configuration</span>
           </button>
+
+          <button
+            type="button"
+            onClick={() => setSection("support")}
+            className={cn(
+              "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
+              activeSection === "support"
+                ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+            )}
+          >
+            <Heart className="size-3.5" />
+            <span>Support &amp; UPI</span>
+          </button>
         </div>
 
         <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1">
@@ -170,6 +186,8 @@ export function AdminView() {
       <div className="np-scrollbar bg-background h-full overflow-auto px-6 py-4">
         {activeSection === "ai-config" ? (
           <AdminAiConfigSection />
+        ) : activeSection === "support" ? (
+          <AdminSupportSection />
         ) : (
           <div className="space-y-4">
             <div className="flex items-center justify-between gap-3">
@@ -226,7 +244,7 @@ export function AdminView() {
                       u.isBootstrapAdmin || savingId === u.id;
                     const blockControlLocked = isSelf || u.isBootstrapAdmin;
                     return (
-                      <tr key={u.id}>
+                      <tr key={u.id} className="hover:bg-muted/35 transition-colors">
                         <td className="px-3 py-2">
                           <div className="flex min-w-0 items-center gap-2">
                             {u.avatarUrl ? (

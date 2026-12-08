@@ -71,6 +71,18 @@ const AboutDialog = dynamic(
     ssr: false,
   },
 );
+const SupportDialog = dynamic(
+  () => import("@/components/dialogs/SupportDialog").then((m) => m.SupportDialog),
+  {
+    ssr: false,
+  },
+);
+const DevToolsDialog = dynamic(
+  () => import("@/components/devTools/DevToolsDialog").then((m) => m.DevToolsDialog),
+  {
+    ssr: false,
+  },
+);
 const ExportImportDialog = dynamic(
   () =>
     import("@/components/dialogs/ExportImportDialog").then(
@@ -277,6 +289,8 @@ export function AppShell() {
       <QuickOpenDialog />
       <CommandPalette />
       <AboutDialog />
+      <SupportDialog />
+      <DevToolsDialog />
       <ExportImportDialog />
       <WorkspaceStatsDialog />
       <TemplatesDialog />

@@ -198,9 +198,14 @@
   box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.5);
 }
 
-/* ── Editor welcome compat ─────────────────────────────────────────────────── */
+/* ── Editor welcome backdrop ───────────────────────────────────────────────── */
 .socratix-bg {
   background-color: var(--background);
+  background-image: radial-gradient(
+    ellipse 80% 45% at 50% 0%,
+    color-mix(in srgb, var(--primary) 6%, transparent),
+    transparent 70%
+  );
 }
 
 /* ── Subtle hover/active glow ──────────────────────────────────────────────── */
@@ -284,45 +289,43 @@
   overflow: hidden;
 }
 
-/* ── Search pill — rounded, distinctive ────────────────────────────────────── */
+/* ── Search pill — crisp command palette trigger ───────────────────────────── */
 .np-search-pill {
-  background: var(--np-search-pill-bg);
+  background: color-mix(in srgb, var(--np-search-pill-bg) 85%, var(--muted) 15%);
   border: 1px solid var(--np-search-pill-border);
-  border-radius: 9999px;
+  border-radius: 8px;
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .np-search-pill:hover {
-  background: color-mix(in srgb, var(--np-search-pill-bg) 60%, var(--primary) 5%);
-  border-color: color-mix(in srgb, var(--primary) 25%, var(--np-search-pill-border));
+  background: var(--np-search-pill-bg);
+  border-color: color-mix(in srgb, var(--primary) 35%, var(--np-search-pill-border));
 }
 
 .np-search-pill:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 3px var(--np-search-pill-focus);
+  box-shadow: 0 0 0 2px var(--np-search-pill-focus);
 }
 
-/* ── Unique Tab styling — no hard rectangles ───────────────────────────────── */
+/* ── Sleek IDE Tab styling ─────────────────────────────────────────────────── */
 .np-tab {
   position: relative;
-  border-radius: 8px 8px 0 0;
+  border-radius: 0;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .np-tab-active {
   background: var(--np-tab-active-bg);
-  box-shadow: 0 -1px 6px -2px rgba(0, 0, 0, 0.06);
 }
 
-/* Active tab indicator — warm gradient bar at bottom */
+/* Active tab indicator — crisp top accent bar */
 .np-tab-active::after {
   content: "";
   position: absolute;
-  bottom: 0;
-  left: 8px;
-  right: 8px;
+  top: 0;
+  left: 0;
+  right: 0;
   height: 2px;
-  border-radius: 2px 2px 0 0;
   background: var(--primary);
 }
 

@@ -27,10 +27,13 @@ import {
   BarChart3,
   ChevronDown,
   Shield,
+  Wrench,
+  ExternalLink,
   type LucideIcon,
 } from "lucide-react";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { useUIStore } from "@/store/uiStore";
+import { useDevToolsStore } from "@/store/devToolsStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { toast } from "sonner";
@@ -84,7 +87,7 @@ export function ToolsNavRail() {
       }}
     >
       <div
-        className="flex h-10 shrink-0 items-center justify-between border-b px-3"
+        className="flex h-9 shrink-0 items-center justify-between border-b px-3"
         style={{ borderBottomColor: "var(--np-sidebar-border)" }}
       >
         <div className="flex items-center gap-2">
@@ -109,6 +112,18 @@ export function ToolsNavRail() {
         className="border-b px-2.5 py-2 shrink-0"
         style={{ borderBottomColor: "var(--np-sidebar-border)" }}
       >
+        <button
+          type="button"
+          onClick={() => useDevToolsStore.getState().openHub(null)}
+          className="mb-2 flex w-full items-center justify-between gap-2 rounded-lg border border-primary/25 bg-primary/10 px-2.5 py-1.5 text-xs font-semibold text-primary transition-colors hover:bg-primary/15 cursor-pointer"
+        >
+          <span className="flex items-center gap-1.5">
+            <Wrench className="size-3.5" />
+            All Developer Tools Hub
+          </span>
+          <ExternalLink className="size-3 opacity-75" />
+        </button>
+
         <div className="border-border/60 bg-background/70 focus-within:border-primary/40 focus-within:ring-primary/10 relative flex w-full items-center rounded-lg border px-2 transition-all focus-within:ring-1">
           <Search className="text-muted-foreground/40 pointer-events-none size-3 shrink-0" />
           <Input
