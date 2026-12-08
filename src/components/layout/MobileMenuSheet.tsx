@@ -22,6 +22,9 @@ import {
   Focus,
   FileClock,
   ListTree,
+  Heart,
+  Send,
+  Wrench,
 } from "lucide-react";
 import {
   Sheet,
@@ -44,6 +47,7 @@ import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { useUIStore } from "@/store/uiStore";
 import { useAuthStore } from "@/store/authStore";
 import { useDialogStore } from "@/store/dialogStore";
+import { useDevToolsStore } from "@/store/devToolsStore";
 import { useLockStore } from "@/store/lockStore";
 import { useLockDialogStore } from "@/store/lockDialogStore";
 import { useExplorerSelectionStore } from "@/store/explorerSelectionStore";
@@ -263,12 +267,32 @@ export function MobileMenuSheet() {
               onClick={() => run(() => openDialog("settings"))}
             />
             <MenuRow
+              icon={Wrench}
+              label="Developer tools hub"
+              hint="JSON, Regex, JWT, cURL, Cron, Subnet & more"
+              onClick={() => run(() => useDevToolsStore.getState().openHub(null))}
+            />
+            <MenuRow
               icon={Command}
               label="All commands"
               hint="Search every action and tool"
               onClick={() => run(() => openDialog("commandPalette"))}
             />
             <MenuRow icon={Lock} label="Lock app" onClick={() => run(lockApp)} />
+            <MenuRow
+              icon={Heart}
+              label="Support developer"
+              hint="Pay via UPI or contact on Telegram"
+              onClick={() => run(() => openDialog("support"))}
+            />
+            <MenuRow
+              icon={Send}
+              label="Contact developer"
+              hint="@nextnotepad on Telegram"
+              onClick={() =>
+                run(() => window.open("https://t.me/nextnotepad", "_blank", "noopener,noreferrer"))
+              }
+            />
             <MenuRow
               icon={Info}
               label="About"

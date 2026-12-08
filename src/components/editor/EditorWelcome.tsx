@@ -19,6 +19,8 @@ import {
   Sparkles,
   ShieldCheck,
   CheckCircle2,
+  Heart,
+  Send,
 } from "lucide-react";
 import { toast } from "sonner";
 import { getFileIcon } from "@/lib/fileIcons";
@@ -28,6 +30,7 @@ import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useDialogStore } from "@/store/dialogStore";
 import { useAuthStore } from "@/store/authStore";
+import { useDevToolsStore } from "@/store/devToolsStore";
 import { openFileForUser } from "@/services/openFile";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { APP_BRAND } from "@/lib/constants/branding";
@@ -118,10 +121,10 @@ export function EditorWelcome() {
     },
     {
       icon: Wrench,
-      title: "Developer Text Tools",
-      description: "Built-in JSON Formatter, Base64 encoder, Hash generator, URL tools & Markdown preview.",
-      badge: "Built-in",
-      action: () => openDialog("commandPalette"),
+      title: "Developer Tools Hub",
+      description: "45+ browser-local tools: JSON/YAML/XML/SQL, Regex, JWT, cURL, Cron, Subnet & Color.",
+      badge: "45+ Tools",
+      action: () => useDevToolsStore.getState().openHub(null),
     },
     {
       icon: Search,
@@ -281,6 +284,32 @@ export function EditorWelcome() {
                   100% in-browser persistence. Zero tracking, zero telemetry.
                 </p>
               </div>
+            </div>
+
+            <div className="rounded-xl border border-border/60 bg-card p-3 space-y-2.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-semibold text-foreground flex items-center gap-1.5">
+                  <Heart className="size-3.5 text-rose-500" />
+                  Support &amp; Contact
+                </span>
+                <a
+                  href="https://t.me/nextnotepad"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 text-[11px] font-mono text-sky-500 hover:underline"
+                >
+                  <Send className="size-3" />
+                  @nextnotepad
+                </a>
+              </div>
+              <button
+                type="button"
+                onClick={() => openDialog("support")}
+                className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-500 transition-colors hover:bg-rose-500/15 cursor-pointer"
+              >
+                <Heart className="size-3.5" />
+                Support Developer via UPI
+              </button>
             </div>
           </div>
 

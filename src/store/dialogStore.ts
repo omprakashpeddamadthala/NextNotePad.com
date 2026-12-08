@@ -7,7 +7,8 @@ type DialogName =
   | "about"
   | "exportImport"
   | "workspaceStats"
-  | "templates";
+  | "templates"
+  | "support";
 
 interface DialogState {
   open: Record<DialogName, boolean>;
@@ -27,6 +28,7 @@ const initialOpen: Record<DialogName, boolean> = {
   exportImport: false,
   workspaceStats: false,
   templates: false,
+  support: false,
 };
 
 export const useDialogStore = create<DialogState & DialogActions>()((set) => ({

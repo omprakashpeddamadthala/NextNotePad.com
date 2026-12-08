@@ -27,6 +27,7 @@ import {
   WrapText,
   RotateCcw,
   Shield,
+  Wrench,
 } from "lucide-react";
 import { TopMenu } from "./TopMenu";
 import {
@@ -38,6 +39,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { useDialogStore } from "@/store/dialogStore";
+import { useDevToolsStore } from "@/store/devToolsStore";
 import {
   CASE_CONVERTER_OPTIONS,
   HASH_ALGORITHMS,
@@ -47,6 +49,10 @@ import { VoiceDictationButton } from "@/components/editor/VoiceDictationButton";
 export function ToolsMenu() {
   return (
     <TopMenu label="Tools">
+      <DropdownMenuItem onSelect={() => useDevToolsStore.getState().openHub(null)}>
+        <Wrench /> Developer Tools Hub (45+ Tools)…
+      </DropdownMenuItem>
+      <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => runAction("tools.ai.fixGrammar")}>
         <Sparkles /> Fix Grammar &amp; Spelling (AI)
       </DropdownMenuItem>

@@ -1,7 +1,8 @@
 "use client";
 
-import { ExternalLink } from "lucide-react";
+import { ExternalLink, Heart, Send } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { useDialogStore } from "@/store/dialogStore";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { APP_BRAND } from "@/lib/constants/branding";
@@ -54,6 +55,36 @@ export function AboutDialog() {
               <div className="text-muted-foreground/60 text-[10px] uppercase tracking-wide font-semibold">Storage</div>
               <div className="text-foreground font-medium mt-0.5">IndexedDB · Google Drive</div>
             </div>
+          </div>
+
+          <div className="flex items-center gap-2 pt-1">
+            <Button
+              type="button"
+              size="sm"
+              className="flex-1 gap-1.5 text-xs cursor-pointer"
+              onClick={() => {
+                setDialogOpen("about", false);
+                useDialogStore.getState().openDialog("support");
+              }}
+            >
+              <Heart className="size-3.5" />
+              Support via UPI
+            </Button>
+            <Button
+              asChild
+              size="sm"
+              variant="outline"
+              className="flex-1 gap-1.5 text-xs"
+            >
+              <a
+                href="https://t.me/nextnotepad"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Send className="size-3.5" />
+                @nextnotepad
+              </a>
+            </Button>
           </div>
         </div>
 

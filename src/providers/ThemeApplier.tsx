@@ -17,8 +17,8 @@ export function ThemeApplier() {
     root.setAttribute("data-np-theme", theme.id);
 
     const mutedFg = chrome.isDark
-      ? "rgba(148, 163, 184, 0.9)"
-      : "rgba(100, 116, 139, 0.9)";
+      ? "rgba(160, 170, 186, 0.92)"
+      : "rgba(92, 104, 122, 0.95)";
 
     const shadcnVars: Record<string, string> = {
       "--background": chrome.background,
@@ -41,13 +41,22 @@ export function ThemeApplier() {
     };
 
     const railBg = chrome.isDark
-      ? `color-mix(in srgb, ${chrome.toolbarBackground} 85%, black 15%)`
-      : `color-mix(in srgb, ${chrome.toolbarBackground} 92%, black 8%)`;
+      ? `color-mix(in srgb, ${chrome.panel} 94%, ${chrome.background} 6%)`
+      : `color-mix(in srgb, ${chrome.panel} 96%, ${chrome.background} 4%)`;
+
+    const statusBarBorder = chrome.isDark
+      ? "rgba(255, 255, 255, 0.08)"
+      : "rgba(15, 23, 42, 0.1)";
+    const statusBarHover = chrome.isDark
+      ? "rgba(255, 255, 255, 0.08)"
+      : "rgba(15, 23, 42, 0.06)";
 
     const chromeVars: Record<string, string> = {
       "--np-toolbar-bg": chrome.toolbarBackground,
       "--np-statusbar-bg": chrome.statusBarBackground,
       "--np-statusbar-fg": chrome.statusBarForeground,
+      "--np-statusbar-border": statusBarBorder,
+      "--np-statusbar-hover": statusBarHover,
       "--np-tab-active-bg": chrome.tabActiveBackground,
       "--np-tab-inactive-bg": chrome.tabInactiveBackground,
       "--np-tab-border": chrome.tabBorder,

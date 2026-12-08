@@ -171,11 +171,11 @@ export function TreeNode({ node, depth }: TreeNodeProps) {
             }}
             style={{ paddingLeft: `${depth * 12 + 6}px` }}
             className={cn(
-              "group/item relative flex h-full w-full items-center gap-1 rounded-md pr-1.5 text-left text-[13px] transition-[color,background-color] duration-100 outline-none",
+              "group/item relative flex h-full w-full items-center gap-1.5 rounded-md pr-2 text-left text-[12.5px] transition-[color,background-color] duration-100 outline-none cursor-pointer",
               "hover:bg-accent/70 hover:text-foreground focus-visible:ring-ring/20 focus-visible:ring-1",
               isSelected
-                ? "bg-primary/10 text-primary before:bg-primary font-medium before:absolute before:top-1.5 before:bottom-1.5 before:left-0 before:w-[2.5px] before:rounded-full"
-                : "text-foreground/80",
+                ? "bg-primary/12 text-primary before:bg-primary font-medium before:absolute before:top-1 before:bottom-1 before:left-0 before:w-[2.5px] before:rounded-full"
+                : "text-foreground/85",
               isDropHighlighted &&
                 "ring-1 ring-primary/50 ring-inset",
               node.hidden && "italic opacity-45",
@@ -183,9 +183,9 @@ export function TreeNode({ node, depth }: TreeNodeProps) {
           >
             {isFolder ? (
               isCollapsed ? (
-                <ChevronRight className="text-muted-foreground/50 size-3 shrink-0" />
+                <ChevronRight className="text-muted-foreground/70 size-3 shrink-0" />
               ) : (
-                <ChevronDown className="text-muted-foreground/50 size-3 shrink-0" />
+                <ChevronDown className="text-muted-foreground/70 size-3 shrink-0" />
               )
             ) : (
               <span className="size-3 shrink-0" />
@@ -197,8 +197,10 @@ export function TreeNode({ node, depth }: TreeNodeProps) {
                   : FolderOpen
                 : getFileIcon(node.name),
               {
-                className:
-                  "size-3.5 shrink-0 opacity-70 transition-opacity group-hover/item:opacity-100",
+                className: cn(
+                  "size-3.5 shrink-0 transition-opacity group-hover/item:opacity-100",
+                  isFolder ? "text-amber-500/85" : "opacity-80",
+                ),
               },
             )}
             {isRenaming ? (

@@ -26,8 +26,8 @@ function Segment({
       type={onClick ? "button" : undefined}
       title={title}
       onClick={onClick}
-      className={`flex h-full items-center border-l border-white/8 px-2.5 font-mono text-[11px] tabular-nums transition-colors ${
-        onClick ? "cursor-pointer hover:bg-white/8 active:bg-white/12 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-white/25" : ""
+      className={`flex h-full items-center border-l border-[var(--np-statusbar-border)] px-2.5 font-mono text-[11px] tabular-nums transition-colors ${
+        onClick ? "cursor-pointer hover:bg-[var(--np-statusbar-hover)] focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-ring" : ""
       } ${className ?? ""}`}
     >
       {children}
@@ -39,7 +39,7 @@ function ApiActivitySegment() {
   const visible = useApiActivityStore((s) => s.visible);
   if (!visible) return null;
   return (
-    <Segment className="bg-primary/30 text-white font-medium">
+    <Segment className="bg-primary/20 text-primary font-medium">
       <span className="flex items-center gap-1.5">
         <Loader2 className="size-3 animate-spin opacity-90" />
         Syncing…
@@ -70,7 +70,7 @@ export function StatusBar() {
     <div
       role="status"
       aria-label="Status bar"
-      className="np-statusbar-gradient flex h-6.5 shrink-0 items-center border-t border-white/8 text-[11px] text-[var(--np-statusbar-fg)] select-none"
+      className="np-statusbar-gradient flex h-6.5 shrink-0 items-center border-t border-[var(--np-statusbar-border)] text-[11px] text-[var(--np-statusbar-fg)] select-none"
     >
       <Segment
         onClick={() => openDialog("workspaceStats")}

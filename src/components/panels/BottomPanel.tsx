@@ -13,7 +13,7 @@ export function BottomPanel() {
   return (
     <div className="bg-background flex h-full flex-col">
       <div
-        className="flex h-10 shrink-0 items-center border-b bg-[var(--np-tab-inactive-bg)]/70"
+        className="flex h-9 shrink-0 items-center border-b bg-[var(--np-tab-inactive-bg)]"
         style={{ borderBottomColor: "var(--np-tab-border)" }}
       >
         <button

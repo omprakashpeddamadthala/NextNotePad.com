@@ -1,0 +1,511 @@
+"use client";
+
+import { useEffect, useMemo } from "react";
+import {
+  ArrowLeft,
+  ChevronRight,
+  Clock,
+  Search,
+  Sparkles,
+  Star,
+  Wrench,
+  X,
+} from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import {
+  DEV_TOOLS,
+  DEV_TOOL_CATEGORIES,
+  getDevToolById,
+  type DevToolDef,
+} from "@/services/devTools/registry";
+import { useDevToolsStore } from "@/store/devToolsStore";
+import { runAction } from "@/services/shortcuts/actionRegistry";
+import { cn } from "@/lib/utils";
+import { TransformToolPanel } from "./TransformToolPanel";
+import {
+  ChmodPanel,
+  CronHelperPanel,
+  CurlConverterPanel,
+  JwtPanel,
+  KeyPairPanel,
+  RegexTesterPanel,
+  SubnetCalculatorPanel,
+  TimestampPanel,
+  TotpPanel,
+  UuidNanoIdPanel,
+} from "./InteractivePanelsPrimary";
+import {
+  BrowserUaInspectorPanel,
+  ColorContrastPanel,
+  CommitBranchPanel,
+  CssUnitsClampPanel,
+  GitignorePanel,
+  JsonPathPanel,
+  MockDataPanel,
+  NumberBasePanel,
+  ReferenceDirectoryPanel,
+  SemverGithubPanel,
+  UrlInspectorPanel,
+  WebSandboxPanel,
+} from "./InteractivePanelsSecondary";
+
+function renderPanel(tool: DevToolDef, onCloseModal?: () => void) {
+  if (tool.kind === "transform") {
+    return <TransformToolPanel key={tool.id} tool={tool} />;
+  }
+  if (tool.kind === "action" && tool.editorActionId) {
+    return (
+      <div className="rounded-xl border bg-muted/25 p-6 text-center space-y-3">
+        <p className="text-sm font-semibold">{tool.title}</p>
+        <p className="text-xs text-muted-foreground max-w-md mx-auto">
+          {tool.description}
+        </p>
+        <Button
+          type="button"
+          size="sm"
+          onClick={() => {
+            onCloseModal?.();
+            runAction(tool.editorActionId!);
+          }}
+          className="cursor-pointer"
+        >
+          Open {tool.title}
+        </Button>
+      </div>
+    );
+  }
+
+  switch (tool.id) {
+    case "regex-tester":
+      return <RegexTesterPanel />;
+    case "jwt-decoder":
+      return <JwtPanel />;
+    case "curl-converter":
+      return <CurlConverterPanel />;
+    case "subnet-calculator":
+      return <SubnetCalculatorPanel />;
+    case "cron-helper":
+      return <CronHelperPanel />;
+    case "timestamp-converter":
+      return <TimestampPanel />;
+    case "uuid-nanoid-generator":
+      return <UuidNanoIdPanel />;
+    case "totp-generator":
+      return <TotpPanel />;
+    case "key-pair-generator":
+      return <KeyPairPanel />;
+    case "chmod-calculator":
+      return <ChmodPanel />;
+    case "json-path":
+      return <JsonPathPanel />;
+    case "mock-data-generator":
+      return <MockDataPanel />;
+    case "number-base-converter":
+      return <NumberBasePanel />;
+    case "url-inspector":
+      return <UrlInspectorPanel />;
+    case "browser-ua-inspector":
+      return <BrowserUaInspectorPanel />;
+    case "gitignore-builder":
+      return <GitignorePanel />;
+    case "conventional-commit":
+      return <CommitBranchPanel />;
+    case "semver-github-parser":
+      return <SemverGithubPanel />;
+    case "color-contrast-tool":
+      return <ColorContrastPanel />;
+    case "css-units-clamp":
+      return <CssUnitsClampPanel />;
+    case "web-sandbox-playground":
+      return <WebSandboxPanel />;
+    case "http-status-codes":
+    case "http-headers-ref":
+    case "mime-types-lookup":
+    case "git-commands-ref":
+    case "ascii-table":
+    case "keyboard-inspector":
+      return <ReferenceDirectoryPanel toolId={tool.id} />;
+    default:
+      return null;
+  }
+}
+
+function ToolCard({
+  tool,
+  isFav,
+  onSelect,
+  onToggleFavorite,
+}: {
+  tool: DevToolDef;
+  isFav: boolean;
+  onSelect: () => void;
+  onToggleFavorite: () => void;
+}) {
+  return (
+    <div className="group relative flex flex-col justify-between rounded-xl border border-border/70 bg-card/80 p-3.5 transition-all duration-150 hover:border-primary/40 hover:shadow-sm">
+      <button
+        type="button"
+        onClick={onSelect}
+        className="text-left space-y-1.5 cursor-pointer outline-none"
+      >
+        <div className="flex items-center justify-between gap-2 pr-6">
+          <span className="rounded-md border border-border/70 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary">
+            {tool.badge}
+          </span>
+        </div>
+        <h3 className="text-[13px] font-semibold text-foreground group-hover:text-primary transition-colors leading-snug">
+          {tool.title}
+        </h3>
+        <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
+          {tool.description}
+        </p>
+      </button>
+
+      <button
+        type="button"
+        onClick={(e) => {
+          e.stopPropagation();
+          onToggleFavorite();
+        }}
+        aria-label={isFav ? `Remove ${tool.title} from favorites` : `Favorite ${tool.title}`}
+        className={cn(
+          "absolute top-3 right-3 rounded-md p-1 transition-colors cursor-pointer",
+          isFav
+            ? "text-amber-500 hover:bg-amber-500/10"
+            : "text-muted-foreground/40 hover:text-amber-500 hover:bg-accent",
+        )}
+      >
+        <Star className={cn("size-3.5", isFav && "fill-current")} />
+      </button>
+
+      <div className="mt-2.5 flex items-center justify-end">
+        <button
+          type="button"
+          onClick={onSelect}
+          className="inline-flex items-center gap-0.5 text-[11px] font-medium text-muted-foreground group-hover:text-primary transition-colors cursor-pointer"
+        >
+          Open <ChevronRight className="size-3" />
+        </button>
+      </div>
+    </div>
+  );
+}
+
+export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void }) {
+  const activeToolId = useDevToolsStore((s) => s.activeToolId);
+  const category = useDevToolsStore((s) => s.category);
+  const searchQuery = useDevToolsStore((s) => s.searchQuery);
+  const favorites = useDevToolsStore((s) => s.favorites);
+  const recentToolIds = useDevToolsStore((s) => s.recentToolIds);
+
+  const selectTool = useDevToolsStore((s) => s.selectTool);
+  const setCategory = useDevToolsStore((s) => s.setCategory);
+  const setSearchQuery = useDevToolsStore((s) => s.setSearchQuery);
+  const toggleFavorite = useDevToolsStore((s) => s.toggleFavorite);
+  const hydratePrefs = useDevToolsStore((s) => s.hydratePrefs);
+
+  useEffect(() => {
+    hydratePrefs();
+  }, [hydratePrefs]);
+
+  const activeTool = useMemo(() => getDevToolById(activeToolId), [activeToolId]);
+
+  const filteredTools = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    return DEV_TOOLS.filter((tool) => {
+      if (category !== "all" && tool.category !== category) return false;
+      if (!q) return true;
+      return (
+        tool.title.toLowerCase().includes(q) ||
+        tool.description.toLowerCase().includes(q) ||
+        tool.badge.toLowerCase().includes(q) ||
+        tool.keywords.some((k) => k.includes(q))
+      );
+    });
+  }, [category, searchQuery]);
+
+  const favoriteTools = useMemo(
+    () => favorites.map((id) => getDevToolById(id)).filter((t): t is DevToolDef => Boolean(t)),
+    [favorites],
+  );
+
+  const recentTools = useMemo(
+    () => recentToolIds.map((id) => getDevToolById(id)).filter((t): t is DevToolDef => Boolean(t)),
+    [recentToolIds],
+  );
+
+  const categoryCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: DEV_TOOLS.length };
+    for (const tool of DEV_TOOLS) {
+      counts[tool.category] = (counts[tool.category] ?? 0) + 1;
+    }
+    return counts;
+  }, []);
+
+  if (activeTool) {
+    const isFav = favorites.includes(activeTool.id);
+    return (
+      <div className="flex h-full flex-col overflow-hidden">
+        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-card/60 px-4 sm:px-6 py-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => selectTool(null)}
+              className="h-7 gap-1 text-xs shrink-0 cursor-pointer"
+            >
+              <ArrowLeft className="size-3.5" />
+              All Tools
+            </Button>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2">
+                <h2 className="text-sm sm:text-base font-semibold truncate">
+                  {activeTool.title}
+                </h2>
+                <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary shrink-0">
+                  {activeTool.badge}
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground truncate">
+                {activeTool.description}
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-1.5 shrink-0">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              onClick={() => toggleFavorite(activeTool.id)}
+              className="h-7 gap-1 text-xs cursor-pointer"
+            >
+              <Star className={cn("size-3.5", isFav && "fill-amber-500 text-amber-500")} />
+              {isFav ? "Favorited" : "Favorite"}
+            </Button>
+            {onCloseModal && (
+              <Button
+                type="button"
+                size="icon"
+                variant="ghost"
+                onClick={onCloseModal}
+                className="size-7 cursor-pointer"
+                aria-label="Close Developer Tools"
+              >
+                <X className="size-4" />
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <div className="np-scrollbar flex-1 overflow-y-auto p-4 sm:p-6">
+          {renderPanel(activeTool, onCloseModal)}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="flex h-full flex-col overflow-hidden">
+      <div className="shrink-0 border-b border-border/70 bg-card/60 px-4 sm:px-6 py-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/12 text-amber-500 ring-1 ring-amber-500/25">
+              <Wrench className="size-4.5" />
+            </div>
+            <div>
+              <div className="flex items-center gap-2">
+                <h2 className="text-base font-semibold tracking-tight">Developer Tools Hub</h2>
+                <span className="rounded-full border border-border/70 bg-muted px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                  {DEV_TOOLS.length} tools · 100% browser-local
+                </span>
+              </div>
+              <p className="text-xs text-muted-foreground">
+                Formatters, encoders, regex, JWT, cURL, CIDR subnetting, cron, colors &amp; references — zero uploads
+              </p>
+            </div>
+          </div>
+
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <div className="relative flex-1 sm:w-72">
+              <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Input
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="Search tools (jwt, json, regex, curl, cron)…"
+                className="h-8 pl-8 pr-7 text-xs bg-background"
+                aria-label="Search all developer tools"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => setSearchQuery("")}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  aria-label="Clear tool search"
+                >
+                  <X className="size-3.5" />
+                </button>
+              )}
+            </div>
+            {onCloseModal && (
+              <Button
+                type="button"
+                size="icon"
+                variant="outline"
+                onClick={onCloseModal}
+                className="size-8 shrink-0 cursor-pointer"
+                aria-label="Close Developer Tools"
+              >
+                <X className="size-4" />
+              </Button>
+            )}
+          </div>
+        </div>
+
+        <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 no-scrollbar">
+          <button
+            type="button"
+            onClick={() => setCategory("all")}
+            className={cn(
+              "rounded-full px-3 py-1 text-xs font-medium transition-colors shrink-0 cursor-pointer",
+              category === "all"
+                ? "bg-primary text-primary-foreground shadow-2xs"
+                : "bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground",
+            )}
+          >
+            All ({categoryCounts.all})
+          </button>
+          {DEV_TOOL_CATEGORIES.map((c) => (
+            <button
+              key={c.id}
+              type="button"
+              onClick={() => setCategory(c.id)}
+              className={cn(
+                "rounded-full px-3 py-1 text-xs font-medium transition-colors shrink-0 cursor-pointer",
+                category === c.id
+                  ? "bg-primary text-primary-foreground shadow-2xs"
+                  : "bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground",
+              )}
+            >
+              {c.shortLabel} ({categoryCounts[c.id] ?? 0})
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="np-scrollbar flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+        {!searchQuery && category === "all" && (favoriteTools.length > 0 || recentTools.length > 0) && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            {favoriteTools.length > 0 && (
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-3 space-y-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Star className="size-3 text-amber-500 fill-amber-500" />
+                  Favorites
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {favoriteTools.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => selectTool(t.id)}
+                      className="rounded-md border border-border/70 bg-background px-2.5 py-1 text-xs font-medium hover:border-primary/40 hover:text-primary cursor-pointer"
+                    >
+                      {t.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+            {recentTools.length > 0 && (
+              <div className="rounded-xl border border-border/70 bg-muted/20 p-3 space-y-2">
+                <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+                  <Clock className="size-3 text-primary" />
+                  Recently Used
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {recentTools.map((t) => (
+                    <button
+                      key={t.id}
+                      type="button"
+                      onClick={() => selectTool(t.id)}
+                      className="rounded-md border border-border/70 bg-background px-2.5 py-1 text-xs font-medium hover:border-primary/40 hover:text-primary cursor-pointer"
+                    >
+                      {t.title}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+          </div>
+        )}
+
+        {!searchQuery && category === "all" && (
+          <section className="space-y-2.5">
+            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
+              <Sparkles className="size-3.5 text-amber-500" />
+              Popular Quick Tools
+            </h3>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+              {DEV_TOOLS.filter((t) => t.featured).map((tool) => (
+                <ToolCard
+                  key={tool.id}
+                  tool={tool}
+                  isFav={favorites.includes(tool.id)}
+                  onSelect={() => selectTool(tool.id)}
+                  onToggleFavorite={() => toggleFavorite(tool.id)}
+                />
+              ))}
+            </div>
+          </section>
+        )}
+
+        {filteredTools.length === 0 ? (
+          <div className="rounded-xl border border-dashed p-10 text-center space-y-2">
+            <p className="text-sm font-medium">No developer tools match &ldquo;{searchQuery}&rdquo;</p>
+            <p className="text-xs text-muted-foreground">Try searching for json, jwt, regex, curl, subnet, cron, base64, or color.</p>
+          </div>
+        ) : category === "all" && !searchQuery ? (
+          DEV_TOOL_CATEGORIES.map((cat) => {
+            const catTools = filteredTools.filter((t) => t.category === cat.id);
+            if (catTools.length === 0) return null;
+            return (
+              <section key={cat.id} className="space-y-2.5">
+                <div className="flex items-baseline justify-between gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+                    {cat.label}
+                  </h3>
+                  <span className="text-[11px] text-muted-foreground">{cat.description}</span>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                  {catTools.map((tool) => (
+                    <ToolCard
+                      key={tool.id}
+                      tool={tool}
+                      isFav={favorites.includes(tool.id)}
+                      onSelect={() => selectTool(tool.id)}
+                      onToggleFavorite={() => toggleFavorite(tool.id)}
+                    />
+                  ))}
+                </div>
+              </section>
+            );
+          })
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+            {filteredTools.map((tool) => (
+              <ToolCard
+                key={tool.id}
+                tool={tool}
+                isFav={favorites.includes(tool.id)}
+                onSelect={() => selectTool(tool.id)}
+                onToggleFavorite={() => toggleFavorite(tool.id)}
+              />
+            ))}
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
