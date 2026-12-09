@@ -8,6 +8,7 @@ import {
   FolderPlus,
   LayoutTemplate,
   Layers,
+  Search,
   Trash2,
   X,
 } from "lucide-react";
@@ -82,79 +83,84 @@ export function FileExplorer() {
         <ChevronDown className="text-muted-foreground size-4 shrink-0" />
       </button>
 
-      <div className="flex h-12 shrink-0 items-center gap-0.5 border-b px-2">
+      <div className="flex h-12 shrink-0 items-center gap-1 border-b px-2.5">
         <span
-          className="text-muted-foreground min-w-0 flex-1 truncate px-2 text-xs font-semibold tracking-wide uppercase"
+          className="text-muted-foreground min-w-0 flex-1 truncate text-xs font-semibold tracking-wide uppercase"
           title={showTrash ? "Recycle Bin" : "Explorer"}
         >
           {showTrash ? "Recycle Bin" : "Explorer"}
         </span>
-        {!showTrash && (
-          <>
-            <ToolbarButton
-              icon={FilePlus}
-              label="New File"
-              size="touch"
-              onClick={() => createFileAndRename(targetParentId)}
-            />
-            <ToolbarButton
-              icon={FolderPlus}
-              label="New Folder"
-              size="touch"
-              onClick={() => createFolderAndRename(targetParentId)}
-            />
-            <ToolbarButton
-              icon={LayoutTemplate}
-              label="New from Template"
-              size="touch"
-              onClick={() => useDialogStore.getState().openDialog("templates")}
-            />
-            <ToolbarButton
-              icon={ChevronsDownUp}
-              label="Collapse All"
-              size="touch"
-              onClick={() => {
-                for (const node of Object.values(nodes)) {
-                  if (node.type === "folder") setFolderCollapsed(node.id, true);
-                }
-              }}
-            />
-          </>
-        )}
-        <ToolbarButton
-          icon={Trash2}
-          label={showTrash ? "Back to Explorer" : `Recycle Bin (${trashCount})`}
-          active={showTrash}
-          size="touch"
-          onClick={() => setShowTrash(!showTrash)}
-        />
+        <div className="flex shrink-0 items-center [&>button]:size-9">
+          {!showTrash && (
+            <>
+              <ToolbarButton
+                icon={FilePlus}
+                label="New File"
+                size="touch"
+                onClick={() => createFileAndRename(targetParentId)}
+              />
+              <ToolbarButton
+                icon={FolderPlus}
+                label="New Folder"
+                size="touch"
+                onClick={() => createFolderAndRename(targetParentId)}
+              />
+              <ToolbarButton
+                icon={LayoutTemplate}
+                label="New from Template"
+                size="touch"
+                onClick={() => useDialogStore.getState().openDialog("templates")}
+              />
+              <ToolbarButton
+                icon={ChevronsDownUp}
+                label="Collapse All"
+                size="touch"
+                onClick={() => {
+                  for (const node of Object.values(nodes)) {
+                    if (node.type === "folder") setFolderCollapsed(node.id, true);
+                  }
+                }}
+              />
+            </>
+          )}
+          <ToolbarButton
+            icon={Trash2}
+            label={showTrash ? "Back to Explorer" : `Recycle Bin (${trashCount})`}
+            active={showTrash}
+            size="touch"
+            onClick={() => setShowTrash(!showTrash)}
+          />
+        </div>
       </div>
 
       {!showTrash && (
-        <div className="relative flex h-14 shrink-0 items-center border-b px-3">
-          <Input
-            value={search}
-            onChange={(e) => {
-              setSearch(e.target.value);
-              setFilterQuery(e.target.value);
-            }}
-            placeholder="Filter files…"
-            className="h-10 rounded-xl pr-9 text-base"
-            aria-label="Filter files in explorer"
-          />
-          {filterQuery && (
-            <button
-              type="button"
-              aria-label="Clear filter"
-              className="text-muted-foreground hover:text-foreground absolute right-5 flex size-7 items-center justify-center"
-              onClick={() => {
-                setSearch("");
-                setFilterQuery("");
+        <div className="border-b px-3 py-2 shrink-0">
+          <div className="border-border/70 bg-muted/35 focus-within:border-primary/50 focus-within:ring-primary/15 relative flex h-10 w-full items-center rounded-xl border px-3 transition-all focus-within:ring-2">
+            <Search className="text-muted-foreground/70 pointer-events-none size-4 shrink-0" />
+            <Input
+              value={search}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setFilterQuery(e.target.value);
               }}
-            >
-              <X className="size-4" />
-            </button>
-          )}
+              placeholder="Filter files…"
+              className="h-9 flex-1 border-none bg-transparent pr-7 pl-2 text-base shadow-none focus-visible:ring-0"
+              aria-label="Filter files in explorer"
+            />
+            {filterQuery && (
+              <button
+                type="button"
+                aria-label="Clear filter"
+                className="text-muted-foreground hover:text-foreground absolute right-2 flex size-7 items-center justify-center rounded-full"
+                onClick={() => {
+                  setSearch("");
+                  setFilterQuery("");
+                }}
+              >
+                <X className="size-4" />
+              </button>
+            )}
+          </div>
         </div>
       )}
 

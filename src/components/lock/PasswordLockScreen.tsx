@@ -25,6 +25,7 @@ export function PasswordLockScreen() {
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [confirmingSignOut, setConfirmingSignOut] = useState(false);
   const [lockoutCountdown, setLockoutCountdown] = useState<number | null>(null);
   const [isPending, startTransition] = useTransition();
 
@@ -91,14 +92,6 @@ export function PasswordLockScreen() {
   };
 
   const handleSignOut = async () => {
-    if (
-      !window.confirm(
-        "Sign out of your NextNotePad account? You will return to Guest mode.",
-      )
-    ) {
-      return;
-    }
-
     try {
       await fetchJson("/api/auth/logout", {
         method: "POST",
@@ -117,7 +110,7 @@ export function PasswordLockScreen() {
       role="dialog"
       aria-modal="true"
       aria-label="Application Password Lock"
-      className="bg-[#0a0d1a] text-foreground fixed inset-0 z-50 flex h-full min-h-screen w-full flex-col items-center justify-between overflow-y-auto px-4 py-8 sm:px-6 select-none"
+      className="fixed inset-0 z-50 flex h-full min-h-dvh w-full flex-col items-center justify-between overflow-y-auto bg-[#0a0d1a] px-4 pt-[calc(2rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] text-foreground select-none sm:px-6"
     >
       <div
         aria-hidden="true"
@@ -237,15 +230,45 @@ export function PasswordLockScreen() {
             </Button>
           </form>
 
-          <div className="mt-5 pt-4 border-t border-white/10 flex items-center justify-center">
-            <button
-              type="button"
-              onClick={handleSignOut}
-              className="inline-flex items-center gap-1.5 text-xs text-white/50 hover:text-white transition-colors cursor-pointer"
-            >
-              <LogOut className="size-3.5" />
-              <span>Forgot password? Sign out</span>
-            </button>
+          <div className="mt-5 border-t border-white/10 pt-4">
+            {confirmingSignOut ? (
+              <div className="space-y-2.5 text-center">
+                <p className="text-xs text-white/70">
+                  Sign out and return to Guest mode?
+                </p>
+                <div className="flex items-center justify-center gap-2">
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="ghost"
+                    onClick={() => setConfirmingSignOut(false)}
+                    className="h-8 text-xs text-white/70 hover:bg-white/10 hover:text-white"
+                  >
+                    Cancel
+                  </Button>
+                  <Button
+                    type="button"
+                    size="sm"
+                    variant="destructive"
+                    onClick={() => void handleSignOut()}
+                    className="h-8 text-xs"
+                  >
+                    Sign out
+                  </Button>
+                </div>
+              </div>
+            ) : (
+              <div className="flex items-center justify-center">
+                <button
+                  type="button"
+                  onClick={() => setConfirmingSignOut(true)}
+                  className="inline-flex cursor-pointer items-center gap-1.5 text-xs text-white/50 transition-colors hover:text-white"
+                >
+                  <LogOut className="size-3.5" />
+                  <span>Forgot password? Sign out</span>
+                </button>
+              </div>
+            )}
           </div>
         </div>
       </main>

@@ -12,7 +12,7 @@ export function DevToolsDialog() {
     <Dialog open={isOpen} onOpenChange={setOpen}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[92dvh] h-[760px] max-w-[calc(100%-1.5rem)] sm:max-w-5xl lg:max-w-6xl gap-0 p-0 overflow-hidden rounded-2xl border-border/80 bg-card/95 shadow-2xl backdrop-blur-2xl"
+        className="h-[min(760px,92dvh)] max-h-[92dvh] max-w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl border-border/80 bg-card/95 p-0 shadow-2xl backdrop-blur-2xl sm:max-w-5xl lg:max-w-6xl"
       >
         <DialogTitle className="sr-only">Developer Tools Hub</DialogTitle>
         <DevToolsHubView onCloseModal={() => setOpen(false)} />

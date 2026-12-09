@@ -20,7 +20,7 @@ import {
 import { ExplorerRootContextMenuContent } from "./ExplorerContextMenuContent";
 
 const ROW_HEIGHT_DESKTOP = 28;
-const ROW_HEIGHT_TOUCH = 36;
+const ROW_HEIGHT_TOUCH = 42;
 
 function TreeSkeleton() {
   const indents = [0, 0, 14, 14, 28, 0, 14, 0];

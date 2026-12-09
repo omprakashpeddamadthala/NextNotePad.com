@@ -206,7 +206,7 @@ export function AppShell() {
               </div>
             </div>
             {showBottomPanel && (
-              <div className="h-1/2 shrink-0 border-t">
+              <div className="h-[45dvh] max-h-[50dvh] shrink-0 border-t">
                 <BottomPanel />
               </div>
             )}

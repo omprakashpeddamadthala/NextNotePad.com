@@ -53,21 +53,35 @@ export function ExportImportDialog() {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <div className="flex items-center justify-between gap-4 border p-3">
-            <div>
-              <p className="text-sm font-medium">Export Workspace</p>
-              <p className="text-xs text-muted-foreground">Download every file as a .zip archive.</p>
+          <div className="border-border/70 bg-muted/30 flex items-center justify-between gap-4 rounded-xl border p-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
+                <Download className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-medium">Export Workspace</p>
+                <p className="text-muted-foreground text-xs">
+                  Download every file as a .zip archive.
+                </p>
+              </div>
             </div>
-            <Button size="sm" disabled={busy} onClick={() => void handleExport()}>
+            <Button size="sm" className="shrink-0" disabled={busy} onClick={() => void handleExport()}>
               <Download className="size-4" /> Export
             </Button>
           </div>
-          <div className="flex items-center justify-between gap-4 border p-3">
-            <div>
-              <p className="text-sm font-medium">Import Workspace</p>
-              <p className="text-xs text-muted-foreground">Merge files from a .zip into this workspace.</p>
+          <div className="border-border/70 bg-muted/30 flex items-center justify-between gap-4 rounded-xl border p-3.5">
+            <div className="flex min-w-0 items-center gap-3">
+              <span className="bg-muted text-foreground/80 flex size-9 shrink-0 items-center justify-center rounded-lg">
+                <Upload className="size-4" />
+              </span>
+              <div className="min-w-0">
+                <p className="text-sm font-medium">Import Workspace</p>
+                <p className="text-muted-foreground text-xs">
+                  Merge files from a .zip into this workspace.
+                </p>
+              </div>
             </div>
-            <Button size="sm" variant="outline" disabled={busy} onClick={() => fileInputRef.current?.click()}>
+            <Button size="sm" variant="outline" className="shrink-0" disabled={busy} onClick={() => fileInputRef.current?.click()}>
               <Upload className="size-4" /> Import…
             </Button>
           </div>

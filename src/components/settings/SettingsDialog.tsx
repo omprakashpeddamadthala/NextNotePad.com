@@ -6,6 +6,17 @@ import {
   DialogContent,
   DialogTitle,
 } from "@/components/ui/dialog";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog";
 import { useDialogStore } from "@/store/dialogStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { GeneralSettingsTab } from "./GeneralSettingsTab";
@@ -69,10 +80,8 @@ export function SettingsDialog() {
   const [activeTab, setActiveTab] = useState<SettingsTabKey>("general");
 
   const handleResetDefaults = () => {
-    if (window.confirm("Reset all editor settings to standard defaults? This will not erase your files.")) {
-      resetSettings();
-      toast.success("Settings have been reset to factory defaults.");
-    }
+    resetSettings();
+    toast.success("Settings have been reset to factory defaults.");
   };
 
   const currentTabDef = TABS.find((t) => t.id === activeTab) || TABS[0];
@@ -81,27 +90,41 @@ export function SettingsDialog() {
     <Dialog open={open} onOpenChange={(v) => setDialogOpen("settings", v)}>
       <DialogContent
         showCloseButton={false}
-        className="max-h-[90dvh] h-[720px] max-w-[calc(100%-2rem)] sm:max-w-4xl lg:max-w-5xl gap-0 p-0 overflow-hidden rounded-2xl border-border/70 bg-card/95 shadow-2xl backdrop-blur-2xl"
+        className="h-[min(720px,90dvh)] max-h-[90dvh] max-w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl border-border/70 bg-card/95 p-0 shadow-2xl backdrop-blur-2xl sm:max-w-4xl lg:max-w-5xl"
       >
         <DialogTitle className="sr-only">Settings</DialogTitle>
-        <div className="flex h-full flex-col md:flex-row overflow-hidden">
-          <aside className="w-full md:w-64 shrink-0 border-b md:border-b-0 md:border-r border-border/70 bg-muted/20 flex flex-col justify-between">
+        <div className="flex h-full flex-col overflow-hidden md:flex-row">
+          <aside className="flex w-full shrink-0 flex-col justify-between border-b border-border/70 bg-muted/20 md:w-64 md:border-r md:border-b-0">
             <div>
-              <div className="p-4 sm:p-5 pb-3 flex items-center justify-between border-b border-border/50">
+              <div className="flex items-center justify-between border-b border-border/50 px-4 py-3 sm:p-5 sm:pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-9 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 shadow-xs">
-                    <Settings2 className="size-5" />
+                  <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 shadow-xs sm:size-9">
+                    <Settings2 className="size-4 sm:size-5" />
                   </div>
                   <div>
-                    <h3 className="font-heading text-sm font-semibold tracking-tight text-foreground flex items-center gap-1.5">
+                    <h3 className="font-heading flex items-center gap-1.5 text-sm font-semibold tracking-tight text-foreground">
                       Preferences
                     </h3>
                     <p className="text-[11px] text-muted-foreground">Editor &amp; Workspace</p>
                   </div>
                 </div>
+
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="icon"
+                  onClick={() => setDialogOpen("settings", false)}
+                  className="size-8 cursor-pointer rounded-lg border-border/70 text-muted-foreground hover:text-foreground md:hidden"
+                  aria-label="Close settings"
+                >
+                  <X className="size-4" />
+                </Button>
               </div>
 
-              <nav className="p-2 sm:p-3 space-y-1">
+              <nav
+                aria-label="Settings sections"
+                className="grid grid-cols-4 gap-1 p-1.5 md:flex md:flex-col md:gap-0 md:space-y-1 md:p-3"
+              >
                 {TABS.map((tab) => {
                   const Icon = tab.icon;
                   const isActive = activeTab === tab.id;
@@ -111,13 +134,13 @@ export function SettingsDialog() {
                       type="button"
                       onClick={() => setActiveTab(tab.id)}
                       className={cn(
-                        "w-full flex items-center justify-between px-3 py-2.5 rounded-xl text-left transition-all cursor-pointer group",
+                        "group flex cursor-pointer items-center justify-center rounded-xl px-2 py-2 text-center transition-all md:w-full md:justify-between md:px-3 md:py-2.5 md:text-left",
                         isActive
-                          ? "bg-primary/10 text-primary font-medium"
-                          : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+                          ? "bg-primary/10 font-medium text-primary"
+                          : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
                       )}
                     >
-                      <div className="flex items-center gap-3 min-w-0">
+                      <div className="flex min-w-0 flex-col items-center gap-1 md:flex-row md:gap-3">
                         <Icon
                           className={cn(
                             "size-4 shrink-0 transition-colors",
@@ -127,12 +150,12 @@ export function SettingsDialog() {
                           )}
                         />
                         <div className="min-w-0">
-                          <div className="text-xs font-medium leading-none truncate">
+                          <div className="truncate text-[11px] font-medium leading-none md:text-xs">
                             {tab.label}
                           </div>
                           <div
                             className={cn(
-                              "text-[10px] truncate mt-1 hidden md:block",
+                              "mt-1 hidden truncate text-[10px] md:block",
                               isActive ? "text-primary/70" : "text-muted-foreground/80",
                             )}
                           >
@@ -144,10 +167,10 @@ export function SettingsDialog() {
                       {tab.badge && (
                         <span
                           className={cn(
-                            "text-[10px] px-1.5 py-0.2 rounded-full font-semibold uppercase tracking-wider shrink-0",
+                            "ml-2 shrink-0 rounded-full px-1.5 py-0.2 text-[10px] font-semibold tracking-wider uppercase",
                             isActive
                               ? "bg-primary/15 text-primary"
-                              : "bg-muted text-muted-foreground border border-border/50",
+                              : "border border-border/50 bg-muted text-muted-foreground",
                           )}
                         >
                           {tab.badge}
@@ -159,48 +182,66 @@ export function SettingsDialog() {
               </nav>
             </div>
 
-            <div className="hidden md:block p-3 m-3 rounded-xl border border-border/60 bg-background/50">
+            <div className="m-3 hidden rounded-xl border border-border/60 bg-background/50 p-3 md:block">
               <div className="flex items-center gap-2 text-[11px] font-medium text-foreground">
                 <span className="flex size-2 rounded-full bg-emerald-500" />
                 <span>Auto-saved to Browser</span>
               </div>
-              <p className="text-[10px] text-muted-foreground mt-1">
+              <p className="mt-1 text-[10px] text-muted-foreground">
                 NextNotePad • Zero server tracking
               </p>
             </div>
           </aside>
 
-          <main className="flex-1 flex flex-col min-w-0 h-full overflow-hidden bg-background/50">
-            <header className="h-16 shrink-0 border-b border-border/70 px-4 sm:px-6 flex items-center justify-between gap-3 bg-card/40 backdrop-blur-md">
+          <main className="flex min-h-0 flex-1 flex-col overflow-hidden bg-background/50">
+            <header className="flex h-13 shrink-0 items-center justify-between gap-3 border-b border-border/70 bg-card/40 px-4 backdrop-blur-md sm:h-16 sm:px-6">
               <div className="min-w-0">
-                <h2 className="font-heading text-base font-semibold tracking-tight text-foreground flex items-center gap-2 truncate">
+                <h2 className="font-heading flex items-center gap-2 truncate text-sm font-semibold tracking-tight text-foreground sm:text-base">
                   {currentTabDef.label}
                 </h2>
-                <p className="text-xs text-muted-foreground truncate">
+                <p className="hidden truncate text-xs text-muted-foreground sm:block">
                   {currentTabDef.subtitle}
                 </p>
               </div>
 
-              <div className="flex items-center gap-2 shrink-0">
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="sm"
-                  onClick={handleResetDefaults}
-                  className="h-8 gap-1.5 text-xs text-muted-foreground hover:text-foreground hover:bg-muted/60"
-                  title="Reset settings to factory defaults"
-                >
-                  <RotateCcw className="size-3.5" />
-                  <span className="hidden sm:inline">Reset Defaults</span>
-                </Button>
+              <div className="flex shrink-0 items-center gap-2">
+                <AlertDialog>
+                  <AlertDialogTrigger asChild>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="sm"
+                      className="h-8 gap-1.5 text-xs text-muted-foreground hover:bg-muted/60 hover:text-foreground"
+                      title="Reset settings to factory defaults"
+                    >
+                      <RotateCcw className="size-3.5" />
+                      <span className="hidden sm:inline">Reset Defaults</span>
+                    </Button>
+                  </AlertDialogTrigger>
+                  <AlertDialogContent>
+                    <AlertDialogHeader>
+                      <AlertDialogTitle>Reset editor settings?</AlertDialogTitle>
+                      <AlertDialogDescription>
+                        This restores all editor preferences to their defaults. Your notes and files will not be affected.
+                      </AlertDialogDescription>
+                    </AlertDialogHeader>
+                    <AlertDialogFooter>
+                      <AlertDialogCancel>Cancel</AlertDialogCancel>
+                      <AlertDialogAction onClick={handleResetDefaults}>
+                        Reset Defaults
+                      </AlertDialogAction>
+                    </AlertDialogFooter>
+                  </AlertDialogContent>
+                </AlertDialog>
 
                 <Button
                   type="button"
                   variant="outline"
                   size="icon"
                   onClick={() => setDialogOpen("settings", false)}
-                  className="size-8 rounded-lg border-border/70 text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="hidden size-8 cursor-pointer rounded-lg border-border/70 text-muted-foreground hover:text-foreground md:inline-flex"
                   title="Close settings (Esc)"
+                  aria-label="Close settings"
                 >
                   <X className="size-4" />
                 </Button>

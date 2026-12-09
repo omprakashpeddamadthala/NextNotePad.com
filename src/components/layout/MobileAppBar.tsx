@@ -1,11 +1,11 @@
 "use client";
 
-import { BookOpen, ChevronDown, Ellipsis, Heart, PanelLeft, PenLine } from "lucide-react";
+import { BookOpen, ChevronDown, Ellipsis, Lock, PanelLeft, PenLine } from "lucide-react";
 import { ToolbarButton } from "./ToolbarButton";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { useUIStore } from "@/store/uiStore";
 import { useAuthStore } from "@/store/authStore";
-import { useDialogStore } from "@/store/dialogStore";
+import { useTabsStore } from "@/store/tabsStore";
 import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
 import { useActiveFile } from "@/hooks/useActiveFile";
 import { useMobileReadMode } from "@/hooks/useMobileReadMode";
@@ -18,12 +18,12 @@ export function MobileAppBar() {
   const setMobileWorkspaceSheetOpen = useUIStore(
     (s) => s.setMobileWorkspaceSheetOpen,
   );
-  const openDialog = useDialogStore((s) => s.openDialog);
   const authStatus = useAuthStore((s) => s.status);
   const workspaceName = useMultiWorkspaceStore(
     (s) => s.workspaces.find((w) => w.id === s.activeWorkspaceId)?.name,
   );
-  const { file } = useActiveFile();
+  const { file, tab } = useActiveFile();
+  const isDirty = useTabsStore((s) => (tab ? Boolean(s.dirtyTabIds[tab.id]) : false));
   const { canToggle, reading, toggle } = useMobileReadMode();
 
   const subtitle =
@@ -37,7 +37,7 @@ export function MobileAppBar() {
       aria-label="Mobile toolbar"
       className="np-topbar glass-surface relative z-20 flex shrink-0 items-center gap-1 border-b px-1.5 pt-[env(safe-area-inset-top)]"
     >
-      <div className="flex h-14 w-full items-center gap-1">
+      <div className="flex h-13.5 w-full items-center gap-1">
         <ToolbarButton
           icon={PanelLeft}
           label="Files"
@@ -54,8 +54,19 @@ export function MobileAppBar() {
         >
           <AppLogo size="sm" className="shrink-0" />
           <span className="min-w-0 flex-1 leading-tight">
-            <span className="text-foreground block truncate text-[14px] font-semibold tracking-tight">
-              {file ? file.name : APP_BRAND.name}
+            <span className="flex items-center gap-1.5">
+              <span className="text-foreground truncate text-[14px] font-semibold tracking-tight">
+                {file ? file.name : APP_BRAND.name}
+              </span>
+              {isDirty && (
+                <span
+                  className="bg-primary size-1.5 shrink-0 rounded-full"
+                  aria-label="Unsaved changes"
+                />
+              )}
+              {file?.locked && (
+                <Lock className="text-muted-foreground size-3 shrink-0" aria-label="Locked" />
+              )}
             </span>
             <span className="text-muted-foreground flex items-center gap-0.5 text-[11px]">
               <span className="truncate">{subtitle}</span>
@@ -70,7 +81,7 @@ export function MobileAppBar() {
             onClick={toggle}
             aria-pressed={reading}
             aria-label={reading ? "Switch to edit mode" : "Switch to read mode"}
-            className="border-border/70 bg-background/70 text-foreground active:bg-accent relative flex h-9 shrink-0 after:absolute after:-inset-1 after:content-[''] items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium shadow-xs transition-[background-color,transform] duration-150 active:scale-[0.97]"
+            className="border-border/70 bg-background/80 text-foreground active:bg-accent relative flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium shadow-xs transition-[background-color,transform] duration-150 after:absolute after:-inset-1 after:content-[''] active:scale-[0.97]"
           >
             {reading ? (
               <PenLine className="size-3.5" />
@@ -80,13 +91,6 @@ export function MobileAppBar() {
             {reading ? "Edit" : "Read"}
           </button>
         )}
-
-        <ToolbarButton
-          icon={Heart}
-          label="Support Developer"
-          onClick={() => openDialog("support")}
-          size="touch"
-        />
 
         <ToolbarButton
           icon={Ellipsis}

@@ -34,7 +34,10 @@ function ContextMenuContent({
     <ContextMenuPrimitive.Portal>
       <ContextMenuPrimitive.Content
         data-slot="context-menu-content"
-        className={cn("z-50 max-h-(--radix-context-menu-content-available-height) min-w-36 origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto border border-border bg-popover p-0.5 text-popover-foreground shadow-sm", className )}
+        className={cn(
+          "border-border/80 bg-popover/97 text-popover-foreground ring-foreground/5 z-50 max-h-(--radix-context-menu-content-available-height) min-w-44 origin-(--radix-context-menu-content-transform-origin) overflow-x-hidden overflow-y-auto rounded-xl border p-1 shadow-xl ring-1 backdrop-blur-xl",
+          className,
+        )}
         {...props}
       />
     </ContextMenuPrimitive.Portal>

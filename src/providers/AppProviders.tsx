@@ -25,7 +25,12 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <PwaWindowFit />
         <AppLockManager />
         {children}
-        <Toaster position="bottom-right" richColors closeButton />
+        <Toaster
+          position="bottom-right"
+          mobileOffset={{ bottom: 76, left: 12, right: 12 }}
+          richColors
+          closeButton
+        />
       </TooltipProvider>
     </QueryClientProvider>
   );

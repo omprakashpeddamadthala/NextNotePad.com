@@ -52,30 +52,33 @@ export function MenuBar() {
       <header
         role="menubar"
         aria-label="Application titlebar and menu"
-        className="np-topbar glass-surface relative z-20 flex h-10 shrink-0 items-center justify-between gap-2 px-2.5 text-xs transition-colors select-none"
+        className="np-topbar glass-surface relative z-20 flex h-10 shrink-0 items-center justify-between gap-1 px-2 text-xs transition-colors select-none xl:gap-2 xl:px-2.5"
         style={{
           background: "var(--np-rail-bg)",
         }}
       >
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex min-w-0 shrink items-center gap-1">
           <button
             type="button"
             onClick={() => openDialog("about")}
             title="About NextNotePad.com"
             aria-label="About NextNotePad.com"
-            className="focus-visible:ring-ring/40 mr-1 flex cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 transition-all duration-150 hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-1"
+            className="focus-visible:ring-ring/40 mr-0.5 flex shrink-0 cursor-pointer items-center gap-2 rounded-lg px-1.5 py-1 transition-colors duration-150 hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-1"
           >
             <AppLogo size="sm" showText={false} showDomain={false} />
-            <span className="font-heading text-[13px] font-bold tracking-tight text-foreground hidden xl:flex items-center leading-none">
+            <span className="font-heading hidden items-center text-[13px] leading-none font-bold tracking-tight text-foreground xl:flex">
               <span className="np-brand-gradient">Next</span>
               <span>NotePad</span>
-              <span className="text-amber-500 font-semibold text-[11px] ml-px">.com</span>
+              <span className="ml-px text-[11px] font-semibold text-amber-500">.com</span>
             </span>
           </button>
 
-          <div className="mx-0.5 h-4 w-px bg-border/50" />
+          <div className="bg-border/60 mx-0.5 h-4 w-px shrink-0" />
 
-          <nav aria-label="Menu bar" className="flex items-center gap-0.5">
+          <nav
+            aria-label="Menu bar"
+            className="no-scrollbar flex min-w-0 items-center gap-0.5 overflow-x-auto"
+          >
             <FileMenu />
             <EditMenu />
             <SearchMenu />
@@ -88,27 +91,32 @@ export function MenuBar() {
           </nav>
         </div>
 
-        <div className="mx-2 flex min-w-28 flex-1 items-center justify-center">
+        <div className="mx-1 hidden min-w-20 flex-1 items-center justify-center lg:flex">
           <button
             type="button"
             onClick={() => openDialog("quickOpen")}
             title="Search files across all workspaces (Ctrl+P)"
             aria-label="Search files across all workspaces"
-            className="np-search-pill group flex h-7 w-full min-w-28 max-w-xs sm:max-w-sm items-center justify-between gap-2 px-2.5 text-[11.5px] text-muted-foreground cursor-pointer"
+            className="np-search-pill group flex h-7 w-full max-w-sm min-w-20 cursor-pointer items-center justify-between gap-2 px-2.5 text-[11.5px] text-muted-foreground"
           >
-            <div className="flex min-w-0 items-center gap-2 truncate">
-              <Search className="size-3.5 shrink-0 opacity-60 group-hover:opacity-90 transition-opacity" />
-              <span className="truncate font-normal">
-                Search files…
-              </span>
-            </div>
-            <kbd className="hidden xl:inline-flex shrink-0 items-center gap-0.5 rounded border border-border/60 bg-muted/50 px-1.5 py-0.5 text-[10px] font-mono text-muted-foreground">
+            <span className="flex min-w-0 items-center gap-2 truncate">
+              <Search className="size-3.5 shrink-0 opacity-60 transition-opacity group-hover:opacity-90" />
+              <span className="truncate font-normal">Search files…</span>
+            </span>
+            <kbd className="border-border/60 bg-muted/50 text-muted-foreground hidden shrink-0 items-center gap-0.5 rounded border px-1.5 py-0.5 font-mono text-[10px] xl:inline-flex">
               Ctrl P
             </kbd>
           </button>
         </div>
 
         <div className="flex shrink-0 items-center gap-1">
+          <div className="lg:hidden">
+            <ToolbarButton
+              icon={Search}
+              label="Search files (Ctrl+P)"
+              onClick={() => openDialog("quickOpen")}
+            />
+          </div>
           <Tooltip delayDuration={300}>
             <TooltipTrigger asChild>
               <button
@@ -117,10 +125,10 @@ export function MenuBar() {
                 aria-pressed={sidebarVisible}
                 onClick={() => toggleSidebar()}
                 className={cn(
-                  "flex size-7 items-center justify-center rounded-lg border transition-all duration-150 cursor-pointer outline-none",
+                  "flex size-7 cursor-pointer items-center justify-center rounded-lg border transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
                   sidebarVisible
                     ? "bg-accent text-foreground border-border/70 shadow-2xs"
-                    : "border-transparent text-muted-foreground hover:text-foreground hover:bg-accent/50",
+                    : "border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                 )}
               >
                 <PanelLeft className="size-3.5" />
@@ -137,7 +145,7 @@ export function MenuBar() {
                 type="button"
                 aria-label="Open All Developer Tools Hub"
                 onClick={() => useDevToolsStore.getState().openHub(null)}
-                className="flex h-7 items-center gap-1.5 rounded-lg border border-primary/25 bg-primary/10 px-2 text-[11px] font-medium text-primary transition-all duration-150 hover:bg-primary/15 cursor-pointer outline-none"
+                className="border-border/60 bg-background/60 text-foreground/85 hover:border-primary/35 hover:bg-primary/10 hover:text-primary focus-visible:ring-ring/40 flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium transition-colors duration-150 outline-none focus-visible:ring-1"
               >
                 <Wrench className="size-3.5" />
                 <span className="hidden lg:inline">All Tools</span>
@@ -156,14 +164,14 @@ export function MenuBar() {
                 aria-pressed={toolsRailVisible}
                 onClick={() => toggleToolsRail()}
                 className={cn(
-                  "flex h-7 items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium transition-all duration-150 cursor-pointer outline-none border",
+                  "flex h-7 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-[11px] font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
                   toolsRailVisible
-                    ? "bg-amber-500/15 text-amber-500 border-amber-500/30 shadow-2xs"
-                    : "border-border/50 text-muted-foreground hover:text-foreground hover:bg-accent/50",
+                    ? "bg-primary/12 text-primary border-primary/30 shadow-2xs"
+                    : "border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                 )}
               >
                 <Sparkles className="size-3.5 text-amber-500" />
-                <span className="hidden xl:inline font-medium">Dev Tools</span>
+                <span className="hidden xl:inline font-medium">Toolkit</span>
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs">
@@ -171,7 +179,7 @@ export function MenuBar() {
             </TooltipContent>
           </Tooltip>
 
-          <div className="mx-0.5 h-4 w-px bg-border/50" />
+          <div className="bg-border/60 mx-0.5 h-4 w-px" />
 
           <VoiceDictationButton />
           <Tooltip delayDuration={300}>
@@ -180,9 +188,9 @@ export function MenuBar() {
                 type="button"
                 aria-label="Support Developer"
                 onClick={() => openDialog("support")}
-                className="flex h-7 items-center gap-1.5 rounded-lg border border-rose-500/20 bg-rose-500/8 px-2 text-[11px] font-medium text-rose-500 transition-all duration-150 hover:bg-rose-500/15 hover:border-rose-500/35 cursor-pointer outline-none"
+                className="text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500 focus-visible:ring-ring/40 flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium transition-colors duration-150 outline-none focus-visible:ring-1"
               >
-                <Heart className="size-3.5 shrink-0" />
+                <Heart className="size-3.5 shrink-0 text-rose-500" />
                 <span className="hidden 2xl:inline">Support</span>
               </button>
             </TooltipTrigger>
@@ -192,17 +200,17 @@ export function MenuBar() {
           </Tooltip>
           <ToolbarButton
             icon={Settings2}
-            label="Open Settings"
+            label="Open Settings (Ctrl+,)"
             onClick={() => openDialog("settings")}
           />
           <InstallAppButton />
 
           {authStatus === "guest" && (
             <span
-              className="border-border/60 bg-muted/50 text-muted-foreground hidden 2xl:flex h-6 items-center gap-1.5 rounded-full border px-2 text-[10px] font-medium"
+              className="border-border/60 bg-muted/50 text-muted-foreground hidden h-6 items-center gap-1.5 rounded-full border px-2 text-[10px] font-medium 2xl:flex"
               title="Guest mode — files stored locally in browser"
             >
-              <span className="size-1.5 rounded-full bg-emerald-500 np-glow-dot" />
+              <span className="np-glow-dot size-1.5 rounded-full bg-emerald-500" />
               <HardDriveDownload className="size-2.5 opacity-70" />
               <span>Guest</span>
             </span>

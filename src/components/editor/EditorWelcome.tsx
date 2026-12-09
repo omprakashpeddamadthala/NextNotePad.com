@@ -157,9 +157,9 @@ export function EditorWelcome() {
   ];
 
   return (
-    <div className="socratix-bg np-scrollbar h-full w-full overflow-y-auto px-4 sm:px-6 lg:px-8 py-6 select-none">
-      <div className="animate-in fade-in duration-300 w-full max-w-6xl mx-auto flex flex-col gap-6 @container">
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-5 border-b border-border/60">
+    <div className="socratix-bg np-scrollbar h-full w-full overflow-y-auto px-4 py-5 select-none sm:px-6 sm:py-6 lg:px-8">
+      <div className="animate-in fade-in @container mx-auto flex w-full max-w-6xl flex-col gap-5 duration-300 sm:gap-6">
+        <div className="border-border/60 flex flex-wrap items-center justify-between gap-3 border-b pb-4 sm:pb-5">
           <div className="flex items-center gap-3">
             <AppLogo
               size="lg"
@@ -167,45 +167,45 @@ export function EditorWelcome() {
               iconClassName="shadow-sm"
             />
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-[18px] font-bold tracking-tight text-foreground leading-none">
+              <div className="flex flex-wrap items-center gap-2">
+                <h1 className="text-[18px] leading-none font-bold tracking-tight text-foreground">
                   <span className="np-brand-gradient">Next</span>NotePad
-                  <span className="text-amber-500 ml-0.5 text-xs font-semibold align-super">.com</span>
+                  <span className="ml-0.5 align-super text-xs font-semibold text-amber-500">.com</span>
                 </h1>
-                <span className="inline-flex items-center rounded-full border border-primary/20 bg-primary/8 px-2 py-0.5 text-[10px] font-semibold text-primary uppercase tracking-wide">
+                <span className="border-primary/20 bg-primary/8 text-primary inline-flex items-center rounded-full border px-2 py-0.5 text-[10px] font-semibold tracking-wide uppercase">
                   {APP_BRAND.badge}
                 </span>
-                <span className="rounded-md bg-muted px-1.5 py-0.5 text-[10px] font-mono font-medium text-muted-foreground border border-border/70">
+                <span className="bg-muted text-muted-foreground border-border/70 rounded-md border px-1.5 py-0.5 font-mono text-[10px] font-medium">
                   v{APP_VERSION.version}
                 </span>
               </div>
-              <p className="text-xs text-muted-foreground mt-1 leading-tight">
+              <p className="text-muted-foreground mt-1 text-xs leading-tight">
                 {APP_BRAND.tagline}
               </p>
             </div>
           </div>
 
           <div className="flex items-center gap-2 text-xs">
-            <div className="flex items-center gap-1.5 rounded-md border border-border/70 bg-card px-2.5 py-1 shadow-xs">
+            <div className="border-border/70 bg-card flex items-center gap-1.5 rounded-md border px-2.5 py-1 shadow-xs">
               <span className="size-1.5 rounded-full bg-emerald-500" />
-              <span className="font-medium text-[11px] text-foreground/80">
+              <span className="text-foreground/80 text-[11px] font-medium">
                 {authStatus === "authenticated" ? "Cloud Sync Active" : "Guest Mode (Local)"}
               </span>
             </div>
-            <div className="hidden sm:flex items-center gap-1.5 rounded-md border border-border/70 bg-card px-2.5 py-1 text-[11px] text-foreground/70 shadow-xs">
+            <div className="border-border/70 bg-card text-foreground/70 hidden items-center gap-1.5 rounded-md border px-2.5 py-1 text-[11px] shadow-xs sm:flex">
               <CheckCircle2 className="size-3 text-emerald-500" />
               <span>Offline Ready</span>
             </div>
           </div>
         </div>
 
-        <div className="grid grid-cols-1 @3xl:grid-cols-12 gap-6 items-start">
-          <div className="@3xl:col-span-4 flex flex-col gap-5">
+        <div className="grid grid-cols-1 items-start gap-5 sm:gap-6 @3xl:grid-cols-12">
+          <div className="flex flex-col gap-5 @3xl:col-span-4">
             <div>
-              <h2 className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
+              <h2 className="text-muted-foreground mb-2 text-[11px] font-semibold tracking-wider uppercase">
                 Quick Actions
               </h2>
-              <div className="grid grid-cols-1 @lg:grid-cols-2 @3xl:grid-cols-1 gap-2">
+              <div className="grid grid-cols-1 gap-2 @sm:grid-cols-2 @3xl:grid-cols-1">
                 <QuickAction
                   icon={FilePlus}
                   label="New File"
@@ -355,13 +355,13 @@ export function EditorWelcome() {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-4 border-t border-border/60 text-[11px] text-muted-foreground">
+        <div className="border-border/60 text-muted-foreground flex flex-wrap items-center justify-between gap-2 border-t pt-4 text-[11px]">
           <div className="flex items-center gap-2">
-            <span className="font-semibold text-foreground">{APP_BRAND.domain}</span>
+            <span className="text-foreground font-semibold">{APP_BRAND.domain}</span>
             <span>•</span>
             <span>Fast, offline-first notepad with zero install</span>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="hidden items-center gap-3 sm:flex">
             <span><kbd className="font-mono text-[10px] bg-muted text-foreground/80 px-1.5 py-0.5 rounded border border-border/70">Ctrl+N</kbd> New</span>
             <span><kbd className="font-mono text-[10px] bg-muted text-foreground/80 px-1.5 py-0.5 rounded border border-border/70">Ctrl+O</kbd> Open</span>
             <span><kbd className="font-mono text-[10px] bg-muted text-foreground/80 px-1.5 py-0.5 rounded border border-border/70">Ctrl+P</kbd> Quick Open</span>

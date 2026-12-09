@@ -29,7 +29,7 @@ export function SiteHeader() {
         </Link>
         <nav
           aria-label="Main"
-          className="order-last -mx-2 w-full overflow-x-auto sm:order-none sm:mx-0 sm:w-auto sm:flex-1"
+          className="no-scrollbar order-last -mx-2 w-full overflow-x-auto sm:order-none sm:mx-0 sm:w-auto sm:flex-1"
         >
           <ul className="flex items-center gap-1 text-sm whitespace-nowrap">
             {NAV.map((item) => (

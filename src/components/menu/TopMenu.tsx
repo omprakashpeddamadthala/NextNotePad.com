@@ -18,7 +18,7 @@ export function TopMenu({ label, children }: TopMenuProps) {
     <DropdownMenu>
       <DropdownMenuTrigger
         className={cn(
-          "text-foreground/75 flex h-7 items-center rounded-md px-2 text-[12.5px] font-medium transition-[color,background-color] duration-100 ease-out outline-none cursor-pointer",
+          "text-foreground/75 flex h-7 shrink-0 items-center rounded-md px-1 text-xs font-medium transition-[color,background-color] duration-100 ease-out outline-none cursor-pointer lg:px-1.5 xl:px-2 xl:text-[12.5px]",
           "hover:bg-accent/80 hover:text-foreground focus-visible:ring-ring/30 focus-visible:ring-1",
           "data-[state=open]:bg-accent data-[state=open]:text-foreground",
         )}

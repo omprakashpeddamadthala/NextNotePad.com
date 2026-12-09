@@ -1,5 +1,6 @@
 "use client";
 
+import type { ComponentType, ReactNode } from "react";
 import {
   FilePlus,
   FolderPlus,
@@ -23,7 +24,24 @@ import { useCreateAndRename } from "@/hooks/useCreateAndRename";
 import { useLockDialogStore } from "@/store/lockDialogStore";
 import { collectSubtree } from "@/lib/utils/treeUtils";
 
-export function ExplorerContextMenuContent({ node }: { node: WorkspaceNode }) {
+interface MenuItemProps {
+  children?: ReactNode;
+  onSelect?: () => void;
+  variant?: "default" | "destructive";
+}
+
+interface ExplorerNodeMenuItemsProps {
+  node: WorkspaceNode;
+  Item?: ComponentType<MenuItemProps>;
+  Separator?: ComponentType;
+}
+
+/** Shared node actions rendered in both desktop context menus and mobile row action menus. */
+export function ExplorerNodeMenuItems({
+  node,
+  Item = ContextMenuItem,
+  Separator = ContextMenuSeparator,
+}: ExplorerNodeMenuItemsProps) {
   const setRenamingNodeId = useExplorerSelectionStore((s) => s.setRenamingNodeId);
   const nodes = useWorkspaceStore((s) => s.nodes);
   const toggleFavorite = useRecentFilesStore((s) => s.toggleFavorite);
@@ -36,54 +54,54 @@ export function ExplorerContextMenuContent({ node }: { node: WorkspaceNode }) {
 
   return (
     <>
-      <ContextMenuItem onSelect={() => createFileAndRename(containerId)}>
+      <Item onSelect={() => createFileAndRename(containerId)}>
         <FilePlus /> New File
-      </ContextMenuItem>
-      <ContextMenuItem onSelect={() => createFolderAndRename(containerId)}>
+      </Item>
+      <Item onSelect={() => createFolderAndRename(containerId)}>
         <FolderPlus /> New Folder
-      </ContextMenuItem>
+      </Item>
       {containerId !== null && (
-        <ContextMenuItem onSelect={() => createFolderAndRename(null)}>
+        <Item onSelect={() => createFolderAndRename(null)}>
           <FolderPlus /> New Folder at Root
-        </ContextMenuItem>
+        </Item>
       )}
-      <ContextMenuSeparator />
-      <ContextMenuItem onSelect={() => setRenamingNodeId(node.id)}>
+      <Separator />
+      <Item onSelect={() => setRenamingNodeId(node.id)}>
         <Pencil /> Rename
-      </ContextMenuItem>
-      <ContextMenuItem onSelect={() => void duplicateNode(node.id)}>
+      </Item>
+      <Item onSelect={() => void duplicateNode(node.id)}>
         <Copy /> Duplicate
-      </ContextMenuItem>
+      </Item>
       {node.type === "file" && (
-        <ContextMenuItem onSelect={() => toggleFavorite(node.id)}>
+        <Item onSelect={() => toggleFavorite(node.id)}>
           <Star /> {isFavorite ? "Remove from Favorites" : "Add to Favorites"}
-        </ContextMenuItem>
+        </Item>
       )}
-      <ContextMenuItem onSelect={() => toggleNodeHidden(node.id)}>
+      <Item onSelect={() => toggleNodeHidden(node.id)}>
         {node.hidden ? <Eye /> : <EyeOff />} {node.hidden ? "Unhide" : "Hide"}
-      </ContextMenuItem>
+      </Item>
       {node.type === "file" &&
         (node.locked ? (
-          <ContextMenuItem onSelect={() => openUnlockDialog(node.id)}>
+          <Item onSelect={() => openUnlockDialog(node.id)}>
             <Unlock /> Unlock
-          </ContextMenuItem>
+          </Item>
         ) : (
-          <ContextMenuItem onSelect={() => openLockDialog(node.id)}>
+          <Item onSelect={() => openLockDialog(node.id)}>
             <Lock /> Lock
-          </ContextMenuItem>
+          </Item>
         ))}
       {node.type === "folder" && (
         <>
-          <ContextMenuItem onSelect={() => openLockDialog(node.id)}>
+          <Item onSelect={() => openLockDialog(node.id)}>
             <Lock /> Lock Folder…
-          </ContextMenuItem>
-          <ContextMenuItem onSelect={() => openUnlockDialog(node.id)}>
+          </Item>
+          <Item onSelect={() => openUnlockDialog(node.id)}>
             <Unlock /> Unlock Folder…
-          </ContextMenuItem>
+          </Item>
         </>
       )}
       {node.type === "folder" && (
-        <ContextMenuItem
+        <Item
           onSelect={() => {
             for (const child of collectSubtree(nodes, node.id)) {
               if (child.type === "folder") setFolderCollapsed(child.id, true);
@@ -91,14 +109,18 @@ export function ExplorerContextMenuContent({ node }: { node: WorkspaceNode }) {
           }}
         >
           <ChevronsDownUp /> Collapse All Children
-        </ContextMenuItem>
+        </Item>
       )}
-      <ContextMenuSeparator />
-      <ContextMenuItem variant="destructive" onSelect={() => moveToTrash(node.id)}>
+      <Separator />
+      <Item variant="destructive" onSelect={() => moveToTrash(node.id)}>
         <Trash2 /> Delete
-      </ContextMenuItem>
+      </Item>
     </>
   );
+}
+
+export function ExplorerContextMenuContent({ node }: { node: WorkspaceNode }) {
+  return <ExplorerNodeMenuItems node={node} />;
 }
 
 export function ExplorerRootContextMenuContent() {
