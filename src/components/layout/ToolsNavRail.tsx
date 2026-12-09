@@ -137,7 +137,7 @@ export function ToolsNavRail() {
             <button
               type="button"
               aria-label="Clear filter"
-              className="text-muted-foreground hover:text-foreground transition-colors"
+              className="text-muted-foreground hover:text-foreground cursor-pointer transition-colors"
               onClick={() => setFilter("")}
             >
               <X className="size-3" />
@@ -145,7 +145,7 @@ export function ToolsNavRail() {
           )}
         </div>
 
-        <div className="mt-2 flex items-center gap-1 overflow-x-auto pb-0.5 no-scrollbar">
+        <div className="no-scrollbar mt-2 flex items-center gap-1 overflow-x-auto pb-0.5">
           {(
             [
               { id: "all", label: "All" },
@@ -160,10 +160,10 @@ export function ToolsNavRail() {
               type="button"
               onClick={() => setCategory(c.id)}
               className={cn(
-                "rounded-full px-2 py-0.5 text-[10px] font-medium transition-colors cursor-pointer shrink-0",
+                "shrink-0 cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors",
                 category === c.id
                   ? "bg-primary text-primary-foreground shadow-xs"
-                  : "bg-muted/50 text-muted-foreground hover:bg-accent hover:text-foreground",
+                  : "bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
               {c.label}
@@ -172,7 +172,17 @@ export function ToolsNavRail() {
         </div>
       </div>
 
-      <div className="np-scrollbar min-h-0 flex-1 overflow-y-auto p-2 space-y-3">
+      <div
+        data-filtering={q ? "true" : "false"}
+        className="np-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto p-2 [&[data-filtering=true]:not(:has(button))>.np-rail-empty]:flex"
+      >
+        <div className="np-rail-empty border-border/70 hidden flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center">
+          <Search className="text-muted-foreground/60 size-4" />
+          <p className="text-foreground text-xs font-medium">No matching tools</p>
+          <p className="text-muted-foreground text-[11px]">
+            Try another keyword or clear the filter.
+          </p>
+        </div>
         {(category === "all" || category === "code") && (
           <ToolSection title="Preview & AI">
             <ToolButton
@@ -503,8 +513,8 @@ function ToolSection({
   children: React.ReactNode;
 }) {
   return (
-    <div className="space-y-1">
-      <h3 className="px-1 text-[10px] font-bold tracking-wider uppercase text-muted-foreground/60">
+    <div className="space-y-1 [&:not(:has(button))]:hidden">
+      <h3 className="px-1 text-[10px] font-bold tracking-wider uppercase text-muted-foreground/65">
         {title}
       </h3>
       <div className="space-y-0.5">{children}</div>

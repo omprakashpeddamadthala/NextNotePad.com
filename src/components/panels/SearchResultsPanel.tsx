@@ -116,43 +116,47 @@ export function SearchResultsPanel() {
 
   return (
     <div className="flex h-full flex-col text-sm">
-      <div className="flex items-center gap-1 border-b p-1.5">
-        <Search className="size-4 shrink-0 text-muted-foreground" />
-        <Input
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          placeholder="Search across all files…"
-          className="h-7 flex-1 text-xs"
-          aria-label="Search across workspace"
-        />
-        <ToolbarButton
-          icon={RegexIcon}
-          label="Use Regular Expression"
-          active={isRegex}
-          onClick={() => setIsRegex((v) => !v)}
-        />
-        <ToolbarButton
-          icon={WholeWord}
-          label="Match Whole Word"
-          active={wholeWord}
-          onClick={() => setWholeWord((v) => !v)}
-        />
-        <ToolbarButton
-          icon={CaseSensitive}
-          label="Match Case"
-          active={caseSensitive}
-          onClick={() => setCaseSensitive((v) => !v)}
-        />
-        <ToolbarButton
-          icon={Replace}
-          label="Toggle Replace"
-          active={showReplace}
-          onClick={() => setShowReplace((v) => !v)}
-        />
+      <div className="border-border/70 flex flex-wrap items-center gap-1.5 border-b px-2.5 py-2">
+        <div className="border-border/70 bg-background/80 focus-within:border-primary/50 focus-within:ring-primary/20 flex min-w-44 flex-1 items-center gap-1.5 rounded-lg border px-2.5 transition-all focus-within:ring-2">
+          <Search className="text-muted-foreground size-3.5 shrink-0" />
+          <Input
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            placeholder="Search across all files…"
+            className="h-7 flex-1 border-none bg-transparent px-0 text-xs shadow-none focus-visible:ring-0"
+            aria-label="Search across workspace"
+          />
+        </div>
+        <div className="flex items-center gap-0.5">
+          <ToolbarButton
+            icon={RegexIcon}
+            label="Use Regular Expression"
+            active={isRegex}
+            onClick={() => setIsRegex((v) => !v)}
+          />
+          <ToolbarButton
+            icon={WholeWord}
+            label="Match Whole Word"
+            active={wholeWord}
+            onClick={() => setWholeWord((v) => !v)}
+          />
+          <ToolbarButton
+            icon={CaseSensitive}
+            label="Match Case"
+            active={caseSensitive}
+            onClick={() => setCaseSensitive((v) => !v)}
+          />
+          <ToolbarButton
+            icon={Replace}
+            label="Toggle Replace"
+            active={showReplace}
+            onClick={() => setShowReplace((v) => !v)}
+          />
+        </div>
       </div>
 
       {showReplace && (
-        <div className="flex items-center gap-1 border-b p-1.5">
+        <div className="border-border/70 bg-muted/20 flex items-center gap-2 border-b px-2.5 py-1.5">
           <Input
             value={replaceValue}
             onChange={(e) => setReplaceValue(e.target.value)}
@@ -160,24 +164,24 @@ export function SearchResultsPanel() {
             className="h-7 flex-1 text-xs"
             aria-label="Replace with"
           />
-          <Button size="sm" className="h-7" disabled={!query || totalMatches === 0} onClick={handleReplaceAll}>
+          <Button size="sm" className="h-7 shrink-0 text-xs" disabled={!query || totalMatches === 0} onClick={handleReplaceAll}>
             Replace All
           </Button>
         </div>
       )}
 
-      <div className="flex items-center gap-2 border-b px-2 py-1 text-xs text-muted-foreground">
+      <div className="border-border/60 bg-muted/20 flex items-center gap-2 border-b px-3 py-1 text-[11px] text-muted-foreground">
         {searching ? (
-          <span className="flex items-center gap-1">
+          <span className="flex items-center gap-1.5">
             <Loader2 className="size-3 animate-spin" /> Searching…
           </span>
         ) : hasSearched ? (
           <span>
-            {totalMatches} result{totalMatches === 1 ? "" : "s"} in {results.length} file
-            {results.length === 1 ? "" : "s"}
+            <strong className="text-foreground font-semibold">{totalMatches}</strong> result{totalMatches === 1 ? "" : "s"} in{" "}
+            <strong className="text-foreground font-semibold">{results.length}</strong> file{results.length === 1 ? "" : "s"}
           </span>
         ) : (
-          <span>Type to search the whole workspace</span>
+          <span>Type to search across all notes in this workspace</span>
         )}
       </div>
 
@@ -224,7 +228,7 @@ export function SearchResultsPanel() {
                     <span className="shrink-0 text-muted-foreground">{row.match.line}:</span>
                     <span className="truncate">
                       {row.match.lineText.slice(0, row.match.column - 1)}
-                      <mark className="bg-yellow-300/60 text-inherit">
+                      <mark className="rounded-xs bg-amber-400/25 px-0.5 text-amber-950 dark:bg-amber-400/25 dark:text-amber-200">
                         {row.match.lineText.slice(
                           row.match.column - 1,
                           row.match.column - 1 + row.match.length,

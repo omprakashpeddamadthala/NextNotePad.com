@@ -44,7 +44,7 @@ export function BottomPanel() {
           type="button"
           aria-label="Close panel"
           onClick={() => setBottomPanelVisible(false)}
-          className="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring ml-auto flex h-full items-center rounded-none px-2.5 transition-colors focus-visible:ring-1 focus-visible:outline-none focus-visible:ring-inset"
+          className="text-muted-foreground hover:text-foreground hover:bg-accent focus-visible:ring-ring ml-auto flex h-full cursor-pointer items-center rounded-none px-3 transition-colors focus-visible:ring-1 focus-visible:outline-none focus-visible:ring-inset"
         >
           <X className="size-3.5" />
         </button>
@@ -53,9 +53,12 @@ export function BottomPanel() {
         {activeBottomTab === "search" ? (
           <SearchResultsPanel />
         ) : (
-          <div className="text-muted-foreground flex h-full items-center justify-center text-xs">
-            No console output. (Guest Mode runs entirely in the browser —
-            there&apos;s no build/run step to show here.)
+          <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-xs">
+            <Terminal className="size-5 opacity-40" />
+            <p className="text-foreground/80 font-medium">No console output</p>
+            <p className="max-w-sm text-[11px] opacity-80">
+              Notes and browser tools run locally — there&apos;s no build or server log to show here.
+            </p>
           </div>
         )}
       </div>

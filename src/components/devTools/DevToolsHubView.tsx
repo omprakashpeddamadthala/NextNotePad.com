@@ -309,40 +309,54 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
 
   return (
     <div className="flex h-full flex-col overflow-hidden">
-      <div className="shrink-0 border-b border-border/70 bg-card/60 px-4 sm:px-6 py-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-amber-500/12 text-amber-500 ring-1 ring-amber-500/25">
-              <Wrench className="size-4.5" />
-            </div>
-            <div>
-              <div className="flex items-center gap-2">
-                <h2 className="text-base font-semibold tracking-tight">Developer Tools Hub</h2>
-                <span className="rounded-full border border-border/70 bg-muted px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
-                  {DEV_TOOLS.length} tools · 100% browser-local
-                </span>
+      <div className="shrink-0 space-y-3 border-b border-border/70 bg-card/60 px-4 py-3.5 sm:px-6 sm:py-4">
+        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex min-w-0 items-center gap-2.5">
+              <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-500 ring-1 ring-amber-500/25">
+                <Wrench className="size-4.5" />
               </div>
-              <p className="text-xs text-muted-foreground">
-                Formatters, encoders, regex, JWT, cURL, CIDR subnetting, cron, colors &amp; references — zero uploads
-              </p>
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-semibold tracking-tight">Developer Tools Hub</h2>
+                  <span className="rounded-full border border-border/70 bg-muted px-2 py-0.5 font-mono text-[10px] font-semibold text-muted-foreground">
+                    {DEV_TOOLS.length} tools · local
+                  </span>
+                </div>
+                <p className="line-clamp-1 text-xs text-muted-foreground">
+                  Formatters, encoders, regex, JWT, cURL, CIDR subnetting, cron, colors &amp; references
+                </p>
+              </div>
             </div>
+            {onCloseModal && (
+              <Button
+                type="button"
+                size="icon"
+                variant="outline"
+                onClick={onCloseModal}
+                className="size-8 shrink-0 cursor-pointer sm:hidden"
+                aria-label="Close Developer Tools"
+              >
+                <X className="size-4" />
+              </Button>
+            )}
           </div>
 
-          <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <div className="relative flex-1 sm:w-72">
-              <Search className="size-3.5 text-muted-foreground absolute left-2.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Search tools (jwt, json, regex, curl, cron)…"
-                className="h-8 pl-8 pr-7 text-xs bg-background"
+                className="h-9 bg-background pr-7 pl-8 text-base sm:h-8 sm:text-xs"
                 aria-label="Search all developer tools"
               />
               {searchQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchQuery("")}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-muted-foreground hover:text-foreground cursor-pointer"
+                  className="absolute top-1/2 right-2 -translate-y-1/2 cursor-pointer text-muted-foreground hover:text-foreground"
                   aria-label="Clear tool search"
                 >
                   <X className="size-3.5" />
@@ -355,7 +369,7 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
                 size="icon"
                 variant="outline"
                 onClick={onCloseModal}
-                className="size-8 shrink-0 cursor-pointer"
+                className="hidden size-8 shrink-0 cursor-pointer sm:inline-flex"
                 aria-label="Close Developer Tools"
               >
                 <X className="size-4" />

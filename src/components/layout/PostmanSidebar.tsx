@@ -83,7 +83,8 @@ function EmptyWorkspace() {
 }
 
 export function CollectionsSidebar() {
-  const [showTrash, setShowTrash] = useState(false);
+  const showTrash = useUIStore((s) => s.explorerShowTrash);
+  const setShowTrash = useUIStore((s) => s.setExplorerShowTrash);
   const [search, setSearch] = useState("");
 
   const filterQuery = useWorkspaceStore((s) => s.filterQuery);
@@ -201,7 +202,7 @@ export function CollectionsSidebar() {
               label={showTrash ? "Back to Explorer" : `Recycle Bin (${trashCount})`}
               active={showTrash}
               badge={trashCount > 0 ? trashCount : undefined}
-              onClick={() => setShowTrash((v) => !v)}
+              onClick={() => setShowTrash(!showTrash)}
             />
           </div>
         </div>

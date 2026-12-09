@@ -12,12 +12,14 @@ import {
   CommandSeparator,
 } from "@/components/ui/command";
 import { useDialogStore } from "@/store/dialogStore";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 import { PALETTE_COMMAND_GROUPS, type PaletteCommand } from "@/services/shortcuts/paletteCommands";
 
 export function CommandPalette() {
   const open = useDialogStore((s) => s.open.commandPalette);
   const setDialogOpen = useDialogStore((s) => s.setDialogOpen);
   const setOpen = (v: boolean) => setDialogOpen("commandPalette", v);
+  const isMobile = useIsMobile();
 
   function handleSelect(cmd: PaletteCommand) {
     setOpen(false);
@@ -25,9 +27,20 @@ export function CommandPalette() {
   }
 
   return (
-    <CommandDialog open={open} onOpenChange={setOpen}>
-      <CommandInput placeholder="Type a command…" />
-      <CommandList>
+    <CommandDialog
+      open={open}
+      onOpenChange={setOpen}
+      className={
+        isMobile
+          ? "top-[calc(0.5rem+env(safe-area-inset-top))] max-w-[calc(100%-1rem)] rounded-2xl!"
+          : undefined
+      }
+    >
+      <CommandInput
+        className={isMobile ? "text-base" : undefined}
+        placeholder="Type a command…"
+      />
+      <CommandList className={isMobile ? "max-h-[calc(100dvh-7rem)]" : undefined}>
         <CommandEmpty>No commands found.</CommandEmpty>
         {PALETTE_COMMAND_GROUPS.map(([category, categoryCommands], i) => (
           <Fragment key={category}>

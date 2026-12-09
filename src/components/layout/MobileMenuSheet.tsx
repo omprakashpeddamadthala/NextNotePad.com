@@ -25,6 +25,10 @@ import {
   Heart,
   Send,
   Wrench,
+  Save,
+  Undo2,
+  Redo2,
+  WrapText,
 } from "lucide-react";
 import {
   Sheet,
@@ -52,6 +56,7 @@ import { useLockStore } from "@/store/lockStore";
 import { useLockDialogStore } from "@/store/lockDialogStore";
 import { useExplorerSelectionStore } from "@/store/explorerSelectionStore";
 import { useActiveFile } from "@/hooks/useActiveFile";
+import { useSettingsStore } from "@/store/settingsStore";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { treeFormatFor } from "@/services/treeView/parseNote";
 
@@ -110,6 +115,8 @@ export function MobileMenuSheet() {
   const setExplorerShowTrash = useUIStore((s) => s.setExplorerShowTrash);
   const authStatus = useAuthStore((s) => s.status);
   const openDialog = useDialogStore((s) => s.openDialog);
+  const wordWrap = useSettingsStore((s) => s.settings.wordWrap);
+  const updateSettings = useSettingsStore((s) => s.updateSettings);
   const { file, tab } = useActiveFile();
 
   /** Close the sheet first so the next screen isn't hidden behind it. */
@@ -165,6 +172,32 @@ export function MobileMenuSheet() {
         </SheetHeader>
 
         <div className="px-4 pt-4 pb-[calc(1.5rem+env(safe-area-inset-bottom))]">
+          {file && tab && (
+            <div className="mb-5 grid grid-cols-4 gap-2">
+              <QuickTile
+                icon={Save}
+                label="Save"
+                onClick={() => run(() => runAction("file.save"))}
+              />
+              <QuickTile
+                icon={Undo2}
+                label="Undo"
+                onClick={() => run(() => runAction("edit.undo"))}
+              />
+              <QuickTile
+                icon={Redo2}
+                label="Redo"
+                onClick={() => run(() => runAction("edit.redo"))}
+              />
+              <QuickTile
+                icon={WrapText}
+                label={wordWrap ? "Wrap: On" : "Wrap: Off"}
+                active={wordWrap}
+                onClick={() => updateSettings({ wordWrap: !wordWrap })}
+              />
+            </div>
+          )}
+
           {file && tab && (
             <MenuGroup title="This note">
               <MenuRow
@@ -319,5 +352,32 @@ export function MobileMenuSheet() {
         </div>
       </SheetContent>
     </Sheet>
+  );
+}
+
+function QuickTile({
+  icon: Icon,
+  label,
+  active,
+  onClick,
+}: {
+  icon: LucideIcon;
+  label: string;
+  active?: boolean;
+  onClick: () => void;
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-[11px] font-medium transition-colors duration-150 active:scale-[0.97] ${
+        active
+          ? "border-primary/40 bg-primary/10 text-primary"
+          : "border-border/70 bg-background/70 text-foreground active:bg-accent/70"
+      }`}
+    >
+      <Icon className="size-4" />
+      <span className="truncate">{label}</span>
+    </button>
   );
 }

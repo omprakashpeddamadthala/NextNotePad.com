@@ -183,14 +183,14 @@ export function AdminView() {
         </div>
       </div>
 
-      <div className="np-scrollbar bg-background h-full overflow-auto px-6 py-4">
+      <div className="np-scrollbar bg-background h-full overflow-auto px-4 py-4 sm:px-6">
         {activeSection === "ai-config" ? (
           <AdminAiConfigSection />
         ) : activeSection === "support" ? (
           <AdminSupportSection />
         ) : (
           <div className="space-y-4">
-            <div className="flex items-center justify-between gap-3">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
             <div>
               <h1 className="text-lg font-semibold">Users</h1>
               <p className="text-muted-foreground text-sm">
@@ -206,7 +206,7 @@ export function AdminView() {
                 setPage(1);
               }}
               placeholder="Filter by name or email…"
-              className="h-8 w-64"
+              className="h-9 w-full sm:h-8 sm:w-64"
               aria-label="Filter users"
             />
           </div>

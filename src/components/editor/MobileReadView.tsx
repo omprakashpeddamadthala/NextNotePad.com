@@ -54,7 +54,7 @@ export function MobileReadView({ fileId }: MobileReadViewProps) {
       aria-label={`Reading ${name}`}
       className="np-scrollbar animate-in fade-in h-full overflow-y-auto duration-200"
     >
-      <div className="mx-auto max-w-2xl px-5 pt-5 pb-10">
+      <div className="mx-auto max-w-2xl px-5 pt-5 pb-[calc(2.5rem+env(safe-area-inset-bottom))]">
         <div className="text-muted-foreground mb-4 flex items-center justify-between gap-3 text-[11px] font-medium tracking-wide uppercase">
           <span>
             {wordCount.toLocaleString()} word{wordCount === 1 ? "" : "s"} ·{" "}

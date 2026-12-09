@@ -8,6 +8,7 @@ import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useDialogStore } from "@/store/dialogStore";
 import { useApiActivityStore } from "@/store/apiActivityStore";
 import { countNodes } from "@/lib/utils/treeUtils";
+import { runAction } from "@/services/shortcuts/actionRegistry";
 
 function Segment({
   children,
@@ -81,16 +82,17 @@ export function StatusBar() {
         {stats.folders} folder{stats.folders === 1 ? "" : "s"}
       </Segment>
 
-      <div className="flex h-full flex-1 items-center justify-end">
+      <div className="flex h-full min-w-0 flex-1 items-center justify-end overflow-hidden">
         <ApiActivitySegment />
         {file && (
           <>
             {!file.locked && (
               <Segment
+                onClick={() => runAction("tools.textStats")}
                 title={
                   selectionWords > 0
-                    ? "Words selected / total words"
-                    : "Words and characters in this note"
+                    ? "Words selected / total words (Click for Text Stats)"
+                    : "Words and characters in this note (Click for Text Stats)"
                 }
               >
                 {selectionWords > 0
@@ -98,22 +100,34 @@ export function StatusBar() {
                   : `${words.toLocaleString()} word${words === 1 ? "" : "s"} · ${characters.toLocaleString()} char${characters === 1 ? "" : "s"}`}
               </Segment>
             )}
-            <Segment title="Cursor position">
+            <Segment
+              onClick={() => runAction("search.goToLine")}
+              title="Cursor position (Click to Go to Line · Ctrl+G)"
+            >
               Ln {line}, Col {column}
               {selectionLength > 0 ? ` (${selectionLength} sel)` : ""}
             </Segment>
-            <Segment title="Total lines">{totalLines} lines</Segment>
-            <Segment title="Line ending">{eol === "CRLF" ? "CRLF" : "LF"}</Segment>
-            <Segment title="File encoding">{file.encoding}</Segment>
+            <Segment title="Total lines" className="hidden lg:flex">
+              {totalLines} lines
+            </Segment>
+            <Segment title="Line ending" className="hidden xl:flex">
+              {eol === "CRLF" ? "CRLF" : "LF"}
+            </Segment>
+            <Segment title="File encoding" className="hidden lg:flex">
+              {file.encoding}
+            </Segment>
             <Segment title="Language">
               <span className="capitalize">{file.language}</span>
             </Segment>
-            <Segment title="Insert/Overwrite mode">
+            <Segment title="Insert/Overwrite mode" className="hidden xl:flex">
               {insertMode ? "INS" : "OVR"}
             </Segment>
           </>
         )}
-        <Segment title="Zoom level">
+        <Segment
+          onClick={() => runAction("view.resetZoom")}
+          title="Zoom level (Click to reset · Ctrl+0)"
+        >
           Zoom {zoomLevel >= 0 ? `+${zoomLevel}` : zoomLevel}
         </Segment>
       </div>

@@ -24,7 +24,7 @@ export function HomeEditor() {
   if (!mounted) {
     return (
       <div
-        className="text-foreground flex h-full min-h-screen flex-1 flex-col items-center justify-center bg-[#0e0f12] select-none"
+        className="text-foreground flex h-full min-h-dvh flex-1 flex-col items-center justify-center bg-[#0e0f12] px-6 select-none"
         suppressHydrationWarning
       >
         <div className="animate-in fade-in zoom-in-95 flex flex-col items-center gap-4 duration-300">

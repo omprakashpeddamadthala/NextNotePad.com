@@ -128,18 +128,18 @@ export function MarkdownFullPageView({
           <Button
             size="sm"
             variant="outline"
-            className="h-7 gap-1.5 px-2.5 text-xs font-medium cursor-pointer border-border/70 hover:bg-accent/60"
+            className="h-7 gap-1.5 px-2 text-xs font-medium cursor-pointer border-border/70 hover:bg-accent/60 sm:px-2.5"
             onClick={handleEdit}
             title="Edit Markdown Source (Raw)"
           >
             <Pencil className="size-3 text-primary" />
-            <span>Edit Source</span>
+            <span>Edit<span className="hidden sm:inline"> Source</span></span>
           </Button>
 
           <Button
             size="sm"
             variant="outline"
-            className="h-7 gap-1.5 px-2.5 text-xs font-medium cursor-pointer border-border/70 hover:bg-accent/60"
+            className="h-7 gap-1.5 px-2 text-xs font-medium cursor-pointer border-border/70 hover:bg-accent/60 sm:px-2.5"
             disabled={content === null || error !== null}
             onClick={handleCopy}
             title="Entire MD file to copy"
@@ -149,7 +149,7 @@ export function MarkdownFullPageView({
             ) : (
               <Copy className="size-3 text-primary" />
             )}
-            <span>{copied ? "Copied" : "Copy MD"}</span>
+            <span>{copied ? "Copied" : "Copy"}<span className="hidden sm:inline">{copied ? "" : " MD"}</span></span>
           </Button>
 
           <Button
