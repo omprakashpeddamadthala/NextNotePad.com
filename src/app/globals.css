@@ -172,6 +172,28 @@
   position: relative;
 }
 
+/* Installed desktop PWA: overlay OS window controls onto MenuBar instead of a separate title bar */
+@media (display-mode: window-controls-overlay) {
+  .np-desktop-topbar {
+    min-height: max(2.5rem, env(titlebar-area-height, 2.5rem));
+    padding-left: calc(env(titlebar-area-x, 0px) + 0.5rem);
+    padding-right: calc(
+      100vw - env(titlebar-area-x, 0px) - env(titlebar-area-width, 100vw) + 0.5rem
+    );
+    -webkit-app-region: drag;
+    app-region: drag;
+  }
+
+  .np-desktop-topbar button,
+  .np-desktop-topbar a,
+  .np-desktop-topbar input,
+  .np-desktop-topbar [role="menuitem"],
+  .np-desktop-topbar [data-slot="dropdown-menu-trigger"] {
+    -webkit-app-region: no-drag;
+    app-region: no-drag;
+  }
+}
+
 /* ── Panel surfaces ────────────────────────────────────────────────────────── */
 .np-panel-surface {
   background: var(--sidebar);

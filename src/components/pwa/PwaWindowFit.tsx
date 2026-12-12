@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { isInstalledPwa } from "@/lib/pwa";
 
 const FITTED_KEY = "nnp.pwaWindowFitted";
 
@@ -11,7 +12,7 @@ const FITTED_KEY = "nnp.pwaWindowFitted";
  */
 export function PwaWindowFit() {
   useEffect(() => {
-    const installed = window.matchMedia("(display-mode: standalone)").matches;
+    const installed = isInstalledPwa();
     const desktop = window.matchMedia("(pointer: fine)").matches;
     if (!installed || !desktop) return;
     if (sessionStorage.getItem(FITTED_KEY)) return;

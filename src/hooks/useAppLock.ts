@@ -3,6 +3,7 @@
 import { useEffect, useRef, useCallback } from "react";
 import { useLockStore, getTodayDateString } from "@/store/lockStore";
 import { useAuthStore } from "@/store/authStore";
+import { isInstalledPwa } from "@/lib/pwa";
 
 const THROTTLE_ACTIVITY_MS = 2000;
 const PWA_BACKGROUND_LOCK_THRESHOLD_MS = 1500;
@@ -60,15 +61,6 @@ export function useAppLock(): void {
   useEffect(() => {
     if (!enabled || authStatus !== "authenticated") return;
 
-    function isPWA(): boolean {
-      if (typeof window === "undefined") return false;
-      const standaloneQuery = window.matchMedia("(display-mode: standalone)").matches;
-      const navStandalone = (
-        window.navigator as unknown as { standalone?: boolean }
-      ).standalone === true;
-      return standaloneQuery || navStandalone;
-    }
-
     function handleVisibilityChange() {
       if (document.visibilityState === "hidden") {
         backgroundedAtRef.current = Date.now();
@@ -91,7 +83,7 @@ export function useAppLock(): void {
           }
         }
 
-        if (isPWA() && pwaOnResume && bgTime) {
+        if (isInstalledPwa() && pwaOnResume && bgTime) {
           const awayDuration = Date.now() - bgTime;
           if (awayDuration >= PWA_BACKGROUND_LOCK_THRESHOLD_MS) {
             void lock();
@@ -101,7 +93,7 @@ export function useAppLock(): void {
     }
 
     function handleWindowBlur() {
-      if (isPWA() && enabled) {
+      if (isInstalledPwa() && enabled) {
         setPrivacyShieldVisible(true);
       }
     }
