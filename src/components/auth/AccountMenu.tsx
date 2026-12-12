@@ -10,7 +10,6 @@ import {
   Bot,
   Lock,
   Shield,
-  Heart,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { GoogleIcon } from "@/components/auth/GoogleIcon";
@@ -138,11 +137,6 @@ export function AccountMenu() {
               onSelect={() => useAdminViewStore.getState().open("ai-config")}
             >
               <Bot /> AI Configuration
-            </DropdownMenuItem>
-            <DropdownMenuItem
-              onSelect={() => useAdminViewStore.getState().open("support")}
-            >
-              <Heart /> Support &amp; UPI
             </DropdownMenuItem>
           </>
         )}

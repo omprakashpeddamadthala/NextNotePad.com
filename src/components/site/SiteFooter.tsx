@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { pagesInSection, type SiteSection } from "@/lib/seo/site";
+import { SUPPORT_LINKS } from "@/lib/constants/branding";
 
 const GROUPS: { section: SiteSection; heading: string }[] = [
   { section: "product", heading: "Product" },
@@ -38,12 +39,21 @@ export function SiteFooter() {
         </Link>
         {" · "}
         <a
-          href="https://t.me/nextnotepad"
+          href={SUPPORT_LINKS.buyMeACoffeeUrl}
           target="_blank"
           rel="noopener noreferrer"
           className="underline hover:text-slate-900"
         >
-          Contact Developer (@nextnotepad)
+          Buy Me a Coffee
+        </a>
+        {" · "}
+        <a
+          href={SUPPORT_LINKS.telegramUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="underline hover:text-slate-900"
+        >
+          Contact Developer ({SUPPORT_LINKS.telegramHandle})
         </a>
       </div>
     </footer>

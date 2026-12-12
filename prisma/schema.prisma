@@ -63,20 +63,5 @@ model AppConfig {
   geminiApiKey String?
   geminiModel  String?
 
-  supportUpiInitialized Boolean @default(false)
-  supportTelegram       String?
-
   updatedAt DateTime @updatedAt
-}
-
-/**
- * UPI payment IDs displayed in the "Support Developer" dialog. Managed from the
- * Admin Panel (add/delete any time). Seeded once with `9848149507@upi` when
- * AppConfig.supportUpiInitialized is false.
- */
-model SupportUpi {
-  id        String   @id @default(cuid())
-  upiId     String   @unique
-  label     String?
-  createdAt DateTime @default(now())
 }

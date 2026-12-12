@@ -7,6 +7,7 @@ import {
   BookOpen,
   ShieldCheck,
   CircleHelp,
+  Coffee,
   Heart,
   Send,
 } from "lucide-react";
@@ -16,6 +17,7 @@ import {
   DropdownMenuSeparator,
 } from "@/components/ui/dropdown-menu";
 import { useDialogStore } from "@/store/dialogStore";
+import { SUPPORT_LINKS } from "@/lib/constants/branding";
 
 const HELP_LINKS = [
   { href: "/features", label: "Features & Guides", Icon: BookOpen },
@@ -38,11 +40,20 @@ export function HelpMenu() {
         <Info /> About NextNotePad.com
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => openDialog("support")}>
-        <Heart /> Support Developer (UPI)
+        <Heart /> Support Developer
       </DropdownMenuItem>
       <DropdownMenuItem asChild>
-        <a href="https://t.me/nextnotepad" target="_blank" rel="noopener noreferrer">
-          <Send /> Contact Developer (@nextnotepad)
+        <a
+          href={SUPPORT_LINKS.buyMeACoffeeUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          <Coffee /> Buy Me a Coffee
+        </a>
+      </DropdownMenuItem>
+      <DropdownMenuItem asChild>
+        <a href={SUPPORT_LINKS.telegramUrl} target="_blank" rel="noopener noreferrer">
+          <Send /> Contact Developer ({SUPPORT_LINKS.telegramHandle})
         </a>
       </DropdownMenuItem>
       <DropdownMenuSeparator />

@@ -6,7 +6,6 @@ import {
   Search,
   PanelLeft,
   Sparkles,
-  Heart,
   Wrench,
 } from "lucide-react";
 import { FileMenu } from "@/components/menu/FileMenu";
@@ -29,6 +28,7 @@ import { ToolbarButton } from "./ToolbarButton";
 import { VoiceDictationButton } from "@/components/editor/VoiceDictationButton";
 import { useDialogStore } from "@/store/dialogStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
+import { BuyMeACoffeeButton } from "@/components/support/BuyMeACoffeeButton";
 import {
   Tooltip,
   TooltipContent,
@@ -182,22 +182,7 @@ export function MenuBar() {
           <div className="bg-border/60 mx-0.5 h-4 w-px" />
 
           <VoiceDictationButton />
-          <Tooltip delayDuration={300}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label="Support Developer"
-                onClick={() => openDialog("support")}
-                className="text-muted-foreground hover:bg-rose-500/10 hover:text-rose-500 focus-visible:ring-ring/40 flex h-7 cursor-pointer items-center gap-1.5 rounded-lg px-2 text-[11px] font-medium transition-colors duration-150 outline-none focus-visible:ring-1"
-              >
-                <Heart className="size-3.5 shrink-0 text-rose-500" />
-                <span className="hidden 2xl:inline">Support</span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-xs">
-              Support Developer (UPI / Telegram)
-            </TooltipContent>
-          </Tooltip>
+          <BuyMeACoffeeButton size="sm" />
           <ToolbarButton
             icon={Settings2}
             label="Open Settings (Ctrl+,)"

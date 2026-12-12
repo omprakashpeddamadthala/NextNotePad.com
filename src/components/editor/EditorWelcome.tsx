@@ -33,8 +33,9 @@ import { useAuthStore } from "@/store/authStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { openFileForUser } from "@/services/openFile";
 import { AppLogo } from "@/components/ui/AppLogo";
-import { APP_BRAND } from "@/lib/constants/branding";
+import { APP_BRAND, SUPPORT_LINKS } from "@/lib/constants/branding";
 import { APP_VERSION } from "@/lib/constants/version";
+import { BuyMeACoffeeButton } from "@/components/support/BuyMeACoffeeButton";
 
 interface AppFeature {
   icon: React.ComponentType<{ className?: string }>;
@@ -293,23 +294,16 @@ export function EditorWelcome() {
                   Support &amp; Contact
                 </span>
                 <a
-                  href="https://t.me/nextnotepad"
+                  href={SUPPORT_LINKS.telegramUrl}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="inline-flex items-center gap-1 text-[11px] font-mono text-sky-500 hover:underline"
                 >
                   <Send className="size-3" />
-                  @nextnotepad
+                  {SUPPORT_LINKS.telegramHandle}
                 </a>
               </div>
-              <button
-                type="button"
-                onClick={() => openDialog("support")}
-                className="w-full flex items-center justify-center gap-1.5 rounded-lg border border-rose-500/25 bg-rose-500/10 px-3 py-1.5 text-xs font-semibold text-rose-500 transition-colors hover:bg-rose-500/15 cursor-pointer"
-              >
-                <Heart className="size-3.5" />
-                Support Developer via UPI
-              </button>
+              <BuyMeACoffeeButton size="md" className="w-full justify-center" />
             </div>
           </div>
 

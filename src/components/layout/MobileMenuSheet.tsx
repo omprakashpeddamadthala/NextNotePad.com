@@ -22,6 +22,7 @@ import {
   Focus,
   FileClock,
   ListTree,
+  Coffee,
   Heart,
   Send,
   Wrench,
@@ -59,6 +60,7 @@ import { useActiveFile } from "@/hooks/useActiveFile";
 import { useSettingsStore } from "@/store/settingsStore";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { treeFormatFor } from "@/services/treeView/parseNote";
+import { SUPPORT_LINKS } from "@/lib/constants/branding";
 
 interface MenuRowProps {
   icon: LucideIcon;
@@ -315,15 +317,23 @@ export function MobileMenuSheet() {
             <MenuRow
               icon={Heart}
               label="Support developer"
-              hint="Pay via UPI or contact on Telegram"
+              hint="Buy Me a Coffee or contact on Telegram"
               onClick={() => run(() => openDialog("support"))}
+            />
+            <MenuRow
+              icon={Coffee}
+              label="Buy me a coffee"
+              hint="Support NextNotePad development"
+              onClick={() =>
+                run(() => window.open(SUPPORT_LINKS.buyMeACoffeeUrl, "_blank", "noopener,noreferrer"))
+              }
             />
             <MenuRow
               icon={Send}
               label="Contact developer"
-              hint="@nextnotepad on Telegram"
+              hint={`${SUPPORT_LINKS.telegramHandle} on Telegram`}
               onClick={() =>
-                run(() => window.open("https://t.me/nextnotepad", "_blank", "noopener,noreferrer"))
+                run(() => window.open(SUPPORT_LINKS.telegramUrl, "_blank", "noopener,noreferrer"))
               }
             />
             <MenuRow
