@@ -8,6 +8,7 @@ export default function manifest(): MetadataRoute.Manifest {
     description: APP_BRAND.description,
     start_url: "/",
     display: "standalone",
+    display_override: ["window-controls-overlay", "standalone"],
     background_color: "#0a0d1a",
     theme_color: "#0a0d1a",
     icons: [

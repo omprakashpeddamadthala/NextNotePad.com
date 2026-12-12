@@ -9,11 +9,11 @@ import { HomeEditor } from "./HomeEditor";
  */
 export default function Home() {
   return (
-    <div className="h-full overflow-y-auto overscroll-none [@media(display-mode:standalone)]:overflow-hidden">
+    <div className="h-full overflow-y-auto overscroll-none [@media(display-mode:standalone)]:overflow-hidden [@media(display-mode:window-controls-overlay)]:overflow-hidden">
       <div className="flex h-full flex-col">
         <HomeEditor />
       </div>
-      <div className="[@media(display-mode:standalone)]:hidden">
+      <div className="[@media(display-mode:standalone)]:hidden [@media(display-mode:window-controls-overlay)]:hidden">
         <HomeContent />
         <SiteFooter />
       </div>

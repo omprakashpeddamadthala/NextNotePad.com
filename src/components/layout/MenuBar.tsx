@@ -52,7 +52,7 @@ export function MenuBar() {
       <header
         role="menubar"
         aria-label="Application titlebar and menu"
-        className="np-topbar glass-surface relative z-20 flex h-10 shrink-0 items-center justify-between gap-1 px-2 text-xs transition-colors select-none xl:gap-2 xl:px-2.5"
+        className="np-topbar np-desktop-topbar glass-surface relative z-20 flex h-10 shrink-0 items-center justify-between gap-1 px-2 text-xs transition-colors select-none xl:gap-2 xl:px-2.5"
         style={{
           background: "var(--np-rail-bg)",
         }}

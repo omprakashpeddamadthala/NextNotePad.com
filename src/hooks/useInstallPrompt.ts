@@ -1,15 +1,11 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-
-function isStandalone(): boolean {
-  if (typeof window === "undefined") return false;
-  return window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
-}
+import { isInstalledPwa } from "@/lib/pwa";
 
 export function useInstallPrompt() {
   const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [installed, setInstalled] = useState(() => isStandalone());
+  const [installed, setInstalled] = useState(() => isInstalledPwa());
 
   useEffect(() => {
     function handleBeforeInstallPrompt(event: BeforeInstallPromptEvent) {
