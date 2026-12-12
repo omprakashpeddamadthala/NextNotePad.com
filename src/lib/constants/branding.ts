@@ -16,3 +16,11 @@ export const APP_BRAND = {
     "pwa text editor",
   ],
 } as const;
+
+export const SUPPORT_LINKS = {
+  buyMeACoffeeUrl: "https://www.buymeacoffee.com/omprakashpeddamadthala",
+  buyMeACoffeeButtonImageUrl:
+    "https://img.buymeacoffee.com/button-api/?text=Buy me a coffee&emoji=☕&slug=omprakashpeddamadthala&button_colour=FFDD00&font_colour=000000&font_family=Cookie&outline_colour=000000&coffee_colour=ffffff",
+  telegramHandle: "@nextnotepad",
+  telegramUrl: "https://t.me/nextnotepad",
+} as const;

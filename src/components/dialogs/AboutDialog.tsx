@@ -1,12 +1,13 @@
 "use client";
 
-import { ExternalLink, Heart, Send } from "lucide-react";
+import { ExternalLink, Send } from "lucide-react";
 import { Dialog, DialogContent } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useDialogStore } from "@/store/dialogStore";
 import { AppLogo } from "@/components/ui/AppLogo";
-import { APP_BRAND } from "@/lib/constants/branding";
+import { APP_BRAND, SUPPORT_LINKS } from "@/lib/constants/branding";
 import { APP_VERSION } from "@/lib/constants/version";
+import { BuyMeACoffeeButton } from "@/components/support/BuyMeACoffeeButton";
 
 export function AboutDialog() {
   const open = useDialogStore((s) => s.open.about);
@@ -57,19 +58,8 @@ export function AboutDialog() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 pt-1">
-            <Button
-              type="button"
-              size="sm"
-              className="flex-1 gap-1.5 text-xs cursor-pointer"
-              onClick={() => {
-                setDialogOpen("about", false);
-                useDialogStore.getState().openDialog("support");
-              }}
-            >
-              <Heart className="size-3.5" />
-              Support via UPI
-            </Button>
+          <div className="flex items-center justify-between gap-2 pt-1">
+            <BuyMeACoffeeButton size="sm" />
             <Button
               asChild
               size="sm"
@@ -77,12 +67,12 @@ export function AboutDialog() {
               className="flex-1 gap-1.5 text-xs"
             >
               <a
-                href="https://t.me/nextnotepad"
+                href={SUPPORT_LINKS.telegramUrl}
                 target="_blank"
                 rel="noopener noreferrer"
               >
                 <Send className="size-3.5" />
-                @nextnotepad
+                {SUPPORT_LINKS.telegramHandle}
               </a>
             </Button>
           </div>

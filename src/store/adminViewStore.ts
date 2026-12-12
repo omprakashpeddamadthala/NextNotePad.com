@@ -1,6 +1,6 @@
 import { create } from "zustand";
 
-type AdminSection = "users" | "ai-config" | "support";
+type AdminSection = "users" | "ai-config";
 
 interface AdminViewState {
   isOpen: boolean;

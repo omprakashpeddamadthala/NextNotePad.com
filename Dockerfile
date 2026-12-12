@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 
-ARG NODE_IMAGE=node:20-bookworm-slim
+ARG NODE_IMAGE=node:22-bookworm-slim
 
 #
 # ---- deps: install dependencies ----
@@ -24,7 +24,7 @@ COPY . .
 # PostgreSQL connection string for Prisma schema generation during build
 ENV DATABASE_URL="postgresql://kamyaabi:Kam9507%40%40%23%23@103.99.36.194:5432/om_test?schema=public"
 RUN npx prisma generate
-RUN npm run build
+RUN NODE_OPTIONS="--max-old-space-size=4096" npm run build
 
 #
 # ---- runner: the production image ----

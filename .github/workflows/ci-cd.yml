@@ -17,6 +17,7 @@ jobs:
       # Only needed so `prisma generate`/`next build` have a value to read — no real database is
       # touched during typecheck/lint/build.
       DATABASE_URL: "file:./dev.db"
+      NODE_OPTIONS: "--max-old-space-size=4096"
     steps:
       - name: Checkout
         uses: actions/checkout@v6

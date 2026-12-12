@@ -39,6 +39,7 @@ import {
   Printer,
   LayoutTemplate,
   FileClock,
+  Coffee,
   Heart,
   Send,
   Wrench,
@@ -50,6 +51,7 @@ import { DEV_TOOLS } from "@/services/devTools/registry";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useLockStore } from "@/store/lockStore";
 import { SHORTCUTS } from "@/lib/constants/shortcuts";
+import { SUPPORT_LINKS } from "@/lib/constants/branding";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { THEME_ORDER } from "@/lib/constants/themes";
 import { THEME_MODULES } from "@/lib/monaco/themes";
@@ -106,17 +108,29 @@ function buildCommands(): PaletteCommand[] {
     },
     {
       id: "support-developer",
-      label: "Support Developer (UPI)",
+      label: "Support Developer (Buy Me a Coffee)",
       category: "Help",
       icon: Heart,
       run: () => useDialogStore.getState().openDialog("support"),
     },
     {
+      id: "buy-me-a-coffee",
+      label: "Buy Me a Coffee",
+      category: "Help",
+      icon: Coffee,
+      run: () =>
+        window.open(
+          SUPPORT_LINKS.buyMeACoffeeUrl,
+          "_blank",
+          "noopener,noreferrer",
+        ),
+    },
+    {
       id: "contact-developer-telegram",
-      label: "Contact Developer (@nextnotepad on Telegram)",
+      label: `Contact Developer (${SUPPORT_LINKS.telegramHandle} on Telegram)`,
       category: "Help",
       icon: Send,
-      run: () => window.open("https://t.me/nextnotepad", "_blank", "noopener,noreferrer"),
+      run: () => window.open(SUPPORT_LINKS.telegramUrl, "_blank", "noopener,noreferrer"),
     },
     {
       id: "lock-application",
