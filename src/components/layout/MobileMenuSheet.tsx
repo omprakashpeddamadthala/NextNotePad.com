@@ -27,6 +27,7 @@ import {
   Send,
   Wrench,
   Save,
+  Target,
   Undo2,
   Redo2,
   WrapText,
@@ -61,6 +62,7 @@ import { useSettingsStore } from "@/store/settingsStore";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { treeFormatFor } from "@/services/treeView/parseNote";
 import { SUPPORT_LINKS } from "@/lib/constants/branding";
+import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 
 interface MenuRowProps {
   icon: LucideIcon;
@@ -267,6 +269,12 @@ export function MobileMenuSheet() {
           )}
 
           <MenuGroup title="Workspace">
+            <MenuRow
+              icon={Target}
+              label="Calendar & Goals"
+              hint="Monthly & Weekly goals"
+              onClick={() => run(() => openGoalsCalendarView())}
+            />
             <MenuRow
               icon={Layers}
               label="Switch workspace"

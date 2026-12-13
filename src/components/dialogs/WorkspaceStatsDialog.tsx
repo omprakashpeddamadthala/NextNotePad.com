@@ -6,7 +6,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { useDialogStore } from "@/store/dialogStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTrashStore } from "@/store/trashStore";
-import { countNodes } from "@/lib/utils/treeUtils";
+import { countNodes, isInternalGoalsNode } from "@/lib/utils/treeUtils";
 import { formatBytes } from "@/lib/utils/formatBytes";
 import { estimateStorageUsage, type StorageEstimate } from "@/services/storage/workspaceRepository";
 
@@ -23,7 +23,8 @@ export function WorkspaceStatsDialog() {
 
   const stats = countNodes(nodes);
   const totalBytes = Object.values(nodes).reduce(
-    (sum, n) => sum + (n.type === "file" && !n.deleted ? n.size : 0),
+    (sum, n) =>
+      sum + (n.type === "file" && !n.deleted && !isInternalGoalsNode(nodes, n) ? n.size : 0),
     0,
   );
   const usagePct =

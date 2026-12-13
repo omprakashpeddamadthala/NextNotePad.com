@@ -8,6 +8,7 @@ import {
   FolderOpen,
   Search,
   CalendarDays,
+  Target,
   ChevronsDownUp,
   Trash2,
   X,
@@ -22,6 +23,7 @@ import { toast } from "sonner";
 import { FileTree } from "@/components/explorer/FileTree";
 import { RecycleBinPanel } from "@/components/trash/RecycleBinPanel";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import { isInternalGoalsNode } from "@/lib/utils/treeUtils";
 import { useUIStore } from "@/store/uiStore";
 import { useTrashStore } from "@/store/trashStore";
 import { useDialogStore } from "@/store/dialogStore";
@@ -34,6 +36,7 @@ import {
 import { ToolbarButton } from "@/components/layout/ToolbarButton";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { openTodayDailyNote } from "@/services/dailyNotes";
+import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import { Input } from "@/components/ui/input";
 import {
   Tooltip,
@@ -101,7 +104,9 @@ export function CollectionsSidebar() {
   const setActiveBottomTab = useUIStore((s) => s.setActiveBottomTab);
   const openDialog = useDialogStore((s) => s.openDialog);
 
-  const hasNodes = Object.values(nodes).some((n) => !n.deleted);
+  const hasNodes = Object.values(nodes).some(
+    (n) => !n.deleted && !isInternalGoalsNode(nodes, n),
+  );
 
   return (
     <TooltipProvider>
@@ -174,6 +179,12 @@ export function CollectionsSidebar() {
                       toast.error("Couldn't open today's daily note."),
                     )
                   }
+                />
+                <ToolbarButton
+                  icon={Target}
+                  label="Calendar & Goal Notes"
+                  size="compact"
+                  onClick={() => openGoalsCalendarView()}
                 />
                 <ToolbarButton
                   icon={Search}

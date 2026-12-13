@@ -1,4 +1,4 @@
-import type { NodeMap } from "@/lib/utils/treeUtils";
+import { isInternalGoalsNode, type NodeMap } from "@/lib/utils/treeUtils";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
 import { useWorkspaceStore } from "@/store/workspaceStore";
@@ -64,7 +64,12 @@ export async function searchWorkspace(
   if (!regex) return [];
 
   const targetFiles = Object.values(nodes).filter(
-    (n) => n.type === "file" && !n.deleted && !n.locked && (!fileIds || fileIds.includes(n.id)),
+    (n) =>
+      n.type === "file" &&
+      !n.deleted &&
+      !n.locked &&
+      !isInternalGoalsNode(nodes, n) &&
+      (!fileIds || fileIds.includes(n.id)),
   );
 
   const results: FileSearchResult[] = [];
@@ -95,7 +100,12 @@ export async function replaceInFiles(
   if (!regex) return { filesChanged: 0, replacements: 0 };
 
   const targetFiles = Object.values(nodes).filter(
-    (n) => n.type === "file" && !n.deleted && !n.locked && (!fileIds || fileIds.includes(n.id)),
+    (n) =>
+      n.type === "file" &&
+      !n.deleted &&
+      !n.locked &&
+      !isInternalGoalsNode(nodes, n) &&
+      (!fileIds || fileIds.includes(n.id)),
   );
 
   let filesChanged = 0;

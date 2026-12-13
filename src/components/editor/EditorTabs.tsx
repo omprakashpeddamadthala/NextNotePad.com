@@ -31,8 +31,8 @@ import { getFileIcon } from "@/lib/fileIcons";
 import { useTabsStore } from "@/store/tabsStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
-import { useDiffViewStore } from "@/store/diffViewStore";
 import { useSettingsStore } from "@/store/settingsStore";
+import { closeAllSpecialViews } from "@/services/specialViews";
 import { useUIStore } from "@/store/uiStore";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { runAction } from "@/services/shortcuts/actionRegistry";
@@ -50,7 +50,6 @@ export function EditorTabs() {
   const closedStackLength = useTabsStore((s) => s.closedStack.length);
   const nodes = useWorkspaceStore((s) => s.nodes);
   const addRecent = useRecentFilesStore((s) => s.addRecent);
-  const closeDiff = useDiffViewStore((s) => s.closeDiff);
 
   const settings = useSettingsStore((s) => s.settings);
   const updateSettings = useSettingsStore((s) => s.updateSettings);
@@ -121,7 +120,7 @@ export function EditorTabs() {
             isDirty={Boolean(dirtyTabIds[tab.id])}
             index={index}
             onActivate={() => {
-              closeDiff();
+              closeAllSpecialViews();
               setActiveTab(tab.id);
               addRecent(tab.fileId);
             }}
@@ -171,7 +170,7 @@ export function EditorTabs() {
                     <DropdownMenuItem
                       key={tab.id}
                       onSelect={() => {
-                        closeDiff();
+                        closeAllSpecialViews();
                         setActiveTab(tab.id);
                         addRecent(tab.fileId);
                       }}
