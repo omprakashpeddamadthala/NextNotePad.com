@@ -12,6 +12,7 @@ import {
 import { getFileIcon } from "@/lib/fileIcons";
 import { useDialogStore } from "@/store/dialogStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import { INTERNAL_GOALS_FOLDER_NAME, isInternalGoalsNode } from "@/lib/utils/treeUtils";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useAuthStore } from "@/store/authStore";
@@ -105,10 +106,22 @@ export function QuickOpenDialog() {
     if (status === "authenticated" && effectiveCloudFiles.length > 0) {
       const fileMap = new Map<string, SearchableFile>();
       for (const cf of effectiveCloudFiles) {
+        if (
+          cf.path === INTERNAL_GOALS_FOLDER_NAME ||
+          cf.path.startsWith(`${INTERNAL_GOALS_FOLDER_NAME}/`) ||
+          cf.path.startsWith(`/${INTERNAL_GOALS_FOLDER_NAME}/`)
+        ) {
+          continue;
+        }
         fileMap.set(cf.id, cf);
       }
       for (const n of Object.values(nodes)) {
-        if (n.type === "file" && !n.deleted && !fileMap.has(n.id)) {
+        if (
+          n.type === "file" &&
+          !n.deleted &&
+          !isInternalGoalsNode(nodes, n) &&
+          !fileMap.has(n.id)
+        ) {
           fileMap.set(n.id, {
             id: n.id,
             name: n.name,
@@ -128,7 +141,7 @@ export function QuickOpenDialog() {
     }
 
     const localFiles: SearchableFile[] = Object.values(nodes)
-      .filter((n): n is FileNode => n.type === "file" && !n.deleted)
+      .filter((n): n is FileNode => n.type === "file" && !n.deleted && !isInternalGoalsNode(nodes, n))
       .map((n) => ({
         id: n.id,
         name: n.name,

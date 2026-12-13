@@ -42,6 +42,7 @@ import {
   Coffee,
   Heart,
   Send,
+  Target,
   Wrench,
   type LucideIcon,
 } from "lucide-react";
@@ -56,6 +57,7 @@ import { runAction } from "@/services/shortcuts/actionRegistry";
 import { THEME_ORDER } from "@/lib/constants/themes";
 import { THEME_MODULES } from "@/lib/monaco/themes";
 import { emptyTrash } from "@/services/fileOperations";
+import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import {
   CASE_CONVERTER_OPTIONS,
   HASH_ALGORITHMS,
@@ -146,6 +148,13 @@ function buildCommands(): PaletteCommand[] {
           useDialogStore.getState().openDialog("settings");
         }
       },
+    },
+    {
+      id: "file.goalsCalendar",
+      label: "Calendar & Goal Notes…",
+      category: "File",
+      icon: Target,
+      run: () => openGoalsCalendarView(),
     },
     {
       id: "file.newFromTemplate",

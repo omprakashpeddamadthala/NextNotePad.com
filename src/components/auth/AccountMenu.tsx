@@ -99,14 +99,14 @@ export function AccountMenu() {
             {initialsFor(user.name, user.email)}
           </span>
         )}
-        <span className="max-w-40 truncate">{user.name ?? user.email}</span>
+        <span className="whitespace-nowrap">{user.name ?? user.email}</span>
       </DropdownMenuTrigger>
-      <DropdownMenuContent align="end" className="w-56">
+      <DropdownMenuContent align="end" className="min-w-60 w-auto max-w-80">
         <DropdownMenuLabel className="font-normal">
           <div className="flex items-center gap-2">
-            <UserIcon className="size-3.5" />
+            <UserIcon className="size-3.5 shrink-0" />
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium">
+              <p className="text-sm font-medium break-words">
                 {user.name ?? "Signed in"}
               </p>
               <p className="text-muted-foreground truncate text-xs">

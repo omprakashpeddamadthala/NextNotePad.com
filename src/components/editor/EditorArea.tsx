@@ -16,6 +16,7 @@ import { useUIStore } from "@/store/uiStore";
 import { useDiffViewStore } from "@/store/diffViewStore";
 import { useMarkdownFullPageViewStore } from "@/store/markdownFullPageViewStore";
 import { useAdminViewStore } from "@/store/adminViewStore";
+import { useGoalsViewStore } from "@/store/goalsViewStore";
 import { useAuthStore } from "@/store/authStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useIsMobile } from "@/hooks/useMediaQuery";
@@ -50,6 +51,15 @@ const AdminView = dynamic(() => import("@/components/admin/AdminView").then((m) 
     <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Loading…</div>
   ),
 });
+const GoalsCalendarView = dynamic(
+  () => import("@/components/goals/GoalsCalendarView").then((m) => m.GoalsCalendarView),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Loading Calendar &amp; Goals…</div>
+    ),
+  },
+);
 
 export function EditorArea() {
   const tabs = useTabsStore((s) => s.tabs);
@@ -60,6 +70,7 @@ export function EditorArea() {
   const diffView = useDiffViewStore((s) => s.diffView);
   const markdownFullPageFileId = useMarkdownFullPageViewStore((s) => s.fileId);
   const adminViewOpen = useAdminViewStore((s) => s.isOpen);
+  const goalsViewOpen = useGoalsViewStore((s) => s.isOpen);
   const markdownPreviewVisible = useUIStore((s) => s.markdownPreviewVisible);
   const markdownEditingFileIds = useUIStore((s) => s.markdownEditingFileIds);
   const setMarkdownEditing = useUIStore((s) => s.setMarkdownEditing);
@@ -130,6 +141,8 @@ export function EditorArea() {
             fileId={markdownFullPageFileId}
             showClose
           />
+        ) : goalsViewOpen ? (
+          <GoalsCalendarView />
         ) : tabs.length === 0 || !activeTab ? (
           <EditorWelcome />
         ) : isMarkdown && !isEditingMarkdown ? (

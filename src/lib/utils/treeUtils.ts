@@ -3,6 +3,24 @@ import { joinPath } from "./pathUtils";
 
 export type NodeMap = Record<string, WorkspaceNode>;
 
+export const INTERNAL_GOALS_FOLDER_NAME = ".nnp-goals";
+
+export function isInternalGoalsNode(nodes: NodeMap, node: WorkspaceNode): boolean {
+  if (node.type === "folder" && node.parentId === null && node.name === INTERNAL_GOALS_FOLDER_NAME) {
+    return true;
+  }
+  let current: WorkspaceNode | undefined = node;
+  while (current?.parentId) {
+    const parent: WorkspaceNode | undefined = nodes[current.parentId];
+    if (!parent) break;
+    if (parent.type === "folder" && parent.parentId === null && parent.name === INTERNAL_GOALS_FOLDER_NAME) {
+      return true;
+    }
+    current = parent;
+  }
+  return node.path === INTERNAL_GOALS_FOLDER_NAME || node.path.startsWith(`${INTERNAL_GOALS_FOLDER_NAME}/`);
+}
+
 const ROOT_PARENT_ID = null;
 
 function getChildren(nodes: NodeMap, parentId: string | null): WorkspaceNode[] {
@@ -29,6 +47,7 @@ export function flattenVisibleTree(nodes: NodeMap, filterQuery = "", showHidden 
     : null;
 
   function anyDescendantMatches(node: WorkspaceNode): boolean {
+    if (isInternalGoalsNode(nodes, node)) return false;
     if (node.type !== "folder") return matchesFilter ? matchesFilter(node) : true;
     if (matchesFilter?.(node)) return true;
     return getChildren(nodes, node.id).some((c) => (showHidden || !c.hidden) && anyDescendantMatches(c));
@@ -36,6 +55,7 @@ export function flattenVisibleTree(nodes: NodeMap, filterQuery = "", showHidden 
 
   function walk(parentId: string | null, depth: number) {
     for (const node of getChildren(nodes, parentId)) {
+      if (isInternalGoalsNode(nodes, node)) continue;
       if (!showHidden && node.hidden) continue;
       if (matchesFilter && !anyDescendantMatches(node)) continue;
       rows.push({ node, depth });
@@ -96,7 +116,7 @@ export function countNodes(nodes: NodeMap): { files: number; folders: number } {
   let files = 0;
   let folders = 0;
   for (const node of Object.values(nodes)) {
-    if (node.deleted) continue;
+    if (node.deleted || isInternalGoalsNode(nodes, node)) continue;
     if (node.type === "file") files++;
     else folders++;
   }

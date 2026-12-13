@@ -7,6 +7,7 @@ import {
   FilePlus,
   FolderPlus,
   LayoutTemplate,
+  Target,
   Layers,
   Search,
   Trash2,
@@ -28,6 +29,7 @@ import {
   importNativeDrop,
   setFolderCollapsed,
 } from "@/services/fileOperations";
+import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 
 export function FileExplorer() {
   const showTrash = useUIStore((s) => s.explorerShowTrash);
@@ -110,6 +112,12 @@ export function FileExplorer() {
                 label="New from Template"
                 size="touch"
                 onClick={() => useDialogStore.getState().openDialog("templates")}
+              />
+              <ToolbarButton
+                icon={Target}
+                label="Calendar & Goal Notes"
+                size="touch"
+                onClick={() => openGoalsCalendarView()}
               />
               <ToolbarButton
                 icon={ChevronsDownUp}

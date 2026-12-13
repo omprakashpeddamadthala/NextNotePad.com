@@ -7,6 +7,8 @@ import {
   X,
   ChevronLeft,
   ChevronRight,
+  ChevronsLeft,
+  ChevronsRight,
   Users as UsersIcon,
   Bot,
 } from "lucide-react";
@@ -51,7 +53,22 @@ function formatJoined(ts: number): string {
   });
 }
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE_OPTIONS = [10, 20, 50, 100] as const;
+
+function buildPageRange(current: number, total: number): (number | "ellipsis")[] {
+  if (total <= 7) {
+    return Array.from({ length: total }, (_, i) => i + 1);
+  }
+  const pages: (number | "ellipsis")[] = [1];
+  const start = Math.max(2, current - 1);
+  const end = Math.min(total - 1, current + 1);
+
+  if (start > 2) pages.push("ellipsis");
+  for (let p = start; p <= end; p++) pages.push(p);
+  if (end < total - 1) pages.push("ellipsis");
+  pages.push(total);
+  return pages;
+}
 
 export function AdminView() {
   const close = useAdminViewStore((s) => s.close);
@@ -64,6 +81,7 @@ export function AdminView() {
   const [filter, setFilter] = useState("");
   const [savingId, setSavingId] = useState<string | null>(null);
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<number>(10);
 
   function load() {
     fetchJson<AdminUserDto[]>("/api/admin/users", { action: "Load users" })
@@ -101,13 +119,14 @@ export function AdminView() {
   });
 
   const pageCount = filtered
-    ? Math.max(1, Math.ceil(filtered.length / PAGE_SIZE))
+    ? Math.max(1, Math.ceil(filtered.length / pageSize))
     : 1;
   const safePage = Math.min(page, pageCount);
   const pageItems = filtered?.slice(
-    (safePage - 1) * PAGE_SIZE,
-    safePage * PAGE_SIZE,
+    (safePage - 1) * pageSize,
+    safePage * pageSize,
   );
+  const pageRange = buildPageRange(safePage, pageCount);
 
   return (
     <div className="flex h-full flex-col">
@@ -167,7 +186,7 @@ export function AdminView() {
         </div>
       </div>
 
-      <div className="np-scrollbar bg-background h-full overflow-auto px-4 py-4 sm:px-6">
+      <div className="np-scrollbar bg-background min-h-0 flex-1 overflow-auto px-4 py-4 sm:px-6">
         {activeSection === "ai-config" ? (
           <AdminAiConfigSection />
         ) : (
@@ -327,32 +346,105 @@ export function AdminView() {
             </div>
           )}
 
-          {filtered && filtered.length > PAGE_SIZE && (
-            <div className="flex items-center justify-between gap-3 text-sm">
-              <p className="text-muted-foreground">
-                Showing {(safePage - 1) * PAGE_SIZE + 1}–
-                {Math.min(safePage * PAGE_SIZE, filtered.length)} of{" "}
-                {filtered.length}
-              </p>
-              <div className="flex items-center gap-2">
+          {filtered && filtered.length > 0 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 border-t border-border/60 pt-3 text-xs sm:text-sm">
+              <div className="flex flex-wrap items-center gap-3 text-muted-foreground">
+                <span>
+                  Showing{" "}
+                  <span className="font-medium text-foreground">
+                    {(safePage - 1) * pageSize + 1}–
+                    {Math.min(safePage * pageSize, filtered.length)}
+                  </span>{" "}
+                  of{" "}
+                  <span className="font-medium text-foreground">
+                    {filtered.length}
+                  </span>
+                </span>
+
+                <label className="flex items-center gap-1.5 text-xs">
+                  <span>Rows:</span>
+                  <select
+                    aria-label="Rows per page"
+                    value={pageSize}
+                    onChange={(e) => {
+                      setPageSize(Number(e.target.value));
+                      setPage(1);
+                    }}
+                    className="h-7 rounded-md border border-border/70 bg-background px-1.5 text-xs text-foreground outline-none focus:border-primary"
+                  >
+                    {PAGE_SIZE_OPTIONS.map((size) => (
+                      <option key={size} value={size}>
+                        {size}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-1">
                 <Button
                   size="sm"
                   variant="outline"
+                  className="h-7 w-7 p-0 cursor-pointer"
+                  aria-label="First page"
+                  disabled={safePage <= 1}
+                  onClick={() => setPage(1)}
+                >
+                  <ChevronsLeft className="size-3.5" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 gap-1 px-2 text-xs cursor-pointer"
                   disabled={safePage <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
                 >
-                  <ChevronLeft className="size-3.5" /> Previous
+                  <ChevronLeft className="size-3.5" />
+                  <span className="hidden sm:inline">Prev</span>
                 </Button>
-                <span className="text-muted-foreground px-1">
-                  Page {safePage} of {pageCount}
-                </span>
+
+                {pageRange.map((item, idx) =>
+                  item === "ellipsis" ? (
+                    <span
+                      key={`ellipsis-${idx}`}
+                      className="px-1.5 text-xs text-muted-foreground"
+                    >
+                      …
+                    </span>
+                  ) : (
+                    <Button
+                      key={item}
+                      size="sm"
+                      variant={item === safePage ? "default" : "outline"}
+                      className="h-7 min-w-7 px-2 text-xs tabular-nums cursor-pointer"
+                      aria-label={`Page ${item}`}
+                      aria-current={item === safePage ? "page" : undefined}
+                      onClick={() => setPage(item)}
+                    >
+                      {item}
+                    </Button>
+                  ),
+                )}
+
                 <Button
                   size="sm"
                   variant="outline"
+                  className="h-7 gap-1 px-2 text-xs cursor-pointer"
                   disabled={safePage >= pageCount}
                   onClick={() => setPage((p) => Math.min(pageCount, p + 1))}
                 >
-                  Next <ChevronRight className="size-3.5" />
+                  <span className="hidden sm:inline">Next</span>
+                  <ChevronRight className="size-3.5" />
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  className="h-7 w-7 p-0 cursor-pointer"
+                  aria-label="Last page"
+                  disabled={safePage >= pageCount}
+                  onClick={() => setPage(pageCount)}
+                >
+                  <ChevronsRight className="size-3.5" />
                 </Button>
               </div>
             </div>

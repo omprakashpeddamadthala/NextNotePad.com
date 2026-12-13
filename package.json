@@ -24,6 +24,7 @@
     "test:templates": "tsx --test src/services/templates/templates.test.ts",
     "test:spellcheck": "tsx --test src/services/spellcheck/spellcheck.test.ts",
     "test:tree-view": "tsx --test src/services/treeView/treeView.test.ts",
+    "test:goals": "tsx --test src/services/goals/goalModel.test.ts",
     "seo:audit": "tsx scripts/seo-audit.ts"
   },
   "dependencies": {

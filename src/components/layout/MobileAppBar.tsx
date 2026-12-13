@@ -1,6 +1,6 @@
 "use client";
 
-import { BookOpen, ChevronDown, Ellipsis, Lock, PanelLeft, PenLine } from "lucide-react";
+import { BookOpen, ChevronDown, Ellipsis, Lock, PanelLeft, PenLine, Target } from "lucide-react";
 import { ToolbarButton } from "./ToolbarButton";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { useUIStore } from "@/store/uiStore";
@@ -9,6 +9,8 @@ import { useTabsStore } from "@/store/tabsStore";
 import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
 import { useActiveFile } from "@/hooks/useActiveFile";
 import { useMobileReadMode } from "@/hooks/useMobileReadMode";
+import { useGoalsViewStore } from "@/store/goalsViewStore";
+import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import { APP_BRAND } from "@/lib/constants/branding";
 
 export function MobileAppBar() {
@@ -25,6 +27,7 @@ export function MobileAppBar() {
   const { file, tab } = useActiveFile();
   const isDirty = useTabsStore((s) => (tab ? Boolean(s.dirtyTabIds[tab.id]) : false));
   const { canToggle, reading, toggle } = useMobileReadMode();
+  const goalsViewOpen = useGoalsViewStore((s) => s.isOpen);
 
   const subtitle =
     authStatus === "guest"
@@ -91,6 +94,14 @@ export function MobileAppBar() {
             {reading ? "Edit" : "Read"}
           </button>
         )}
+
+        <ToolbarButton
+          icon={Target}
+          label="Calendar & Goals"
+          active={goalsViewOpen}
+          onClick={() => openGoalsCalendarView()}
+          size="touch"
+        />
 
         <ToolbarButton
           icon={Ellipsis}

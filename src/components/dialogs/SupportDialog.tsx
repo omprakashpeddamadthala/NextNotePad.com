@@ -41,7 +41,7 @@ export function SupportDialog() {
 
   return (
     <Dialog open={open} onOpenChange={(v) => setDialogOpen("support", v)}>
-      <DialogContent className="sm:max-w-md gap-4">
+      <DialogContent className="gap-4 overflow-hidden sm:max-w-lg">
         <DialogHeader>
           <DialogTitle className="flex items-center gap-2">
             <span className="flex size-7 items-center justify-center rounded-lg bg-rose-500/10 text-rose-500">
@@ -54,11 +54,11 @@ export function SupportDialog() {
           </DialogDescription>
         </DialogHeader>
 
-        <div className="space-y-3.5">
-          <div className="rounded-xl border border-border/80 bg-muted/25 p-4 space-y-3">
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-xs font-semibold flex items-center gap-1.5">
-                <Coffee className="size-3.5 text-amber-500" />
+        <div className="min-w-0 space-y-3.5">
+          <div className="min-w-0 space-y-3 rounded-xl border border-border/80 bg-muted/25 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="flex items-center gap-1.5 text-xs font-semibold">
+                <Coffee className="size-3.5 shrink-0 text-amber-500" />
                 Buy Me a Coffee
               </span>
               <span className="text-[11px] text-muted-foreground">
@@ -66,12 +66,12 @@ export function SupportDialog() {
               </span>
             </div>
 
-            <p className="text-xs text-muted-foreground leading-relaxed">
+            <p className="text-xs leading-relaxed text-muted-foreground">
               Enjoying NextNotePad? Buying a coffee helps keep the app fast, free, and actively maintained.
             </p>
 
-            <div className="flex items-center justify-between gap-2 rounded-lg border border-border/70 bg-background px-3 py-2">
-              <span className="font-mono text-xs font-medium truncate">
+            <div className="flex min-w-0 items-center justify-between gap-2 rounded-lg border border-border/70 bg-background px-3 py-2">
+              <span className="min-w-0 flex-1 truncate font-mono text-xs font-medium">
                 {SUPPORT_LINKS.buyMeACoffeeUrl.replace(/^https?:\/\//, "")}
               </span>
               <Button
