@@ -1,6 +1,6 @@
 {
   "name": "nextnotepad",
-  "version": "0.1.11",
+  "version": "1.0.0",
   "private": true,
   "scripts": {
     "dev": "next dev",
@@ -9,6 +9,7 @@
     "build": "next build",
     "start": "next start",
     "bump-version": "node scripts/bump-version.mjs",
+    "generate:icons": "node scripts/generate-icons.mjs",
     "lint": "eslint",
     "format": "prettier --write .",
     "format:check": "prettier --check .",

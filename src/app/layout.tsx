@@ -13,7 +13,7 @@ const jetbrainsMono = JetBrains_Mono({
   display: "swap",
 });
 
-import { APP_BRAND } from "@/lib/constants/branding";
+import { APP_BRAND, APP_LOGO } from "@/lib/constants/branding";
 import { HOME_PAGE, SITE_NAME, SITE_URL } from "@/lib/seo/site";
 import "./globals.css";
 import "@/styles/themes.css";
@@ -40,13 +40,14 @@ export const metadata: Metadata = {
   },
   icons: {
     icon: [
-      { url: "/favicon.ico", sizes: "32x32" },
-      { url: "/favicon-16x16.png", sizes: "16x16", type: "image/png" },
-      { url: "/favicon-32x32.png", sizes: "32x32", type: "image/png" },
-      { url: "/icon-192.png", sizes: "192x192", type: "image/png" },
-      { url: "/icon-512.png", sizes: "512x512", type: "image/png" },
+      { url: APP_LOGO.svg, type: "image/svg+xml" },
+      { url: APP_LOGO.favicon, sizes: "32x32" },
+      { url: APP_LOGO.favicon16, sizes: "16x16", type: "image/png" },
+      { url: APP_LOGO.favicon32, sizes: "32x32", type: "image/png" },
+      { url: APP_LOGO.icon192, sizes: "192x192", type: "image/png" },
+      { url: APP_LOGO.icon512, sizes: "512x512", type: "image/png" },
     ],
-    apple: [{ url: "/apple-touch-icon.png", sizes: "180x180", type: "image/png" }],
+    apple: [{ url: APP_LOGO.appleTouch, sizes: "180x180", type: "image/png" }],
   },
   appleWebApp: {
     capable: true,
@@ -66,7 +67,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#0a0d1a" },
+    { media: "(prefers-color-scheme: dark)", color: APP_LOGO.backgroundColor },
     { media: "(prefers-color-scheme: light)", color: "#f5f6f8" },
   ],
   colorScheme: "dark light",

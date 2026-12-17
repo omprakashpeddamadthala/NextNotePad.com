@@ -1,3 +1,16 @@
+export const APP_LOGO = {
+  svg: "/logo.svg",
+  icon192: "/icon-192.png",
+  icon512: "/icon-512.png",
+  iconMaskable: "/icon-512-maskable.png",
+  appleTouch: "/apple-touch-icon.png",
+  favicon: "/favicon.ico",
+  favicon16: "/favicon-16x16.png",
+  favicon32: "/favicon-32x32.png",
+  backgroundColor: "#0a0d1a",
+  alt: "NextNotePad logo",
+} as const;
+
 export const APP_BRAND = {
   name: "NextNotePad",
   domain: "NextNotePad.com",

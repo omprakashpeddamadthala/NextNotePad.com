@@ -1,8 +1,8 @@
 const IS_DEV = new URL(self.location.href).searchParams.get("dev") === "1";
 // Bump these names to throw away old caches on the next visit.
-const STATIC_CACHE = "nnp-static-v2";
-const PAGES_CACHE = "nnp-pages-v2";
-const APP_SHELL = ["/", "/manifest.webmanifest"];
+const STATIC_CACHE = "nnp-static-v3";
+const PAGES_CACHE = "nnp-pages-v3";
+const APP_SHELL = ["/", "/manifest.webmanifest", "/logo.svg"];
 
 // Files whose URL changes whenever their content changes (hashed or versioned),
 // so a cached copy is always correct: app code, the editor, the dictionary.

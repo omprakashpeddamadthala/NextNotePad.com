@@ -1,3 +1,4 @@
+import { APP_LOGO } from "@/lib/constants/branding";
 import {
   HOME_PAGE,
   SITE_NAME,
@@ -26,7 +27,7 @@ export function homeJsonLd(): JsonLdNode {
         "@id": ORGANIZATION_ID,
         name: SITE_NAME,
         url: SITE_URL,
-        logo: `${SITE_URL}/icon-512.png`,
+        logo: `${SITE_URL}${APP_LOGO.icon512}`,
       },
       {
         "@type": "WebSite",
@@ -106,7 +107,7 @@ export function articleJsonLd(path: string): JsonLdNode {
       "@type": "Organization",
       name: SITE_NAME,
       url: SITE_URL,
-      logo: `${SITE_URL}/icon-512.png`,
+      logo: `${SITE_URL}${APP_LOGO.icon512}`,
     },
     image: `${SITE_URL}/opengraph-image`,
   };
