@@ -1,5 +1,5 @@
 import type { MetadataRoute } from "next";
-import { APP_BRAND } from "@/lib/constants/branding";
+import { APP_BRAND, APP_LOGO } from "@/lib/constants/branding";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
@@ -9,16 +9,17 @@ export default function manifest(): MetadataRoute.Manifest {
     start_url: "/",
     display: "standalone",
     display_override: ["window-controls-overlay", "standalone"],
-    background_color: "#0a0d1a",
-    theme_color: "#0a0d1a",
+    background_color: APP_LOGO.backgroundColor,
+    theme_color: APP_LOGO.backgroundColor,
     icons: [
-      { src: "/icon-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icon-512.png", sizes: "512x512", type: "image/png", purpose: "any" },
-      { src: "/icon-512-maskable.png", sizes: "512x512", type: "image/png", purpose: "maskable" },
+      { src: APP_LOGO.svg, sizes: "any", type: "image/svg+xml", purpose: "any" },
+      { src: APP_LOGO.icon192, sizes: "192x192", type: "image/png", purpose: "any" },
+      { src: APP_LOGO.icon512, sizes: "512x512", type: "image/png", purpose: "any" },
+      { src: APP_LOGO.iconMaskable, sizes: "512x512", type: "image/png", purpose: "maskable" },
     ],
     screenshots: [
       {
-        src: "/icon-512.png",
+        src: APP_LOGO.icon512,
         sizes: "512x512",
         type: "image/png",
         form_factor: "wide",

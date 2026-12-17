@@ -1,5 +1,5 @@
-import Image from "next/image";
 import Link from "next/link";
+import { AppLogo } from "@/components/ui/AppLogo";
 import { SiteNavLink } from "./SiteNavLink";
 
 const NAV = [
@@ -16,16 +16,9 @@ export function SiteHeader() {
       <div className="mx-auto flex max-w-5xl flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-6">
         <Link
           href="/features"
-          className="flex shrink-0 items-center gap-2 font-semibold text-slate-900"
+          className="flex shrink-0 items-center"
         >
-          <Image
-            src="/icon-192.png"
-            alt=""
-            width={28}
-            height={28}
-            className="rounded-md"
-          />
-          <span>NextNotePad</span>
+          <AppLogo size={28} showText textClassName="text-slate-900 font-semibold text-base" />
         </Link>
         <nav
           aria-label="Main"

@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import { cn } from "@/lib/utils";
-import { APP_BRAND } from "@/lib/constants/branding";
+import { APP_BRAND, APP_LOGO } from "@/lib/constants/branding";
 
 interface AppLogoProps {
   size?: "xs" | "sm" | "md" | "lg" | "xl" | "2xl" | number;
@@ -15,15 +15,16 @@ interface AppLogoProps {
   priority?: boolean;
   className?: string;
   iconClassName?: string;
+  textClassName?: string;
 }
 
 const SIZE_MAP: Record<string, string> = {
-  xs: "size-4 rounded-[5px]",
-  sm: "size-5 rounded-[6px]",
-  md: "size-7 rounded-[8px]",
-  lg: "size-10 rounded-[12px]",
-  xl: "size-14 rounded-[16px]",
-  "2xl": "size-20 rounded-[22px]",
+  xs: "size-4 rounded-[4px]",
+  sm: "size-5 rounded-[5px]",
+  md: "size-7 rounded-[6px]",
+  lg: "size-10 rounded-[9px]",
+  xl: "size-14 rounded-[12px]",
+  "2xl": "size-20 rounded-[18px]",
 };
 
 const PIXEL_MAP: Record<string, number> = {
@@ -46,10 +47,11 @@ export function AppLogo({
   priority = false,
   className,
   iconClassName,
+  textClassName,
 }: AppLogoProps) {
   const isNumber = typeof size === "number";
   const px = isNumber ? size : (PIXEL_MAP[size] ?? 20);
-  const sizeClass = isNumber ? undefined : (SIZE_MAP[size] ?? "size-5 rounded-[6px]");
+  const sizeClass = isNumber ? "rounded-[22%]" : (SIZE_MAP[size] ?? "size-5 rounded-[5px]");
   const style = isNumber
     ? { width: `${size}px`, height: `${size}px` }
     : undefined;
@@ -78,11 +80,12 @@ export function AppLogo({
         style={style}
       >
         <Image
-          src="/icon-512.png"
-          alt={`${APP_BRAND.name} logo`}
+          src={APP_LOGO.svg}
+          alt={APP_LOGO.alt}
           width={px}
           height={px}
-          className="size-full object-cover"
+          unoptimized
+          className="size-full object-contain"
           priority={
             priority ||
             size === "lg" ||
@@ -103,7 +106,12 @@ export function AppLogo({
         >
           {showText && (
             <div className="flex items-center gap-1.5 leading-none">
-              <span className="font-heading font-semibold tracking-tight text-foreground text-sm sm:text-[15px] leading-none">
+              <span
+                className={cn(
+                  "font-heading font-semibold tracking-tight text-foreground text-sm sm:text-[15px] leading-none",
+                  textClassName,
+                )}
+              >
                 {APP_BRAND.name}
                 {showDomain && (
                   <span className="text-[#F59E0B] font-medium text-[11px] align-super ml-px">

@@ -1,0 +1,167 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <defs>
+    <!-- Deep cosmic obsidian backdrop matching app theme (#0a0d1a) -->
+    <linearGradient id="bgGrad" x1="48" y1="24" x2="464" y2="488" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#141B38" />
+      <stop offset="50%" stop-color="#0A0E1F" />
+      <stop offset="100%" stop-color="#050711" />
+    </linearGradient>
+
+    <!-- Soft ambient antigravity aura -->
+    <radialGradient id="auraBlue" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(248 224) rotate(90) scale(218)">
+      <stop offset="0%" stop-color="#3574F0" stop-opacity="0.4" />
+      <stop offset="50%" stop-color="#38BDF8" stop-opacity="0.14" />
+      <stop offset="100%" stop-color="#0A0D1A" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Levitation floor glow directly under the floating pad -->
+    <radialGradient id="levitationGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(256 416) scale(168 32)">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.65" />
+      <stop offset="55%" stop-color="#3574F0" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#0A0D1A" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Back floating glass sheet -->
+    <linearGradient id="backSheetGrad" x1="106" y1="100" x2="306" y2="365" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#3B82F6" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#1E293B" stop-opacity="0.52" />
+    </linearGradient>
+    <linearGradient id="backSheetStroke" x1="106" y1="100" x2="306" y2="365" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#7DD3FC" stop-opacity="0.55" />
+      <stop offset="100%" stop-color="#6366F1" stop-opacity="0.18" />
+    </linearGradient>
+
+    <!-- Main levitating notepad sheet -->
+    <linearGradient id="padGrad" x1="158" y1="78" x2="366" y2="372" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="68%" stop-color="#F1F6FF" />
+      <stop offset="100%" stop-color="#DBE8FF" />
+    </linearGradient>
+
+    <!-- Folded top-right page corner -->
+    <linearGradient id="foldGrad" x1="306" y1="78" x2="378" y2="150" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#93C5FD" />
+      <stop offset="100%" stop-color="#3574F0" />
+    </linearGradient>
+
+    <!-- Aerodynamic Antigravity orbital arc (tapered smoothly at both tips) -->
+    <linearGradient id="orbitGrad" x1="76" y1="286" x2="438" y2="330" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0.95" />
+      <stop offset="42%" stop-color="#3574F0" />
+      <stop offset="78%" stop-color="#6366F1" />
+      <stop offset="100%" stop-color="#A78BFA" stop-opacity="0.9" />
+    </linearGradient>
+
+    <!-- Specular ridge along the orbital arc -->
+    <linearGradient id="orbitHighlight" x1="108" y1="336" x2="404" y2="348" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#BAE6FD" stop-opacity="0" />
+      <stop offset="45%" stop-color="#E0F2FE" stop-opacity="0.72" />
+      <stop offset="100%" stop-color="#C7D2FE" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Sleek floating precision stylus -->
+    <linearGradient id="stylusBody" x1="322" y1="202" x2="434" y2="314" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" />
+      <stop offset="52%" stop-color="#3574F0" />
+      <stop offset="100%" stop-color="#4F46E5" />
+    </linearGradient>
+
+    <linearGradient id="amberNib" x1="296" y1="302" x2="328" y2="334" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FDE047" />
+      <stop offset="50%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+
+    <!-- Soft drop shadow for floating notepad -->
+    <filter id="padShadow" x="108" y="60" width="308" height="354" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="18" stdDeviation="16" flood-color="#020617" flood-opacity="0.6" />
+    </filter>
+
+    <!-- Stylus floating shadow -->
+    <filter id="stylusShadow" x="266" y="170" width="204" height="198" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="12" stdDeviation="11" flood-color="#020617" flood-opacity="0.52" />
+    </filter>
+
+    <!-- Subtle glow on levitation ring -->
+    <filter id="arcGlow" x="56" y="258" width="402" height="172" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feDropShadow dx="0" dy="6" stdDeviation="10" flood-color="#38BDF8" flood-opacity="0.35" />
+    </filter>
+  </defs>
+
+  <!-- Rounded app icon tile -->
+  <rect id="icon-tile-bg" x="0" y="0" width="512" height="512" rx="112" fill="url(#bgGrad)" />
+  <rect id="icon-tile-border" x="1.5" y="1.5" width="509" height="509" rx="110.5" stroke="#FFFFFF" stroke-opacity="0.1" stroke-width="2" />
+
+  <!-- Ambient antigravity aura & floor glow -->
+  <circle cx="248" cy="224" r="218" fill="url(#auraBlue)" />
+  <ellipse cx="256" cy="416" rx="168" ry="32" fill="url(#levitationGlow)" />
+
+  <!-- Back floating frosted sheet (multi-page notepad depth) -->
+  <g transform="translate(232 228) rotate(-8.5) translate(-232 -228)">
+    <rect x="114" y="98" width="208" height="248" rx="28" fill="url(#backSheetGrad)" stroke="url(#backSheetStroke)" stroke-width="2.5" />
+  </g>
+
+  <!-- Main levitating notepad sheet with folded top-right corner -->
+  <g filter="url(#padShadow)">
+    <path
+      d="M174 78 H306 L378 150 V338 C378 355.673 363.673 370 346 370 H174 C156.327 370 142 355.673 142 338 V110 C142 92.327 156.327 78 174 78 Z"
+      fill="url(#padGrad)"
+    />
+    <!-- Crisp inner specular rim -->
+    <path
+      d="M174 79.25 H305.48 L376.75 150.52 V338 C376.75 354.983 362.983 368.75 346 368.75 H174 C157.017 368.75 143.25 354.983 143.25 338 V110 C143.25 93.017 157.017 79.25 174 79.25 Z"
+      stroke="#FFFFFF"
+      stroke-opacity="0.9"
+      stroke-width="2.5"
+    />
+    <!-- Soft shadow directly beneath folded flap -->
+    <path d="M318 150 L378 150 L378 164 L326 150 Z" fill="#1E3A8A" fill-opacity="0.12" />
+    <!-- Folded corner flap -->
+    <path
+      d="M306 78 V126 C306 139.255 316.745 150 330 150 H378 L306 78 Z"
+      fill="url(#foldGrad)"
+    />
+  </g>
+
+  <!-- Clean geometric notepad lines (zero letters) -->
+  <rect x="178" y="138" width="90" height="16" rx="8" fill="#3574F0" />
+  <rect x="178" y="182" width="152" height="13" rx="6.5" fill="#475569" fill-opacity="0.34" />
+  <rect x="178" y="214" width="124" height="13" rx="6.5" fill="#475569" fill-opacity="0.28" />
+  <rect x="178" y="246" width="88" height="13" rx="6.5" fill="#475569" fill-opacity="0.22" />
+
+  <!-- Aerodynamic Antigravity orbital arc (tapered smoothly at both tips) -->
+  <g filter="url(#arcGlow)">
+    <path
+      d="M76 284 C122 378, 294 418, 438 326 C332 376, 162 362, 76 284 Z"
+      fill="url(#orbitGrad)"
+    />
+    <path
+      d="M114 334 C174 382, 298 394, 404 342 C308 380, 188 372, 114 334 Z"
+      fill="url(#orbitHighlight)"
+    />
+  </g>
+
+  <!-- Sleek floating precision stylus hovering at bottom-right -->
+  <g filter="url(#stylusShadow)">
+    <!-- Slim tapered stylus barrel -->
+    <path
+      d="M414 198 C420.1 191.9 429.9 191.9 436 198 C442.1 204.1 442.1 213.9 436 220 L338 318 L316 296 L414 198 Z"
+      fill="url(#stylusBody)"
+      stroke="#E0F2FE"
+      stroke-opacity="0.55"
+      stroke-width="2"
+    />
+    <!-- Subtle specular sheen along stylus barrel -->
+    <path
+      d="M417 204 L331 290"
+      stroke="#FFFFFF"
+      stroke-opacity="0.38"
+      stroke-width="3"
+      stroke-linecap="round"
+    />
+    <!-- Dark metallic grip collar -->
+    <path d="M316 296 L338 318 L330.5 325.5 L308.5 303.5 Z" fill="#0F172A" />
+    <!-- Luminous amber precision nib -->
+    <path d="M308.5 303.5 L330.5 325.5 L294 339 Z" fill="url(#amberNib)" />
+  </g>
+</svg>
