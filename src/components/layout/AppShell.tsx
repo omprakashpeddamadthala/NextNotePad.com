@@ -22,6 +22,7 @@ import {
 import { useUIStore } from "@/store/uiStore";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useIsMobile } from "@/hooks/useMediaQuery";
+import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { CollectionsSidebar } from "@/components/layout/PostmanSidebar";
 import { ToolsNavRail } from "@/components/layout/ToolsNavRail";
 import { FileExplorer } from "@/components/explorer/FileExplorer";
@@ -161,8 +162,10 @@ export function AppShell() {
   const toolsRailVisible = useUIStore((s) => s.toolsRailVisible);
   const mobileSidebarOpen = useUIStore((s) => s.mobileSidebarOpen);
   const setMobileSidebarOpen = useUIStore((s) => s.setMobileSidebarOpen);
+  const mobileEditorFocused = useUIStore((s) => s.mobileEditorFocused);
   const focusMode = useUIStore((s) => s.focusMode);
   const isMobile = useIsMobile();
+  const viewport = useVisualViewport(isMobile);
 
   // Focus mode hides the surroundings instead of re-rendering the editor, so
   // the open note, cursor and undo history stay exactly as they were.
@@ -173,8 +176,18 @@ export function AppShell() {
     ? "animate-in fade-in mx-auto h-full w-full max-w-4xl pt-6 duration-300"
     : "h-full";
 
+  const hideBottomBarForEditing =
+    isMobile && (mobileEditorFocused || viewport.keyboardOpen);
+
   return (
-    <div className="bg-background text-foreground flex h-full min-h-0 flex-1 flex-col">
+    <div
+      className="bg-background text-foreground flex h-full min-h-0 flex-1 flex-col overscroll-y-contain"
+      style={
+        isMobile && viewport.height !== null
+          ? { height: `${viewport.height}px` }
+          : undefined
+      }
+    >
       <a
         href="#editor-main"
         className="focus:bg-background focus:text-foreground focus:ring-ring sr-only focus:not-sr-only focus:absolute focus:top-2 focus:left-2 focus:z-50 focus:rounded-sm focus:px-3 focus:py-1.5 focus:text-sm focus:font-medium focus:ring-2"
@@ -202,7 +215,7 @@ export function AppShell() {
           <div className="flex h-full flex-col">
             <div className="min-h-0 flex-1">
               <div className={editorFrameClass}>
-                <EditorArea />
+                <EditorArea keyboardOpen={viewport.keyboardOpen} />
               </div>
             </div>
             {showBottomPanel && (
@@ -282,7 +295,12 @@ export function AppShell() {
         </div>
       )}
 
-      {!focusMode && (isMobile ? <MobileBottomBar /> : <StatusBar />)}
+      {!focusMode &&
+        (isMobile ? (
+          !hideBottomBarForEditing && <MobileBottomBar />
+        ) : (
+          <StatusBar />
+        ))}
       {focusMode && <FocusModeExit />}
 
       <SettingsDialog />

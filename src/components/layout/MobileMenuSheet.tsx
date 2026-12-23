@@ -3,7 +3,10 @@
 import type { LucideIcon } from "lucide-react";
 import {
   ChevronRight,
+  ClipboardPaste,
+  Code2,
   Command,
+  Copy,
   CopyPlus,
   FileLock2,
   FileX2,
@@ -14,6 +17,7 @@ import {
   PencilLine,
   Replace,
   Settings2,
+  TextCursorInput,
   Trash2,
   BarChart3,
   ArrowDownUp,
@@ -60,6 +64,7 @@ import { useExplorerSelectionStore } from "@/store/explorerSelectionStore";
 import { useActiveFile } from "@/hooks/useActiveFile";
 import { useSettingsStore } from "@/store/settingsStore";
 import { runAction } from "@/services/shortcuts/actionRegistry";
+import { copyNote } from "@/services/copyNote";
 import { treeFormatFor } from "@/services/treeView/parseNote";
 import { SUPPORT_LINKS } from "@/lib/constants/branding";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
@@ -76,7 +81,7 @@ function MenuRow({ icon: Icon, label, hint, onClick }: MenuRowProps) {
     <button
       type="button"
       onClick={onClick}
-      className="active:bg-accent/70 flex min-h-12 w-full items-center gap-3.5 px-4 py-2.5 text-left transition-colors duration-150"
+      className="active:bg-accent/70 flex min-h-12 w-full touch-manipulation items-center gap-3.5 px-4 py-2.5 text-left transition-colors duration-150"
     >
       <span className="bg-muted text-foreground/80 flex size-8 shrink-0 items-center justify-center rounded-lg">
         <Icon className="size-4" />
@@ -121,6 +126,8 @@ export function MobileMenuSheet() {
   const openDialog = useDialogStore((s) => s.openDialog);
   const wordWrap = useSettingsStore((s) => s.settings.wordWrap);
   const updateSettings = useSettingsStore((s) => s.updateSettings);
+  const mobileCodeEditor = useUIStore((s) => s.mobileCodeEditor);
+  const toggleMobileCodeEditor = useUIStore((s) => s.toggleMobileCodeEditor);
   const { file, tab } = useActiveFile();
 
   /** Close the sheet first so the next screen isn't hidden behind it. */
@@ -210,6 +217,39 @@ export function MobileMenuSheet() {
                 hint={file.name}
                 onClick={() => run(renameActiveNote)}
               />
+              {!file.locked && (
+                <>
+                  <MenuRow
+                    icon={ClipboardPaste}
+                    label="Paste at cursor"
+                    onClick={() => run(() => runAction("edit.paste"))}
+                  />
+                  <MenuRow
+                    icon={TextCursorInput}
+                    label="Select all text"
+                    onClick={() => run(() => runAction("edit.selectAll"))}
+                  />
+                  <MenuRow
+                    icon={Copy}
+                    label="Copy entire note"
+                    onClick={() => run(() => void copyNote(file.id))}
+                  />
+                  <MenuRow
+                    icon={Code2}
+                    label={
+                      mobileCodeEditor
+                        ? "Switch to touch editor"
+                        : "Switch to code editor"
+                    }
+                    hint={
+                      mobileCodeEditor
+                        ? "Native mobile typing & text selection"
+                        : "Syntax highlighting & line numbers"
+                    }
+                    onClick={() => run(toggleMobileCodeEditor)}
+                  />
+                </>
+              )}
               <MenuRow
                 icon={Replace}
                 label="Find & replace"
@@ -388,7 +428,7 @@ function QuickTile({
     <button
       type="button"
       onClick={onClick}
-      className={`flex flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-[11px] font-medium transition-colors duration-150 active:scale-[0.97] ${
+      className={`flex touch-manipulation flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-[11px] font-medium transition-colors duration-150 active:scale-[0.97] ${
         active
           ? "border-primary/40 bg-primary/10 text-primary"
           : "border-border/70 bg-background/70 text-foreground active:bg-accent/70"

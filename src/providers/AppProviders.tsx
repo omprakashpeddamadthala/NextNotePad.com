@@ -8,8 +8,10 @@ import { ThemeApplier } from "./ThemeApplier";
 import { ServiceWorkerRegistration } from "./ServiceWorkerRegistration";
 import { AppLockManager } from "@/components/lock/AppLockManager";
 import { PwaWindowFit } from "@/components/pwa/PwaWindowFit";
+import { useIsMobile } from "@/hooks/useMediaQuery";
 
 export function AppProviders({ children }: { children: ReactNode }) {
+  const isMobile = useIsMobile();
   const [queryClient] = useState(
     () =>
       new QueryClient({
@@ -26,8 +28,8 @@ export function AppProviders({ children }: { children: ReactNode }) {
         <AppLockManager />
         {children}
         <Toaster
-          position="bottom-right"
-          mobileOffset={{ bottom: 76, left: 12, right: 12 }}
+          position={isMobile ? "top-center" : "bottom-right"}
+          mobileOffset={{ top: 64, left: 16, right: 16 }}
           richColors
           closeButton
         />

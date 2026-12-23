@@ -232,7 +232,7 @@ export function MonacoEditorWrapper({
 
   function pushMarkdownPreviewContent(
     id: string,
-    model: MonacoEditorNS.ITextModel,
+    model: modelRegistry.NoteTextModel,
   ) {
     if (!registerGlobalActions) return;
     const node = useWorkspaceStore.getState().nodes[id];
@@ -263,7 +263,7 @@ export function MonacoEditorWrapper({
       return;
     }
 
-    let model = modelRegistry.getModel(id);
+    let model = modelRegistry.getMonacoModel(id);
     if (!model) {
       setLoading(true);
       setLoadError(null);
@@ -296,7 +296,9 @@ export function MonacoEditorWrapper({
     } else {
       editor.revealLine(1);
     }
-    if (!useExplorerSelectionStore.getState().renamingNodeId) editor.focus();
+    if (!isMobile && !useExplorerSelectionStore.getState().renamingNodeId) {
+      editor.focus();
+    }
 
     currentFileIdRef.current = id;
     currentTabIdRef.current = tid;
@@ -630,8 +632,15 @@ export function MonacoEditorWrapper({
         onMount={handleMount}
         options={{
           fontFamily: settings.fontFamily,
-          fontSize: settings.fontSize + settings.zoomLevel,
-          lineHeight: Math.max(21, settings.fontSize + settings.zoomLevel + 7),
+          fontSize: isMobile
+            ? Math.max(16, settings.fontSize + settings.zoomLevel)
+            : settings.fontSize + settings.zoomLevel,
+          lineHeight: Math.max(
+            22,
+            (isMobile
+              ? Math.max(16, settings.fontSize + settings.zoomLevel)
+              : settings.fontSize + settings.zoomLevel) + 7,
+          ),
           letterSpacing: 0.1,
           fontLigatures: true,
           tabSize: settings.tabWidth,
@@ -639,14 +648,19 @@ export function MonacoEditorWrapper({
           wordWrap: settings.wordWrap || isMobile ? "on" : "off",
           wrappingIndent: "same",
           minimap: { enabled: settings.showMinimap && !isMobile },
-          lineNumbers: settings.showLineNumbers ? "on" : "off",
+          lineNumbers:
+            isMobile && (language === "plaintext" || language === "markdown")
+              ? "off"
+              : settings.showLineNumbers
+                ? "on"
+                : "off",
           renderWhitespace: settings.renderWhitespace ? "all" : "none",
           cursorStyle: settings.cursorStyle,
           cursorBlinking: "smooth",
           cursorSmoothCaretAnimation: "on",
           roundedSelection: true,
           renderLineHighlight: "all",
-          padding: { top: 14, bottom: 18 },
+          padding: { top: 14, bottom: isMobile ? 88 : 18 },
           bracketPairColorization: { enabled: true },
           guides: { indentation: true, bracketPairs: true },
           autoClosingBrackets: settings.autoClosingBrackets
@@ -657,8 +671,16 @@ export function MonacoEditorWrapper({
           scrollBeyondLastLine: false,
           smoothScrolling: true,
           glyphMargin: !isMobile,
-          lineNumbersMinChars: 3,
-          lineDecorationsWidth: 8,
+          folding: !isMobile,
+          contextmenu: !isMobile,
+          overviewRulerLanes: isMobile ? 0 : 3,
+          hideCursorInOverviewRuler: isMobile,
+          scrollbar: {
+            verticalScrollbarSize: isMobile ? 4 : 10,
+            horizontalScrollbarSize: isMobile ? 4 : 10,
+          },
+          lineNumbersMinChars: isMobile ? 2 : 3,
+          lineDecorationsWidth: isMobile ? 10 : 8,
         }}
       />
     </div>

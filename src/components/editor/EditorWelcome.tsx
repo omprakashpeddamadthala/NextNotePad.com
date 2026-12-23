@@ -43,16 +43,16 @@ function StartCard({ icon: Icon, title, hint, onClick }: StartCardProps) {
     <button
       type="button"
       onClick={onClick}
-      className="group flex items-center gap-3.5 rounded-2xl border border-border/70 bg-card/85 p-4 text-left transition-all duration-150 hover:border-primary/40 hover:bg-card hover:shadow-sm active:scale-[0.99] focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none cursor-pointer"
+      className="group flex touch-manipulation flex-col items-start gap-2.5 rounded-2xl border border-border/70 bg-card/85 p-3.5 text-left transition-all duration-150 hover:border-primary/40 hover:bg-card hover:shadow-sm active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none cursor-pointer sm:flex-row sm:items-center sm:gap-3.5 sm:p-4"
     >
-      <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground">
+      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:size-10">
         <Icon className="size-4.5" />
       </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-semibold text-foreground">
+      <span className="w-full min-w-0 sm:flex-1">
+        <span className="block truncate text-[13.5px] font-semibold text-foreground sm:text-sm">
           {title}
         </span>
-        <span className="mt-0.5 block truncate text-xs text-muted-foreground">
+        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground sm:text-xs">
           {hint}
         </span>
       </span>
@@ -143,7 +143,7 @@ export function EditorWelcome() {
         </div>
 
         {/* Full-Width Quick Start Row */}
-        <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
           <StartCard
             icon={FilePlus}
             title="New File"

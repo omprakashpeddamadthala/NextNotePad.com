@@ -1,8 +1,10 @@
 "use client";
 
+import { createElement } from "react";
 import { BookOpen, ChevronDown, Ellipsis, Lock, PanelLeft, PenLine, Target } from "lucide-react";
 import { ToolbarButton } from "./ToolbarButton";
 import { AppLogo } from "@/components/ui/AppLogo";
+import { getFileIcon } from "@/lib/fileIcons";
 import { useUIStore } from "@/store/uiStore";
 import { useAuthStore } from "@/store/authStore";
 import { useTabsStore } from "@/store/tabsStore";
@@ -38,9 +40,9 @@ export function MobileAppBar() {
     <div
       role="toolbar"
       aria-label="Mobile toolbar"
-      className="np-topbar glass-surface relative z-20 flex shrink-0 items-center gap-1 border-b px-1.5 pt-[env(safe-area-inset-top)]"
+      className="np-topbar glass-surface relative z-20 flex shrink-0 items-center gap-0.5 border-b border-border/60 px-1.5 pt-[env(safe-area-inset-top)]"
     >
-      <div className="flex h-13.5 w-full items-center gap-1">
+      <div className="flex h-13 w-full items-center gap-0.5">
         <ToolbarButton
           icon={PanelLeft}
           label="Files"
@@ -53,12 +55,18 @@ export function MobileAppBar() {
           type="button"
           onClick={() => setMobileWorkspaceSheetOpen(true)}
           aria-label={`Switch workspace (current: ${subtitle})`}
-          className="active:bg-accent/70 flex min-w-0 flex-1 items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition-colors duration-150"
+          className="active:bg-accent/70 flex min-w-0 flex-1 touch-manipulation items-center gap-2 rounded-xl px-1.5 py-1.5 text-left transition-colors duration-150"
         >
-          <AppLogo size="sm" className="shrink-0" />
+          {file ? (
+            <span className="bg-primary/10 text-primary flex size-7 shrink-0 items-center justify-center rounded-lg">
+              {createElement(getFileIcon(file.name), { className: "size-3.5" })}
+            </span>
+          ) : (
+            <AppLogo size="sm" className="shrink-0" />
+          )}
           <span className="min-w-0 flex-1 leading-tight">
             <span className="flex items-center gap-1.5">
-              <span className="text-foreground truncate text-[14px] font-semibold tracking-tight">
+              <span className="text-foreground truncate text-[14.5px] font-semibold tracking-tight">
                 {file ? file.name : APP_BRAND.name}
               </span>
               {isDirty && (
@@ -84,12 +92,12 @@ export function MobileAppBar() {
             onClick={toggle}
             aria-pressed={reading}
             aria-label={reading ? "Switch to edit mode" : "Switch to read mode"}
-            className="border-border/70 bg-background/80 text-foreground active:bg-accent relative flex h-9 shrink-0 items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium shadow-xs transition-[background-color,transform] duration-150 after:absolute after:-inset-1 after:content-[''] active:scale-[0.97]"
+            className="border-border/70 bg-background/85 text-foreground active:bg-accent relative flex h-9 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium shadow-2xs transition-[background-color,transform] duration-150 after:absolute after:-inset-1 after:content-[''] active:scale-[0.97]"
           >
             {reading ? (
-              <PenLine className="size-3.5" />
+              <PenLine className="text-primary size-3.5" />
             ) : (
-              <BookOpen className="size-3.5" />
+              <BookOpen className="text-primary size-3.5" />
             )}
             {reading ? "Edit" : "Read"}
           </button>
