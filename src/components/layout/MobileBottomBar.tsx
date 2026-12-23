@@ -1,8 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import type { LucideIcon } from "lucide-react";
-import { Copy, FolderTree, Plus, Search } from "lucide-react";
+import { Check, Copy, FolderTree, Plus, Search } from "lucide-react";
 import { useUIStore } from "@/store/uiStore";
 import { useDialogStore } from "@/store/dialogStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
@@ -63,7 +63,7 @@ function BarButton({ icon: Icon, label, onClick, onLongPress, disabled, primary 
       onContextMenu={onLongPress ? (e) => e.preventDefault() : undefined}
       title={onLongPress ? "Hold for templates" : undefined}
       disabled={disabled}
-      className="group flex min-w-0 flex-1 flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-medium transition-opacity duration-150 disabled:opacity-40"
+      className="group flex min-w-0 flex-1 touch-manipulation flex-col items-center justify-center gap-1 py-1.5 text-[11px] font-medium transition-opacity duration-150 disabled:opacity-40"
     >
       <span
         className={cn(
@@ -87,18 +87,29 @@ export function MobileBottomBar() {
   const openDialog = useDialogStore((s) => s.openDialog);
   const { file } = useActiveFile();
   const parentId = useNewNodeTargetParentId();
+  const [copiedNote, setCopiedNote] = useState(false);
 
   // Unlike the desktop "New File", this skips the inline rename: the explorer is hidden on phones.
   async function createNote() {
+    navigator.vibrate?.(8);
     const name = nextUntitledName(useWorkspaceStore.getState().nodes, parentId);
     const id = await createFile(parentId, name, "");
     useTabsStore.getState().openTab(id);
   }
 
+  async function handleCopyAll() {
+    if (!file) return;
+    const ok = await copyNote(file.id);
+    if (ok) {
+      setCopiedNote(true);
+      window.setTimeout(() => setCopiedNote(false), 1200);
+    }
+  }
+
   return (
     <nav
       aria-label="Quick actions"
-      className="glass-surface relative z-20 flex shrink-0 items-stretch border-t px-2 pb-[env(safe-area-inset-bottom)]"
+      className="glass-surface border-border/70 relative z-20 flex shrink-0 items-stretch border-t px-2 pb-[env(safe-area-inset-bottom)]"
     >
       <BarButton
         icon={FolderTree}
@@ -118,10 +129,10 @@ export function MobileBottomBar() {
         onLongPress={() => openDialog("templates")}
       />
       <BarButton
-        icon={Copy}
-        label="Copy all"
+        icon={copiedNote ? Check : Copy}
+        label={copiedNote ? "Copied" : "Copy all"}
         disabled={!file || file.locked}
-        onClick={() => file && void copyNote(file.id)}
+        onClick={() => void handleCopyAll()}
       />
     </nav>
   );

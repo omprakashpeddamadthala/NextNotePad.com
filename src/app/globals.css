@@ -146,6 +146,10 @@
   button:not(:disabled),
   [role="button"]:not([aria-disabled="true"]) {
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  a {
+    -webkit-tap-highlight-color: transparent;
   }
   ::selection {
     background-color: color-mix(in srgb, var(--primary) 22%, transparent);
@@ -637,5 +641,12 @@
 @keyframes nnp-dictation-pulse {
   50% {
     opacity: 0.55;
+  }
+}
+
+/* Prevent iOS Safari from auto-zooming when focusing Monaco on phones. */
+@media (max-width: 767px) {
+  .monaco-editor .inputarea {
+    font-size: 16px !important;
   }
 }

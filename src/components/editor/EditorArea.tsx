@@ -2,13 +2,15 @@
 
 import { useEffect } from "react";
 import dynamic from "next/dynamic";
+import { ClipboardPaste, PenLine, TextCursorInput } from "lucide-react";
 import { EditorTabs } from "./EditorTabs";
 import { MonacoEditorWrapper } from "./MonacoEditorWrapper";
+import { MobileNoteEditor } from "./MobileNoteEditor";
 import { SplitEditor } from "./SplitEditor";
 import { DiffTabView } from "./DiffTabView";
 import { EditorWelcome } from "./EditorWelcome";
 import { MobileReadView } from "./MobileReadView";
-import { MobileCopyButton } from "./MobileCopyButton";
+import { MobileSelectionBar } from "./MobileSelectionBar";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { ResizablePanelGroup, ResizablePanel, ResizableHandle } from "@/components/ui/resizable";
 import { useTabsStore } from "@/store/tabsStore";
@@ -19,8 +21,10 @@ import { useAdminViewStore } from "@/store/adminViewStore";
 import { useGoalsViewStore } from "@/store/goalsViewStore";
 import { useAuthStore } from "@/store/authStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useEditorStatusStore } from "@/store/editorStatusStore";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { treeFormatFor } from "@/services/treeView/parseNote";
+import { runAction } from "@/services/shortcuts/actionRegistry";
 
 const TreeViewPanel = dynamic(() => import("./TreeViewPanel").then((m) => m.TreeViewPanel), {
   ssr: false,
@@ -61,7 +65,57 @@ const GoalsCalendarView = dynamic(
   },
 );
 
-export function EditorArea() {
+function MobileCodeModeBanner({
+  readOnly,
+  onSwitchTouch,
+}: {
+  readOnly: boolean;
+  onSwitchTouch: () => void;
+}) {
+  return (
+    <div className="border-border/50 bg-background/90 flex h-9 shrink-0 items-center justify-between gap-2 border-b px-3 text-[11px]">
+      <span className="text-muted-foreground truncate font-medium">
+        Code editor mode
+      </span>
+      <div className="flex shrink-0 items-center gap-1">
+        {!readOnly && (
+          <button
+            type="button"
+            onPointerDown={(e) => e.preventDefault()}
+            onClick={() => runAction("edit.paste")}
+            className="text-primary active:bg-primary/10 flex h-7 touch-manipulation items-center gap-1 rounded-full px-2.5 text-[11.5px] font-medium transition-colors"
+          >
+            <ClipboardPaste className="size-3.5" />
+            Paste
+          </button>
+        )}
+        <button
+          type="button"
+          onPointerDown={(e) => e.preventDefault()}
+          onClick={() => runAction("edit.selectAll")}
+          className="text-muted-foreground active:bg-accent active:text-foreground flex h-7 touch-manipulation items-center gap-1 rounded-full px-2 text-[11.5px] font-medium transition-colors"
+        >
+          <TextCursorInput className="size-3.5" />
+          All
+        </button>
+        <button
+          type="button"
+          onClick={onSwitchTouch}
+          className="border-border/70 bg-background text-foreground active:bg-accent flex h-7 touch-manipulation items-center gap-1 rounded-full border px-2.5 text-[11.5px] font-medium transition-colors"
+        >
+          <PenLine className="size-3" />
+          Touch editor
+        </button>
+      </div>
+    </div>
+  );
+}
+
+interface EditorAreaProps {
+  keyboardOpen?: boolean;
+}
+
+export function EditorArea({ keyboardOpen = false }: EditorAreaProps) {
   const tabs = useTabsStore((s) => s.tabs);
   const activeTabId = useTabsStore((s) => s.activeTabId);
   const splitView = useTabsStore((s) => s.splitView);
@@ -78,10 +132,15 @@ export function EditorArea() {
   const workspaceReady = useAuthStore((s) => s.workspaceReady);
   const isMobile = useIsMobile();
   const mobileReadMode = useUIStore((s) => s.mobileReadMode);
+  const mobileCodeEditor = useUIStore((s) => s.mobileCodeEditor);
+  const setMobileCodeEditor = useUIStore((s) => s.setMobileCodeEditor);
   const focusMode = useUIStore((s) => s.focusMode);
   const treeViewVisible = useUIStore((s) => s.treeViewVisible);
   const setTreeViewVisible = useUIStore((s) => s.setTreeViewVisible);
   const treeViewLayout = useUIStore((s) => s.treeViewLayout);
+  const selectionLength = useEditorStatusStore((s) => s.selectionLength);
+  const selectionWords = useEditorStatusStore((s) => s.selectionWords);
+  const characters = useEditorStatusStore((s) => s.characters);
 
   const activeTab = tabs.find((t) => t.id === activeTabId);
   const activeNode = useWorkspaceStore((s) => (activeTab ? s.nodes[activeTab.fileId] : undefined));
@@ -102,6 +161,14 @@ export function EditorArea() {
 
   const showMobileReadView =
     isMobile && mobileReadMode && !isMarkdown && activeNode?.type === "file" && !activeNode.locked;
+
+  const showMobileTouchEditor =
+    isMobile &&
+    !mobileCodeEditor &&
+    !isSplitView &&
+    activeNode?.type === "file" &&
+    !showMobileReadView &&
+    !(isMarkdown && !isEditingMarkdown);
 
   const workspaceLoading = authStatus === "loading" || (authStatus === "authenticated" && !workspaceReady);
 
@@ -154,44 +221,78 @@ export function EditorArea() {
           />
         ) : showMobileReadView ? (
           <MobileReadView key={activeTab.fileId} fileId={activeTab.fileId} />
+        ) : showMobileTouchEditor ? (
+          <MobileNoteEditor
+            key={activeTab.fileId}
+            fileId={activeTab.fileId}
+            tabId={activeTab.id}
+            keyboardOpen={keyboardOpen}
+          />
         ) : isSplitView && splitView ? (
           <SplitEditor split={splitView} />
         ) : (
-          <>
-          {isMobile && <MobileCopyButton />}
-          <ResizablePanelGroup orientation="horizontal">
-            <ResizablePanel defaultSize={showMarkdownPreview || treeBeside ? "55%" : "100%"} minSize="20%">
-              <MonacoEditorWrapper
-                key="primary-pane"
-                fileId={activeTab.fileId}
-                tabId={activeTab.id}
-                registerGlobalActions
+          <div className="flex h-full min-h-0 flex-col">
+            {isMobile && mobileCodeEditor && (
+              <MobileCodeModeBanner
+                readOnly={Boolean(
+                  activeTab.readOnly ||
+                    (activeNode?.type === "file" && activeNode.locked),
+                )}
+                onSwitchTouch={() => setMobileCodeEditor(false)}
               />
-            </ResizablePanel>
-            {showMarkdownPreview && (
-              <>
-                <ResizableHandle />
-                <ResizablePanel defaultSize="50%" minSize="20%">
-                  <MarkdownPreview key={activeTab.fileId} fileId={activeTab.fileId} />
-                </ResizablePanel>
-              </>
             )}
-            {treeBeside && treeFormat && (
-              <>
-                <ResizableHandle />
-                <ResizablePanel defaultSize="45%" minSize="20%">
-                  <TreeViewPanel
-                    key={activeTab.fileId}
+            <div className="relative min-h-0 flex-1">
+              {isMobile && (
+                <MobileSelectionBar
+                  selectionLength={selectionLength}
+                  selectionWords={selectionWords}
+                  totalLength={characters}
+                  canEdit={
+                    !activeTab.readOnly &&
+                    !(activeNode?.type === "file" && activeNode.locked)
+                  }
+                  onCut={() => runAction("edit.cut")}
+                  onCopy={() => {
+                    runAction("edit.copySelection");
+                  }}
+                  onPaste={() => runAction("edit.paste")}
+                  onSelectAll={() => runAction("edit.selectAll")}
+                />
+              )}
+              <ResizablePanelGroup orientation="horizontal">
+                <ResizablePanel defaultSize={showMarkdownPreview || treeBeside ? "55%" : "100%"} minSize="20%">
+                  <MonacoEditorWrapper
+                    key="primary-pane"
                     fileId={activeTab.fileId}
-                    format={treeFormat}
-                    beside
-                    onClose={() => setTreeViewVisible(false)}
+                    tabId={activeTab.id}
+                    registerGlobalActions
                   />
                 </ResizablePanel>
-              </>
-            )}
-          </ResizablePanelGroup>
-          </>
+                {showMarkdownPreview && (
+                  <>
+                    <ResizableHandle />
+                    <ResizablePanel defaultSize="50%" minSize="20%">
+                      <MarkdownPreview key={activeTab.fileId} fileId={activeTab.fileId} />
+                    </ResizablePanel>
+                  </>
+                )}
+                {treeBeside && treeFormat && (
+                  <>
+                    <ResizableHandle />
+                    <ResizablePanel defaultSize="45%" minSize="20%">
+                      <TreeViewPanel
+                        key={activeTab.fileId}
+                        fileId={activeTab.fileId}
+                        format={treeFormat}
+                        beside
+                        onClose={() => setTreeViewVisible(false)}
+                      />
+                    </ResizablePanel>
+                  </>
+                )}
+              </ResizablePanelGroup>
+            </div>
+          </div>
         )}
         {/* The tree covers the editor in the same tab; the editor stays mounted so "Show in text" can jump. */}
         {showTreeView && !treeBeside && treeFormat && activeTab && (

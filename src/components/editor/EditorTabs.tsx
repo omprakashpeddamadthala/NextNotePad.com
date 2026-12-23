@@ -87,12 +87,27 @@ export function EditorTabs() {
 
   if (tabs.length === 0) return null;
 
+  const hasTreeFormat =
+    activeNode?.type === "file" &&
+    !activeNode.locked &&
+    Boolean(treeFormatFor(activeNode.language, activeNode.name));
+
+  // On phones, MobileAppBar already shows the single active note's name, so hide
+  // the redundant 1-tab strip unless there are multiple tabs or format actions.
+  if (
+    isMobile &&
+    tabs.length === 1 &&
+    !isMarkdown &&
+    !hasTreeFormat &&
+    closedStackLength === 0
+  ) {
+    return null;
+  }
+
   const hasRightActions =
     tabs.length > 1 ||
     isMarkdown ||
-    (activeNode?.type === "file" &&
-      !activeNode.locked &&
-      Boolean(treeFormatFor(activeNode.language, activeNode.name))) ||
+    hasTreeFormat ||
     !isMobile ||
     closedStackLength > 0;
 
@@ -230,13 +245,13 @@ export function EditorTabs() {
           )}
           {activeNode?.type === "file" &&
             !activeNode.locked &&
-            treeFormatFor(activeNode.language, activeNode.name) && (
+            hasTreeFormat && (
               <>
                 {treeViewVisible && !treeBeside && (
                   <ToolbarButton
                     icon={Pencil}
                     label="Edit Text"
-                    size="compact"
+                    size={isMobile ? "default" : "compact"}
                     onClick={() => setTreeViewVisible(false)}
                   />
                 )}
@@ -244,7 +259,7 @@ export function EditorTabs() {
                   icon={ListTree}
                   label="Tree View (Alt+T)"
                   active={treeViewVisible && !treeBeside}
-                  size="compact"
+                  size={isMobile ? "default" : "compact"}
                   onClick={() =>
                     isMobile
                       ? runAction("view.toggleTreeView")

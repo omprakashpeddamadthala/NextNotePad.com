@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import type { IDisposable, editor as MonacoEditorNS } from "monaco-editor";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
 import { readNoteContent } from "@/services/copyNote";
 
@@ -15,12 +14,12 @@ export function useLiveNoteText(fileId: string, delayMs = 300): { text: string |
   useEffect(() => {
     let cancelled = false;
     let timer: ReturnType<typeof setTimeout> | null = null;
-    let subscription: IDisposable | null = null;
+    let subscription: { dispose: () => void } | null = null;
     const publish = (text: string) => {
       if (!cancelled) setState({ fileId, text });
     };
 
-    function follow(model: MonacoEditorNS.ITextModel) {
+    function follow(model: modelRegistry.NoteTextModel) {
       subscription?.dispose();
       void Promise.resolve().then(() => publish(model.getValue()));
       subscription = model.onDidChangeContent(() => {

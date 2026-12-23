@@ -11,6 +11,10 @@ interface UIState {
   mobileMenuSheetOpen: boolean;
   mobileWorkspaceSheetOpen: boolean;
   mobileReadMode: boolean;
+  /** When true on phones, uses Monaco code editor instead of the native touch editor. */
+  mobileCodeEditor: boolean;
+  /** Transient runtime flag: true while the mobile editor has focus or virtual keyboard is open. */
+  mobileEditorFocused: boolean;
   /** Hides everything but the text. Not saved between visits. */
   focusMode: boolean;
   /** Tree view for JSON, XML and YAML notes. Remembered between visits. */
@@ -35,6 +39,9 @@ interface UIActions {
   setMobileMenuSheetOpen: (open: boolean) => void;
   setMobileWorkspaceSheetOpen: (open: boolean) => void;
   toggleMobileReadMode: () => void;
+  setMobileCodeEditor: (enabled: boolean) => void;
+  toggleMobileCodeEditor: () => void;
+  setMobileEditorFocused: (focused: boolean) => void;
   toggleFocusMode: () => void;
   setFocusMode: (focusMode: boolean) => void;
   toggleTreeView: () => void;
@@ -60,6 +67,8 @@ export const useUIStore = create<UIState & UIActions>()(
       mobileMenuSheetOpen: false,
       mobileWorkspaceSheetOpen: false,
       mobileReadMode: false,
+      mobileCodeEditor: false,
+      mobileEditorFocused: false,
       focusMode: false,
       treeViewVisible: false,
       treeViewLayout: "full",
@@ -79,6 +88,9 @@ export const useUIStore = create<UIState & UIActions>()(
       setMobileMenuSheetOpen: (mobileMenuSheetOpen) => set({ mobileMenuSheetOpen }),
       setMobileWorkspaceSheetOpen: (mobileWorkspaceSheetOpen) => set({ mobileWorkspaceSheetOpen }),
       toggleMobileReadMode: () => set((state) => ({ mobileReadMode: !state.mobileReadMode })),
+      setMobileCodeEditor: (mobileCodeEditor) => set({ mobileCodeEditor }),
+      toggleMobileCodeEditor: () => set((state) => ({ mobileCodeEditor: !state.mobileCodeEditor })),
+      setMobileEditorFocused: (mobileEditorFocused) => set({ mobileEditorFocused }),
       toggleFocusMode: () => set((state) => ({ focusMode: !state.focusMode })),
       setFocusMode: (focusMode) => set({ focusMode }),
       toggleTreeView: () => set((state) => ({ treeViewVisible: !state.treeViewVisible })),
@@ -113,6 +125,7 @@ export const useUIStore = create<UIState & UIActions>()(
         showHiddenFiles: state.showHiddenFiles,
         toolsRailVisible: state.toolsRailVisible,
         mobileReadMode: state.mobileReadMode,
+        mobileCodeEditor: state.mobileCodeEditor,
         treeViewVisible: state.treeViewVisible,
         treeViewLayout: state.treeViewLayout,
       }),
