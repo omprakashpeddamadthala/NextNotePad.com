@@ -69,7 +69,7 @@ export function MoreMenu() {
       <DropdownMenuTrigger
         aria-label="More menus (Language, Encoding, Window, Help)"
         title="More (Language, Encoding, Window, Help)"
-        className="text-foreground/75 hover:bg-accent/80 hover:text-foreground focus-visible:ring-ring/30 data-[state=open]:bg-accent data-[state=open]:text-foreground flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs font-medium transition-[color,background-color] duration-100 ease-out outline-none focus-visible:ring-1"
+        className="text-foreground hover:bg-accent/80 hover:text-foreground focus-visible:ring-ring/30 data-[state=open]:bg-accent data-[state=open]:text-foreground flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs font-medium transition-[color,background-color] duration-100 ease-out outline-none focus-visible:ring-1"
       >
         <Ellipsis className="size-3.5" />
         <span className="hidden 2xl:inline">More</span>

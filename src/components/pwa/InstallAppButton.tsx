@@ -39,7 +39,7 @@ export function InstallAppButton({ iconOnly = false }: { iconOnly?: boolean }) {
       variant="outline"
       className={cn(
         iconOnly
-          ? "border-primary/20 bg-background/80 text-primary hover:border-primary/35 hover:bg-primary/8 shadow-xs size-11 rounded-lg"
+          ? "border-primary/20 bg-background/80 text-primary hover:border-primary/35 hover:bg-primary/8 shadow-raised size-11 rounded-lg"
           : "border-border/40 bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40 h-7 gap-1.5 rounded-lg px-2 text-[11px] font-medium shadow-none",
       )}
       onClick={() => void handleClick()}

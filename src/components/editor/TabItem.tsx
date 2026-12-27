@@ -78,12 +78,11 @@ export function TabItem({
           data-tab-id={tab.id}
           className={cn(
             "focus-visible:ring-ring/30 focus-visible:ring-1 focus-visible:outline-none focus-visible:ring-inset",
-            "np-tab group relative flex h-9.5 min-w-0 shrink-0 cursor-pointer items-center gap-1.5 border-r px-2.5 text-[12.5px] transition-all duration-150 select-none sm:gap-2 sm:px-3.5",
+            "np-tab group relative flex min-w-0 shrink-0 cursor-pointer items-center gap-1.5 px-2.5 text-[12.5px] transition-all duration-150 select-none sm:gap-2 sm:px-3.5",
             isActive
               ? "np-tab-active text-foreground font-medium"
               : "text-muted-foreground hover:text-foreground hover:bg-[var(--np-menu-hover)]/45",
           )}
-          style={{ borderColor: "var(--np-tab-border)" }}
           title={node?.path}
         >
           {tab.pinned && (

@@ -79,9 +79,9 @@ export function WorkspaceDropdown({
       <DropdownMenu>
         <DropdownMenuTrigger
           className={cn(
-            "border-border/70 bg-background/70 hover:border-primary/25 hover:bg-accent focus-visible:ring-ring/30 flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 outline-none focus-visible:ring-2",
+            "border-border/70 bg-background/70 hover:border-primary/25 hover:bg-accent focus-visible:ring-ring/30 flex h-8 items-center gap-1.5 rounded-lg border px-2.5 text-xs font-semibold shadow-raised transition-[color,background-color,border-color,box-shadow] duration-150 outline-none focus-visible:ring-2",
             variant === "toolbar" &&
-              "border-input bg-background/80 hover:bg-accent hover:text-accent-foreground h-7 border px-2 shadow-xs",
+              "border-input bg-background/80 hover:bg-accent hover:text-accent-foreground h-7 border px-2 shadow-raised",
             variant === "sidebar" &&
               "border-border/50 bg-muted/40 text-foreground hover:bg-accent h-7 w-full rounded-md px-2 text-xs font-medium",
             className,
@@ -123,9 +123,9 @@ export function WorkspaceDropdown({
     activeWorkspace?.name ?? (loadingWorkspaces ? "Loading…" : "My Workspace");
 
   const triggerClasses = cn(
-    "flex h-8 items-center gap-1.5 rounded-lg border border-border/70 bg-background/70 px-2.5 text-xs font-semibold outline-none shadow-xs transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-primary/25 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
+    "flex h-8 items-center gap-1.5 rounded-lg border border-border/70 bg-background/70 px-2.5 text-xs font-semibold outline-none shadow-raised transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-primary/25 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",
     variant === "toolbar" &&
-      "h-7 border border-input bg-background/80 px-2.5 shadow-xs hover:bg-accent hover:text-accent-foreground",
+      "h-7 border border-input bg-background/80 px-2.5 shadow-raised hover:bg-accent hover:text-accent-foreground",
     variant === "sidebar" &&
       "h-7 w-full rounded-md border-border/50 bg-muted/40 px-2 text-xs font-medium text-foreground hover:bg-accent",
     className,
@@ -153,7 +153,7 @@ export function WorkspaceDropdown({
           <span className="font-semibold tracking-wider uppercase">
             Google Drive Workspaces
           </span>
-          <p className="text-muted-foreground/80 mt-0.5 text-[10px] normal-case">
+          <p className="text-muted-foreground mt-0.5 text-[10px] normal-case">
             Workspaces create dedicated folders on Google Drive.
           </p>
         </div>
@@ -189,7 +189,7 @@ export function WorkspaceDropdown({
                     {w.description}
                   </div>
                 ) : (
-                  <div className="text-muted-foreground/70 truncate text-[10px]">
+                  <div className="text-muted-foreground truncate text-[10px]">
                     Google Drive Folder
                   </div>
                 )}

@@ -29,7 +29,7 @@ export function HomeEditor() {
       >
         <div className="animate-in fade-in zoom-in-95 flex flex-col items-center gap-4 duration-300">
           <div className="relative">
-            <AppLogo size="xl" priority className="relative shadow-2xl" />
+            <AppLogo size="xl" priority className="relative shadow-top" />
           </div>
           <div className="flex flex-col items-center text-center">
             <p className="font-heading flex items-center gap-1 text-lg font-semibold tracking-tight text-white">

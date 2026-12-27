@@ -84,7 +84,7 @@ export function SecuritySettingsTab() {
   if (authStatus === "guest") {
     return (
       <div className="space-y-6">
-        <div className="rounded-xl border border-border/70 bg-card p-5">
+        <div className="rounded-xl border border-border/70 bg-card shadow-raised p-5">
           <div className="flex flex-col items-center text-center py-6 px-4">
             <div className="flex size-12 items-center justify-center rounded-2xl bg-primary/10 text-primary mb-3">
               <Shield className="size-6" />
@@ -237,7 +237,7 @@ export function SecuritySettingsTab() {
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+      <div className="rounded-xl border border-border/70 bg-card shadow-raised p-4 sm:p-5">
         <div className="flex items-center justify-between gap-4 pb-4 border-b border-border/60">
           <div className="flex items-center gap-3">
             <div
@@ -281,7 +281,7 @@ export function SecuritySettingsTab() {
               variant="outline"
               size="sm"
               onClick={() => void lock()}
-              className="h-8 gap-1.5 text-xs text-amber-500 border-amber-500/30 hover:bg-amber-500/10 cursor-pointer"
+              className="h-8 gap-1.5 text-xs text-amber-700 dark:text-amber-400 border-amber-500/30 hover:bg-amber-500/10 cursor-pointer"
               title="Immediately lock the application (Ctrl+Alt+L)"
             >
               <Lock className="size-3.5" />
@@ -299,7 +299,7 @@ export function SecuritySettingsTab() {
       </div>
 
       {!enabled && (
-        <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+        <div className="rounded-xl border border-border/70 bg-card shadow-raised p-4 sm:p-5">
           <div className="mb-4 pb-3 border-b border-border/60">
             <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
               <KeyRound className="size-4 text-primary" />
@@ -398,7 +398,7 @@ export function SecuritySettingsTab() {
 
       {enabled && (
         <div className="space-y-4">
-          <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+          <div className="rounded-xl border border-border/70 bg-card shadow-raised p-4 sm:p-5">
             <div className="mb-4 pb-3 border-b border-border/60">
               <h4 className="text-sm font-semibold text-foreground flex items-center gap-2">
                 <Clock className="size-4 text-primary" />
@@ -541,7 +541,7 @@ export function SecuritySettingsTab() {
             </div>
           </div>
 
-          <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+          <div className="rounded-xl border border-border/70 bg-card shadow-raised p-4 sm:p-5">
             <div className="mb-4 pb-3 border-b border-border/60 flex items-center justify-between">
               <div>
                 <h4 className="text-sm font-semibold text-foreground">

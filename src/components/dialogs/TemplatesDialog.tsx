@@ -35,7 +35,7 @@ function TemplateCard({ name, detail, onPick, onDelete }: TemplateCardProps) {
       <button
         type="button"
         onClick={onPick}
-        className="border-border/70 hover:border-primary/50 hover:bg-accent/60 focus-visible:ring-ring flex h-full w-full items-start gap-3 rounded-xl border p-3 text-left transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none"
+        className="border-border/70 hover:border-primary/50 hover:bg-accent/60 focus-visible:ring-ring flex h-full w-full items-start gap-3 rounded-xl border p-3 text-left shadow-raised hover:shadow-floating transition-[color,background-color,border-color,box-shadow] duration-150 focus-visible:ring-2 focus-visible:outline-none"
       >
         <FileText className="text-primary mt-0.5 size-4 shrink-0" />
         <span className="min-w-0">

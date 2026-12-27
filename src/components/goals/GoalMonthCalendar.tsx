@@ -104,8 +104,8 @@ export function GoalMonthCalendar({
   const weeks = buildMonthWeeks(monthKey);
 
   return (
-    <div className="rounded-2xl border border-border/70 bg-card/90 p-3.5 shadow-xs">
-      <div className="mb-3 flex items-center justify-between gap-2">
+    <div className="rounded-2xl border border-border/70 bg-card/90 p-3.5 shadow-raised">
+      <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <div className="flex items-center gap-1">
           <button
             type="button"
@@ -140,13 +140,13 @@ export function GoalMonthCalendar({
 
       {/* Header row: Wk + Mon..Sun */}
       <div className="mb-1.5 grid grid-cols-[2.25rem_repeat(7,minmax(0,1fr))] items-center gap-1 text-center">
-        <div className="py-1 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground/60 uppercase">
+        <div className="py-1 font-mono text-[10px] font-semibold tracking-wider text-muted-foreground uppercase">
           Wk
         </div>
         {WEEKDAYS.map((day) => (
           <div
             key={day}
-            className="py-1 text-[10px] font-semibold tracking-wider text-muted-foreground/70 uppercase"
+            className="py-1 text-[10px] font-semibold tracking-wider text-muted-foreground uppercase"
           >
             {day}
           </div>
@@ -176,7 +176,7 @@ export function GoalMonthCalendar({
                 className={cn(
                   "relative flex h-8 items-center justify-center rounded-lg font-mono text-[10.5px] font-semibold transition-colors cursor-pointer",
                   isActiveWeek
-                    ? "bg-primary text-primary-foreground shadow-xs"
+                    ? "bg-primary text-primary-foreground shadow-key"
                     : "bg-muted/50 text-muted-foreground hover:bg-accent hover:text-foreground",
                 )}
               >
@@ -205,7 +205,7 @@ export function GoalMonthCalendar({
                     aria-pressed={isSelected}
                     className={cn(
                       "relative flex h-8 flex-col items-center justify-center rounded-lg text-xs transition-all duration-150 cursor-pointer",
-                      !cell.inCurrentMonth && "text-muted-foreground/35",
+                      !cell.inCurrentMonth && "text-muted-foreground font-normal",
                       cell.inCurrentMonth &&
                         !isSelected &&
                         (cell.isWeekend
@@ -216,7 +216,7 @@ export function GoalMonthCalendar({
                         "ring-1 ring-primary/60 bg-primary/8 font-semibold text-primary",
                       isSelected &&
                         scope === "monthly" &&
-                        "bg-primary text-primary-foreground font-semibold shadow-sm",
+                        "bg-primary text-primary-foreground font-semibold shadow-key",
                       isSelected &&
                         scope === "weekly" &&
                         "bg-primary/20 text-primary font-semibold",

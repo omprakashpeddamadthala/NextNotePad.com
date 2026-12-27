@@ -47,10 +47,7 @@ export function MenuBar() {
       <header
         role="menubar"
         aria-label="Application titlebar and menu"
-        className="np-topbar np-desktop-topbar glass-surface relative z-20 flex h-11 shrink-0 items-center justify-between gap-2 px-3 text-xs transition-colors select-none"
-        style={{
-          background: "var(--np-rail-bg)",
-        }}
+        className="np-topbar np-desktop-topbar relative z-20 flex h-11 shrink-0 items-center justify-between gap-2 px-3 text-xs select-none"
       >
         {/* Left: Brand + Core Menus */}
         <div className="flex min-w-0 shrink items-center gap-1.5">
@@ -123,7 +120,7 @@ export function MenuBar() {
                 className={cn(
                   "flex size-7.5 cursor-pointer items-center justify-center rounded-lg border transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
                   sidebarVisible
-                    ? "bg-accent text-foreground border-border/70 shadow-2xs"
+                    ? "bg-accent text-foreground border-border/70 shadow-sunken"
                     : "border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                 )}
               >
@@ -145,8 +142,8 @@ export function MenuBar() {
                 className={cn(
                   "flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
                   goalsViewOpen
-                    ? "bg-primary text-primary-foreground border-primary shadow-xs"
-                    : "border-border/70 bg-background/70 text-foreground/90 hover:border-primary/40 hover:bg-primary/10 hover:text-primary",
+                    ? "bg-primary text-primary-foreground border-primary shadow-key"
+                    : "border-border/70 bg-background/70 text-foreground shadow-raised active:translate-y-px active:shadow-sunken hover:border-primary/40 hover:bg-primary/10 hover:text-primary",
                 )}
               >
                 <Target className="size-3.5" />
@@ -164,7 +161,7 @@ export function MenuBar() {
                 type="button"
                 aria-label="Open Developer Tools Hub"
                 onClick={() => useDevToolsStore.getState().openHub(null)}
-                className="border-border/70 bg-background/70 text-foreground/90 hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-ring/40 flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1"
+                className="border-border/70 bg-background/70 text-foreground shadow-raised active:translate-y-px active:shadow-sunken hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-ring/40 flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1"
               >
                 <Wrench className="size-3.5" />
                 <span className="hidden lg:inline">Dev Tools</span>
@@ -185,7 +182,7 @@ export function MenuBar() {
                 className={cn(
                   "flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
                   toolsRailVisible
-                    ? "bg-primary/12 text-primary border-primary/30 shadow-2xs"
+                    ? "bg-primary/12 text-primary border-primary/30 shadow-sunken"
                     : "border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground",
                 )}
               >

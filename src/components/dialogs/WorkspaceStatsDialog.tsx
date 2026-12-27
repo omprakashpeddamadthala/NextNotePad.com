@@ -40,7 +40,7 @@ export function WorkspaceStatsDialog() {
         </DialogHeader>
 
         <div className="grid grid-cols-2 gap-2.5">
-          <div className="border-border/70 bg-muted/35 rounded-xl border p-3">
+          <div className="border-border/70 bg-muted/35 shadow-raised rounded-xl border p-3">
             <div className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
               <FileText className="size-3.5 text-primary" />
               Files
@@ -49,7 +49,7 @@ export function WorkspaceStatsDialog() {
               {stats.files}
             </div>
           </div>
-          <div className="border-border/70 bg-muted/35 rounded-xl border p-3">
+          <div className="border-border/70 bg-muted/35 shadow-raised rounded-xl border p-3">
             <div className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
               <Folder className="size-3.5 text-amber-500" />
               Folders
@@ -58,7 +58,7 @@ export function WorkspaceStatsDialog() {
               {stats.folders}
             </div>
           </div>
-          <div className="border-border/70 bg-muted/35 rounded-xl border p-3">
+          <div className="border-border/70 bg-muted/35 shadow-raised rounded-xl border p-3">
             <div className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
               <HardDrive className="size-3.5 text-emerald-500" />
               Content size
@@ -67,7 +67,7 @@ export function WorkspaceStatsDialog() {
               {formatBytes(totalBytes)}
             </div>
           </div>
-          <div className="border-border/70 bg-muted/35 rounded-xl border p-3">
+          <div className="border-border/70 bg-muted/35 shadow-raised rounded-xl border p-3">
             <div className="text-muted-foreground flex items-center gap-1.5 text-[11px] font-medium">
               <Trash2 className="size-3.5 text-muted-foreground" />
               Recycle Bin

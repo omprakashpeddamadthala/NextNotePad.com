@@ -891,7 +891,7 @@ export function MobileNoteEditor({
             <button
               type="button"
               onClick={() => void handlePaste()}
-              className="border-border/80 bg-card/90 text-foreground active:bg-accent pointer-events-auto flex h-9 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium shadow-2xs transition-transform active:scale-95"
+              className="border-border/80 bg-card/90 text-foreground active:bg-accent pointer-events-auto flex h-9 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium shadow-raised transition-transform active:scale-95"
             >
               <ClipboardPaste className="text-primary size-3.5" />
               Paste from clipboard
@@ -899,7 +899,7 @@ export function MobileNoteEditor({
             <button
               type="button"
               onClick={() => openDialog("templates")}
-              className="border-border/80 bg-card/90 text-foreground active:bg-accent pointer-events-auto flex h-9 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium shadow-2xs transition-transform active:scale-95"
+              className="border-border/80 bg-card/90 text-foreground active:bg-accent pointer-events-auto flex h-9 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium shadow-raised transition-transform active:scale-95"
             >
               <LayoutTemplate className="text-primary size-3.5" />
               Template
@@ -910,7 +910,7 @@ export function MobileNoteEditor({
                 textareaRef.current?.focus();
                 toggleDictation();
               }}
-              className="border-border/80 bg-card/90 text-foreground active:bg-accent pointer-events-auto flex h-9 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium shadow-2xs transition-transform active:scale-95"
+              className="border-border/80 bg-card/90 text-foreground active:bg-accent pointer-events-auto flex h-9 touch-manipulation items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium shadow-raised transition-transform active:scale-95"
             >
               <Mic className="text-primary size-3.5" />
               Voice type

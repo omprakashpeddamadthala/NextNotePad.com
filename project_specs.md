@@ -1,6 +1,6 @@
 # NextNotePad.com — Project Spec
 
-_Last updated: 2026-11-11 · App version 0.1.7_
+_Last updated: 2026-12-27 · App version 1.0.0_
 
 This is the blueprint Claude reads before doing anything. It describes the app **as it exists today**. Any new task adds a section under "Current task" and must be approved before code is written.
 
@@ -120,7 +120,71 @@ For every task:
 
 ---
 
-## 20. Current task — Remove the one-time database → Drive copy tool (approved and built 2026-11-22)
+## 21. Current task — 3D redesign of the whole interface (approved and built 2026-12-27; signed-in and admin check by user pending)
+
+**What the user asked (2026-12-27):** "Enhance complete UI/UX design with 3D. All functionality should be the same. It should be professional and attractive to any users to use daily. Follow best coding practices."
+
+### The idea: "Layered desk"
+The app should feel like real, solid layers lit from above: the frame at the back, panels on top of it, the note as the sheet closest to you, and menus and dialogs floating above everything. Depth shows what is clickable and what is in front. The writing area itself stays flat and still, because people read and type there all day.
+
+### What the review found
+1. **Everything is on one level.** The sidebar, tabs, editor and toolkit are flat areas split by 1px lines, so nothing stands out.
+2. **Shadows are hand-picked.** 45 component files set their own, so the same kind of card or popup looks different from screen to screen.
+3. **Buttons and cards barely react** when you hover or press them.
+4. **Info pages are mostly plain text**, with nothing that shows what the product looks like.
+5. Only one style rule in the app's own code respects the "reduce motion" setting.
+
+### Planned changes
+**Phase A — Depth system (everything else uses it)** — `src/app/globals.css`, `src/styles/themes.css`, `src/providers/ThemeApplier.tsx`
+- Five fixed levels: sunken (inputs), base (frame), raised (cards, buttons), floating (menus), top (dialogs). Each level has one shadow and one thin light edge on top.
+- Shadows and edges are worked out from the active theme's colours, so every colour theme gets matching depth in light and dark.
+- One set of movement timings (120–220ms).
+
+**Phase B — Shared building blocks** — `src/components/ui/*`
+- Buttons look slightly raised and press down when clicked. Inputs look sunken. Switches get a solid thumb.
+- Menus, tooltips, sheets and dialogs use the floating and top levels, and dialogs open with a short forward movement.
+
+**Phase C — Desktop editor frame** — `AppShell`, `MenuBar`, `EditorTabs`/`TabItem`, `PostmanSidebar`, `FileExplorer`/`TreeNode`, `ToolsNavRail`, `StatusBar`, `BottomPanel`
+- Sidebar, editor and toolkit become separate rounded panels with small gaps, resting on the darker frame.
+- The active tab joins the note sheet in front; the other tabs sit behind it.
+- Dragging to resize, focus mode and the installed-app title bar keep working as they do now.
+
+**Phase D — Screens with cards** — `EditorWelcome`, `DevToolsHubView`, `GoalsCalendarView`/`GoalMonthCalendar`, settings tabs, `AdminView`, `PasswordLockScreen`, `DriveLoadingScreen`, `components/dialogs/*`
+- Cards rise and tilt by a few degrees towards the mouse, using one small shared component (`src/components/ui/TiltCard.tsx`). Only large cards tilt; lists, forms and tables do not.
+
+**Phase E — Public pages** — `HomeContent`, `SiteHeader`, `SiteFooter`, `ContentPage`
+- The description below the editor gets a 3D picture of the app, made of layered panels in perspective. It is decoration built with HTML and CSS, hidden from screen readers.
+- Feature cards and tables use the same depth levels. No wording, headings, links or SEO tags change.
+
+**Phase F — Phone** — `MobileAppBar`, `MobileBottomBar`, `MobileMenuSheet`, `MobileEditorToolbar`
+- Same levels and press effect, no tilt. Buttons stay at least 44px tall.
+
+### How it will be built
+- **CSS 3D only, no new libraries.** A full 3D engine such as Three.js would add a large download and use more battery, which does not suit an app people keep open all day.
+- Movement uses only `transform` and `opacity`, so it stays smooth. No endless decorative animations.
+- With "reduce motion" on, tilt and movement are off; the depth still shows. Touch screens get no tilt.
+- Shared styles replace the hand-picked shadows instead of adding another layer on top. No emoji icons, no rainbow gradients.
+- Work happens on a new branch, `feature/3d-ui`, with each phase checked before the next.
+
+### Added while building
+- **Readable text in every theme.** Measuring showed that small grey text and accent-coloured text were too faint in several themes. `src/lib/color/` now adjusts the app frame's text colours just enough to reach 4.5:1, with a test for all 9 themes (`npm run test:contrast`). Colours inside the editor are not touched.
+- **Tablet width.** The editor always keeps at least 260px, so the two side panels can no longer squeeze it away.
+
+### Not changed
+- Features, menus, shortcuts, settings, wording, page addresses and SEO tags
+- Saving, Google Drive, sign-in, AI, database and all API routes
+- Editor behaviour, text colours inside the editor, and the list of colour themes
+
+### Done when
+- `npm run build`, `npm run lint` and all offline unit tests (`npm run test:*`) pass; the Drive tests are run only if a test Drive account is available
+- Checked in the browser as a guest: every colour theme on the editor screen; all changed screens in one light and one dark theme, at desktop, tablet and phone width; no new console errors
+- Every button and menu on the changed screens still works; text contrast meets WCAG AA (4.5:1)
+- Typing and scrolling feel as quick as before, including with a large note
+- Signed-in and admin screens are checked by the user, because they need a real Google sign-in
+
+---
+
+## 20. Previous task — Remove the one-time database → Drive copy tool (approved and built 2026-11-22)
 
 **What the user asked (2026-11-22):** "remove workspace table, do not store in db, store that info in Google Drive itself", then "remove the copy tool".
 

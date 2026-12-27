@@ -129,7 +129,7 @@ export function MobileReadView({ fileId }: MobileReadViewProps) {
               <button
                 type="button"
                 onClick={toggleMobileReadMode}
-                className="border-border/70 bg-card text-foreground active:bg-accent flex h-9 touch-manipulation items-center gap-1.5 rounded-full border px-4 text-xs font-medium shadow-2xs transition-transform active:scale-95"
+                className="border-border/70 bg-card text-foreground active:bg-accent flex h-9 touch-manipulation items-center gap-1.5 rounded-full border px-4 text-xs font-medium shadow-raised transition-transform active:scale-95"
               >
                 <PenLine className="text-primary size-3.5" />
                 Tap to write

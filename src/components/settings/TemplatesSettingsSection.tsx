@@ -11,7 +11,7 @@ export function TemplatesSettingsSection() {
   const openDialog = useDialogStore((s) => s.openDialog);
 
   return (
-    <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+    <div className="rounded-xl border border-border/70 bg-card shadow-raised p-4 sm:p-5">
       <div className="mb-4 flex items-center gap-2.5 pb-3 border-b border-border/60">
         <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
           <LayoutTemplate className="size-4" />

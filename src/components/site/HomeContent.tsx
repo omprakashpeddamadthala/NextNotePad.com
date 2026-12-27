@@ -8,6 +8,8 @@ import {
   Zap,
 } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
+import { AppPreview3D } from "./AppPreview3D";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { HOME_FAQ } from "@/lib/seo/homeFaq";
 import { faqJsonLd } from "@/lib/seo/jsonLd";
 
@@ -66,36 +68,39 @@ const SAVE_OPTIONS = [
  */
 export function HomeContent() {
   return (
-    <main id="about" className="bg-white text-slate-700">
+    <main id="about" className="np-site overflow-x-clip bg-white text-slate-700">
       <JsonLd data={faqJsonLd(HOME_FAQ)} />
 
-      <section className="mx-auto max-w-5xl px-4 pt-16 sm:px-6 sm:pt-24">
-        <p className="text-sm font-medium tracking-wide text-primary uppercase">
-          About NextNotePad
-        </p>
-        <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight text-balance text-slate-900 sm:text-5xl">
-          A free online notepad that keeps your notes yours
-        </h1>
-        <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
-          NextNotePad is a fast text editor that runs in your browser. Write
-          notes, to-do lists, code snippets or drafts with no install and no
-          account. When you want your notes on every device, sign in with Google
-          and they are saved as plain files in your own Google Drive.
-        </p>
-        <div className="mt-8 flex flex-wrap items-center gap-3">
-          <a
-            href="#editor-main"
-            className="rounded-md bg-primary px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-primary/90"
-          >
-            Start writing
-          </a>
-          <Link
-            href="/features"
-            className="rounded-md px-4 py-2.5 text-sm font-medium text-slate-700 ring-1 ring-slate-200 transition-colors ring-inset hover:bg-slate-50"
-          >
-            See all features
-          </Link>
+      <section className="mx-auto grid max-w-5xl items-center gap-12 px-4 pt-16 sm:px-6 sm:pt-24 lg:grid-cols-[1.15fr_1fr]">
+        <div>
+          <p className="text-sm font-medium tracking-wide text-primary uppercase">
+            About NextNotePad
+          </p>
+          <h1 className="mt-3 max-w-3xl text-3xl font-bold tracking-tight text-balance text-slate-900 sm:text-[2.75rem] sm:leading-[1.12]">
+            A free online notepad that keeps your notes yours
+          </h1>
+          <p className="mt-6 max-w-2xl text-lg leading-8 text-slate-600">
+            NextNotePad is a fast text editor that runs in your browser. Write
+            notes, to-do lists, code snippets or drafts with no install and no
+            account. When you want your notes on every device, sign in with Google
+            and they are saved as plain files in your own Google Drive.
+          </p>
+          <div className="mt-8 flex flex-wrap items-center gap-3">
+            <a
+              href="#editor-main"
+              className="shadow-key active:shadow-sunken rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-white transition-[background-color,box-shadow,transform] hover:bg-primary/90 active:translate-y-px"
+            >
+              Start writing
+            </a>
+            <Link
+              href="/features"
+              className="shadow-raised active:shadow-sunken rounded-lg border border-slate-200 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition-[background-color,box-shadow,transform] hover:bg-slate-50 active:translate-y-px"
+            >
+              See all features
+            </Link>
+          </div>
         </div>
+        <AppPreview3D className="px-6 py-4 sm:px-10 lg:px-0" />
       </section>
 
       <section
@@ -108,13 +113,17 @@ export function HomeContent() {
         >
           Why people use NextNotePad
         </h2>
-        <ul className="mt-8 grid gap-px overflow-hidden rounded-xl bg-slate-200 ring-1 ring-slate-200 sm:grid-cols-2 lg:grid-cols-3">
+        <ul className="mt-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {FEATURES.map(({ icon: Icon, title, text }) => (
-            <li key={title} className="bg-white p-6">
-              <Icon className="size-5 text-primary" aria-hidden="true" />
-              <h3 className="mt-4 font-semibold text-slate-900">{title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
-            </li>
+            <TiltCard key={title} asChild>
+              <li className="shadow-raised hover:shadow-floating rounded-2xl border border-slate-200 bg-white p-6">
+                <span className="shadow-raised flex size-10 items-center justify-center rounded-xl bg-primary/8 text-primary">
+                  <Icon className="size-5" aria-hidden="true" />
+                </span>
+                <h3 className="mt-4 font-semibold text-slate-900">{title}</h3>
+                <p className="mt-2 text-sm leading-6 text-slate-600">{text}</p>
+              </li>
+            </TiltCard>
           ))}
         </ul>
       </section>
@@ -133,10 +142,10 @@ export function HomeContent() {
           Most online notepads either keep notes in one browser or store them on
           their own servers. NextNotePad lets you choose.
         </p>
-        <ol className="mt-8 grid gap-6 sm:grid-cols-3">
+        <ol className="mt-8 grid gap-4 sm:grid-cols-3">
           {SAVE_OPTIONS.map((option, i) => (
-            <li key={option.title} className="border-t border-slate-200 pt-5">
-              <span className="font-mono text-xs text-slate-400">0{i + 1}</span>
+            <li key={option.title} className="shadow-raised rounded-2xl border border-slate-200 bg-white p-6">
+              <span className="font-mono text-xs text-slate-500">0{i + 1}</span>
               <h3 className="mt-2 font-semibold text-slate-900">
                 {option.title}
               </h3>
@@ -169,7 +178,7 @@ export function HomeContent() {
         aria-labelledby="home-choosing"
         className="mx-auto max-w-5xl px-4 pt-20 sm:px-6"
       >
-        <div className="rounded-xl bg-slate-50 p-6 ring-1 ring-slate-200 sm:p-8">
+        <div className="shadow-raised rounded-2xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
           <h2
             id="home-choosing"
             className="text-2xl font-semibold tracking-tight text-slate-900"

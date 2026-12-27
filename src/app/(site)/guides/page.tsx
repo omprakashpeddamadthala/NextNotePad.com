@@ -24,7 +24,7 @@ export default function GuidesPage() {
         {guides.map((guide) => (
           <li
             key={guide.path}
-            className="rounded-lg border border-slate-200 p-5"
+            className="shadow-raised hover:shadow-floating rounded-2xl border border-slate-200 bg-white p-6 transition-shadow duration-150"
           >
             <h2 className="!mt-0 !text-xl">
               <Link href={guide.path}>{guide.title}</Link>

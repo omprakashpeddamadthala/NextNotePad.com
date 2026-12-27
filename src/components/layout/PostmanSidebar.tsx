@@ -51,7 +51,7 @@ function EmptyWorkspace() {
   const { createFileAndRename, createFolderAndRename } = useCreateAndRename();
   return (
     <div className="animate-in fade-in flex h-full flex-col items-center justify-center gap-4 px-5 text-center duration-200">
-      <div className="bg-primary/8 ring-primary/15 relative flex size-11 items-center justify-center rounded-xl shadow-xs ring-1">
+      <div className="bg-primary/8 ring-primary/15 relative flex size-11 items-center justify-center rounded-xl shadow-raised ring-1">
         <Layers className="text-primary size-5" />
         <span className="ring-background absolute -right-0.5 -bottom-0.5 size-2.5 rounded-full bg-emerald-500 ring-2" />
       </div>
@@ -59,7 +59,7 @@ function EmptyWorkspace() {
         <p className="text-foreground text-xs font-semibold tracking-tight">
           No files yet
         </p>
-        <p className="text-muted-foreground/75 mt-1 text-[11px] leading-relaxed">
+        <p className="text-muted-foreground mt-1 text-[11px] leading-relaxed">
           Create a folder or add a new file to get started.
         </p>
       </div>
@@ -148,7 +148,7 @@ export function CollectionsSidebar() {
         </div>
 
         <div
-          className="flex h-8 shrink-0 items-center justify-between border-b px-2.5"
+          className="flex h-8 shrink-0 items-center justify-between border-b pr-1.5 pl-2"
           style={{ borderBottomColor: "var(--np-sidebar-border)" }}
         >
           <span className="text-muted-foreground truncate text-[10.5px] font-semibold tracking-wider uppercase">
@@ -223,8 +223,8 @@ export function CollectionsSidebar() {
             className="relative flex shrink-0 items-center border-b px-2 py-1.5"
             style={{ borderBottomColor: "var(--np-sidebar-border)" }}
           >
-            <div className="border-border/70 bg-background/80 focus-within:border-primary/50 focus-within:ring-primary/15 relative flex w-full items-center rounded-md border px-2 transition-all focus-within:ring-1">
-              <Search className="text-muted-foreground/60 pointer-events-none size-3 shrink-0" />
+            <div className="border-border/70 bg-background/80 focus-within:border-primary/50 focus-within:ring-primary/15 shadow-sunken relative flex w-full items-center rounded-md border px-2 transition-all focus-within:ring-1">
+              <Search className="text-muted-foreground pointer-events-none size-3 shrink-0" />
               <Input
                 value={search}
                 onChange={(e) => {
@@ -232,7 +232,7 @@ export function CollectionsSidebar() {
                   setFilterQuery(e.target.value);
                 }}
                 placeholder="Filter files…"
-                className="placeholder:text-muted-foreground/60 h-6 flex-1 border-none bg-transparent pr-4 pl-1.5 text-xs shadow-none focus-visible:ring-0"
+                className="placeholder:text-muted-foreground h-6 flex-1 border-none bg-transparent dark:bg-transparent pr-4 pl-1.5 text-xs shadow-none focus-visible:ring-0"
                 aria-label="Filter files"
               />
               {filterQuery && (
@@ -329,7 +329,7 @@ function QuickNavButton({
           className={cn(
             "relative flex size-6 items-center justify-center rounded-md transition-colors cursor-pointer outline-none",
             active
-              ? "bg-primary text-primary-foreground shadow-xs"
+              ? "bg-primary text-primary-foreground shadow-key"
               : "text-muted-foreground hover:text-foreground hover:bg-accent/70",
           )}
         >

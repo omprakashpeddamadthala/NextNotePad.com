@@ -42,6 +42,14 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
+  /* Accent as text and as a solid fill, each adjusted to stay readable. */
+  --text-color-primary: var(--np-primary-text);
+  --background-color-primary: var(--np-primary-solid);
+  --shadow-sunken: var(--np-shadow-sunken);
+  --shadow-raised: var(--np-shadow-raised);
+  --shadow-key: var(--np-shadow-key);
+  --shadow-floating: var(--np-shadow-floating);
+  --shadow-top: var(--np-shadow-top);
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -64,7 +72,7 @@
   --secondary: #f7f8fa;
   --secondary-foreground: #1e1f22;
   --muted: #f7f8fa;
-  --muted-foreground: #818594;
+  --muted-foreground: #5c687a;
   --accent: #ebecf0;
   --accent-foreground: #1e1f22;
   --destructive: #fa5252;
@@ -103,7 +111,7 @@
   --secondary: #2b2d30;
   --secondary-foreground: #bcbec4;
   --muted: #2b2d30;
-  --muted-foreground: #868a91;
+  --muted-foreground: #a0aaba;
   --accent: #393b40;
   --accent-foreground: #dfe1e5;
   --destructive: #e06c75;
@@ -157,10 +165,112 @@
   }
 }
 
-/* ── App Shell ─────────────────────────────────────────────────────────────── */
-.np-app-shell {
-  isolation: isolate;
-  background: var(--background);
+/* ── Depth system ──────────────────────────────────────────────────────────────
+   The interface is a stack of solid layers lit from above:
+     frame (base) → sunken → raised → floating → top
+   Components pick a level with shadow-sunken / shadow-raised / shadow-key /
+   shadow-floating / shadow-top. Do not write one-off shadows in components.
+   The colours follow the active theme, because ThemeApplier sets the variables
+   they are mixed from on the same element. .np-site pins the light set for the
+   public pages, which are always light even when the editor theme is dark.
+   ────────────────────────────────────────────────────────────────────────────── */
+:root,
+.np-site {
+  --np-shade-soft: color-mix(in srgb, var(--np-shade-base) 9%, transparent);
+  --np-shade-mid: color-mix(in srgb, var(--np-shade-base) 14%, transparent);
+  --np-shade-strong: color-mix(in srgb, var(--np-shade-base) 26%, transparent);
+  --np-edge: rgb(255 255 255 / 0.9);
+}
+
+:root {
+  --np-shade-base: var(--foreground);
+  --np-primary-text: #2862d9;
+  --np-primary-solid: #2f6ae0;
+  --np-frame-bg: color-mix(in srgb, var(--np-toolbar-bg) 94%, black);
+}
+
+.np-site {
+  --primary: #3574f0;
+  --np-primary-text: #2862d9;
+  --np-primary-solid: #2f6ae0;
+  --np-shade-base: #0f172a;
+}
+
+.dark:root {
+  --np-primary-text: #7aa5f7;
+  --np-shade-soft: rgb(0 0 0 / 0.28);
+  --np-shade-mid: rgb(0 0 0 / 0.38);
+  --np-shade-strong: rgb(0 0 0 / 0.6);
+  --np-edge: color-mix(in srgb, var(--foreground) 11%, transparent);
+  --np-frame-bg: color-mix(in srgb, var(--np-toolbar-bg) 74%, black);
+}
+
+:root,
+.np-site {
+  --np-shadow-sunken: inset 0 1px 2px var(--np-shade-mid);
+  --np-shadow-raised:
+    inset 0 1px 0 var(--np-edge), 0 1px 2px var(--np-shade-soft),
+    0 3px 6px -2px var(--np-shade-mid);
+  /* Solid accent-coloured controls: a lit top edge and a darker bottom edge. */
+  --np-shadow-key:
+    inset 0 1px 0 rgb(255 255 255 / 0.24), inset 0 -1px 0 rgb(0 0 0 / 0.16),
+    0 1px 2px var(--np-shade-mid), 0 3px 6px -2px var(--np-shade-strong);
+  --np-shadow-floating:
+    inset 0 1px 0 var(--np-edge), 0 2px 4px var(--np-shade-soft),
+    0 12px 28px -8px var(--np-shade-strong);
+  --np-shadow-top:
+    inset 0 1px 0 var(--np-edge), 0 8px 16px -4px var(--np-shade-mid),
+    0 32px 72px -16px var(--np-shade-strong);
+}
+
+/* ── App frame and the panels resting on it ───────────────────────────────── */
+.np-frame {
+  background: var(--np-frame-bg);
+}
+
+.np-panel {
+  overflow: hidden;
+  border: 1px solid var(--np-tab-border, var(--border));
+  border-radius: 10px;
+  box-shadow: var(--np-shadow-raised);
+}
+
+/* ── Tilt card ─────────────────────────────────────────────────────────────────
+   TiltCard.tsx writes --tilt-x / --tilt-y from the mouse position. Touch screens
+   and "reduce motion" keep the depth but never tilt.
+   ────────────────────────────────────────────────────────────────────────────── */
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .np-tilt {
+    transition:
+      transform 180ms ease-out,
+      border-color 180ms ease-out,
+      background-color 180ms ease-out,
+      box-shadow 180ms ease-out;
+  }
+
+  /* Only while hovered: a resting 3D transform would soften the text. */
+  .np-tilt:hover {
+    --tilt-lift: -2px;
+    transform: perspective(900px) rotateX(var(--tilt-x, 0deg))
+      rotateY(var(--tilt-y, 0deg)) translateY(var(--tilt-lift));
+  }
+
+  .np-tilt:active {
+    --tilt-lift: 1px;
+  }
+}
+
+/* Loading indicators keep moving: they carry information, not decoration. */
+@media (prefers-reduced-motion: reduce) {
+  *:not(.animate-spin):not(.np-indeterminate-bar),
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }
 
 /* ══════════════════════════════════════════════════════════════════════════════
@@ -171,8 +281,7 @@
 
 /* ── Top menu bar ───────────────────────────────────────────────────────── */
 .np-topbar {
-  background: var(--np-toolbar-bg);
-  border-bottom: 1px solid var(--np-tab-border, var(--border));
+  background: var(--np-frame-bg);
   position: relative;
 }
 
@@ -198,30 +307,10 @@
   }
 }
 
-/* ── Panel surfaces ────────────────────────────────────────────────────────── */
-.np-panel-surface {
-  background: var(--sidebar);
-}
-
 /* ── Glass surface — enhanced frosted glass ─────────────────────────────── */
 .glass-surface {
   backdrop-filter: blur(20px) saturate(1.3);
   -webkit-backdrop-filter: blur(20px) saturate(1.3);
-}
-
-/* ── Glass card ────────────────────────────────────────────────────────────── */
-.glass-card {
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  background: color-mix(in srgb, var(--card) 88%, transparent);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  box-shadow: 0 4px 16px -4px rgba(0, 0, 0, 0.06), 0 1px 3px rgba(0, 0, 0, 0.04);
-}
-
-.dark .glass-card {
-  background: color-mix(in srgb, var(--card) 75%, transparent);
-  box-shadow: 0 4px 24px -4px rgba(0, 0, 0, 0.5);
 }
 
 /* ── Editor welcome backdrop ───────────────────────────────────────────────── */
@@ -234,38 +323,9 @@
   );
 }
 
-/* ── Subtle hover/active glow ──────────────────────────────────────────────── */
-.subtle-border-glow {
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.subtle-border-glow:hover {
-  border-color: color-mix(in srgb, var(--primary) 40%, var(--border));
-  box-shadow: 0 0 18px -4px color-mix(in srgb, var(--primary) 18%, transparent);
-}
-
-/* ── Ambient glow ──────────────────────────────────────────────────────────── */
-.ambient-glow {
-  background: radial-gradient(
-    circle at 50% 0%,
-    color-mix(in srgb, var(--primary) 10%, transparent) 0%,
-    transparent 65%
-  );
-}
-
-/* ── Raised surface ────────────────────────────────────────────────────────── */
-.np-raised-surface {
-  box-shadow: var(--np-floating-shadow, 0 8px 32px -8px rgba(0, 0, 0, 0.08));
-}
-
-/* ── Chip glow ─────────────────────────────────────────────────────────────── */
-.chip-glow {
-  box-shadow: 0 0 14px -2px color-mix(in srgb, var(--primary) 24%, transparent);
-}
-
 /* ── Brand accent text ──────────────────────────────────────────────────── */
 .np-brand-gradient {
-  color: var(--primary);
+  color: var(--np-primary-text);
 }
 
 /* ── Presence dot — still, with a soft ring ─────────────────────────────── */
@@ -298,28 +358,12 @@
   }
 }
 
-/* ── Floating sidebar panel ────────────────────────────────────────────────── */
-.np-floating-sidebar {
-  border-radius: 0;
-  box-shadow: 1px 0 8px -2px rgba(0, 0, 0, 0.06);
-}
-
-.dark .np-floating-sidebar {
-  box-shadow: 1px 0 12px -2px rgba(0, 0, 0, 0.3);
-}
-
-/* ── Status bar ───────────────────────────────────────────────────────────── */
-.np-statusbar-gradient {
-  background: var(--np-statusbar-bg);
-  position: relative;
-  overflow: hidden;
-}
-
 /* ── Search pill — crisp command palette trigger ───────────────────────────── */
 .np-search-pill {
   background: color-mix(in srgb, var(--np-search-pill-bg) 85%, var(--muted) 15%);
   border: 1px solid var(--np-search-pill-border);
   border-radius: 8px;
+  box-shadow: var(--np-shadow-sunken);
   transition: background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
 }
 
@@ -330,48 +374,68 @@
 
 .np-search-pill:focus-within {
   border-color: var(--primary);
-  box-shadow: 0 0 0 2px var(--np-search-pill-focus);
+  box-shadow: var(--np-shadow-sunken), 0 0 0 2px var(--np-search-pill-focus);
 }
 
-/* ── Sleek IDE Tab styling ─────────────────────────────────────────────────── */
+/* ── Editor tabs ───────────────────────────────────────────────────────────────
+   The strip is the layer behind the note. The active tab has the note's own
+   colour and covers the strip's bottom line, so tab and note read as one sheet.
+   ────────────────────────────────────────────────────────────────────────────── */
+.np-tabstrip {
+  background: color-mix(in srgb, var(--np-tab-inactive-bg) 95%, black);
+  box-shadow: inset 0 -1px 0 var(--np-tab-border);
+}
+
+.dark .np-tabstrip {
+  background: color-mix(in srgb, var(--np-tab-inactive-bg) 84%, black);
+}
+
 .np-tab {
   position: relative;
-  border-radius: 0;
+  border-radius: 8px 8px 0 0;
   transition: color 0.15s ease, background-color 0.15s ease;
 }
 
 .np-tab-active {
-  background: var(--np-tab-active-bg);
+  background: var(--background);
+  box-shadow:
+    inset 0 1px 0 var(--np-edge),
+    0 0 0 1px var(--np-tab-border),
+    0 -2px 6px -1px var(--np-shade-mid);
+  clip-path: inset(-8px -8px 0 -8px);
+  z-index: 1;
 }
 
-/* Active tab indicator — crisp top accent bar */
 .np-tab-active::after {
   content: "";
   position: absolute;
   top: 0;
-  left: 0;
-  right: 0;
+  left: 10px;
+  right: 10px;
   height: 2px;
+  border-radius: 0 0 2px 2px;
   background: var(--primary);
 }
 
 /* ── Sign-in button ─────────────────────────────────────────────────────── */
 .np-signin-btn {
-  background: var(--primary);
+  background: var(--np-primary-solid);
   color: var(--primary-foreground);
   border: none;
   border-radius: 8px;
   font-weight: 600;
-  transition: background-color 0.15s ease, box-shadow 0.15s ease;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.12);
+  transition: background-color 0.15s ease, box-shadow 0.15s ease, transform 0.12s ease;
+  box-shadow: var(--np-shadow-key);
 }
 
 .np-signin-btn:hover {
-  background: color-mix(in srgb, var(--primary) 88%, black);
+  background: color-mix(in srgb, var(--np-primary-solid) 88%, black);
 }
 
 .np-signin-btn:active {
-  background: color-mix(in srgb, var(--primary) 80%, black);
+  background: color-mix(in srgb, var(--np-primary-solid) 80%, black);
+  box-shadow: var(--np-shadow-sunken);
+  transform: translateY(1px);
 }
 
 /* ── Monaco bookmark glyph ─────────────────────────────────────────────────── */

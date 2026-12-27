@@ -90,7 +90,7 @@ export function SettingsDialog() {
     <Dialog open={open} onOpenChange={(v) => setDialogOpen("settings", v)}>
       <DialogContent
         showCloseButton={false}
-        className="h-[min(720px,90dvh)] max-h-[90dvh] max-w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl border-border/70 bg-card/95 p-0 shadow-2xl backdrop-blur-2xl sm:max-w-4xl lg:max-w-5xl"
+        className="h-[min(720px,90dvh)] max-h-[90dvh] max-w-[calc(100%-1rem)] gap-0 overflow-hidden rounded-2xl border-border/70 bg-card/95 p-0 shadow-top backdrop-blur-2xl sm:max-w-4xl lg:max-w-5xl"
       >
         <DialogTitle className="sr-only">Settings</DialogTitle>
         <div className="flex h-full flex-col overflow-hidden md:flex-row">
@@ -98,7 +98,7 @@ export function SettingsDialog() {
             <div>
               <div className="flex items-center justify-between border-b border-border/50 px-4 py-3 sm:p-5 sm:pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 shadow-xs sm:size-9">
+                  <div className="flex size-8 items-center justify-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/20 shadow-raised sm:size-9">
                     <Settings2 className="size-4 sm:size-5" />
                   </div>
                   <div>
@@ -136,7 +136,7 @@ export function SettingsDialog() {
                       className={cn(
                         "group flex cursor-pointer items-center justify-center rounded-xl px-2 py-2 text-center transition-all md:w-full md:justify-between md:px-3 md:py-2.5 md:text-left",
                         isActive
-                          ? "bg-primary/10 font-medium text-primary"
+                          ? "bg-primary/10 font-medium text-primary shadow-raised"
                           : "text-muted-foreground hover:bg-muted/50 hover:text-foreground",
                       )}
                     >
@@ -156,7 +156,7 @@ export function SettingsDialog() {
                           <div
                             className={cn(
                               "mt-1 hidden truncate text-[10px] md:block",
-                              isActive ? "text-primary/70" : "text-muted-foreground/80",
+                              isActive ? "text-primary" : "text-muted-foreground",
                             )}
                           >
                             {tab.subtitle}

@@ -24,11 +24,11 @@ const PROSE =
   "[&_ol]:mt-4 [&_ol]:list-decimal [&_ol]:space-y-2 [&_ol]:pl-6 [&_li]:leading-7 " +
   "[&_a]:text-primary [&_a]:underline [&_a:hover]:text-primary " +
   "[&_strong]:font-semibold [&_strong]:text-slate-900 " +
-  "[&_kbd]:rounded [&_kbd]:border [&_kbd]:border-slate-300 [&_kbd]:bg-slate-50 [&_kbd]:px-1.5 [&_kbd]:py-0.5 [&_kbd]:font-mono [&_kbd]:text-xs " +
+  "[&_kbd]:rounded [&_kbd]:border [&_kbd]:border-slate-300 [&_kbd]:border-b-2 [&_kbd]:bg-slate-50 [&_kbd]:px-1.5 [&_kbd]:py-0.5 [&_kbd]:font-mono [&_kbd]:text-xs " +
   "[&_code]:rounded [&_code]:bg-slate-100 [&_code]:px-1 [&_code]:font-mono [&_code]:text-sm " +
-  "[&_table]:mt-6 [&_table]:block [&_table]:overflow-x-auto sm:[&_table]:table [&_table]:w-full [&_table]:border-collapse [&_table]:text-sm " +
-  "[&_th]:border-b [&_th]:border-slate-300 [&_th]:py-2 [&_th]:pr-4 [&_th]:text-left [&_th]:font-semibold [&_th]:text-slate-900 " +
-  "[&_td]:border-b [&_td]:border-slate-200 [&_td]:py-2 [&_td]:pr-4 [&_td]:align-top";
+  "[&_table]:mt-6 [&_table]:block [&_table]:overflow-x-auto sm:[&_table]:table [&_table]:w-full [&_table]:border-separate [&_table]:border-spacing-0 [&_table]:rounded-xl [&_table]:border [&_table]:border-slate-200 [&_table]:bg-white [&_table]:text-sm [&_table]:shadow-raised " +
+  "[&_th]:border-b [&_th]:border-slate-200 [&_th]:px-4 [&_th]:py-2.5 [&_th]:text-left [&_th]:align-top [&_th]:font-semibold [&_th]:text-slate-900 " +
+  "[&_td]:border-b [&_td]:border-slate-200 [&_td]:px-4 [&_td]:py-2.5 [&_td]:align-top [&_tbody_tr:last-child>*]:border-b-0";
 
 export function ContentPage({
   path,
@@ -94,7 +94,7 @@ export function ContentPage({
 
       <div className={PROSE}>{children}</div>
 
-      <aside className="mt-14 rounded-xl border border-primary/15 bg-primary/5 p-6">
+      <aside className="shadow-raised mt-14 rounded-2xl border border-primary/15 bg-primary/5 p-6">
         <h2 className="text-lg font-semibold text-slate-900">Try it now</h2>
         <p className="mt-2 text-slate-600">
           NextNotePad opens straight into the editor. No download, and you can
@@ -102,7 +102,7 @@ export function ContentPage({
         </p>
         <Link
           href="/"
-          className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 font-medium text-white shadow-sm transition-colors hover:bg-primary/90"
+          className="mt-4 inline-block rounded-lg bg-primary px-4 py-2 font-medium text-white shadow-key active:shadow-sunken transition-[background-color,box-shadow,transform] hover:bg-primary/90 active:translate-y-px"
         >
           Open the notepad
         </Link>

@@ -40,7 +40,7 @@ export function MobileAppBar() {
     <div
       role="toolbar"
       aria-label="Mobile toolbar"
-      className="np-topbar glass-surface relative z-20 flex shrink-0 items-center gap-0.5 border-b border-border/60 px-1.5 pt-[env(safe-area-inset-top)]"
+      className="np-topbar shadow-raised relative z-20 flex shrink-0 items-center gap-0.5 border-b border-border/60 px-1.5 pt-[env(safe-area-inset-top)]"
     >
       <div className="flex h-13 w-full items-center gap-0.5">
         <ToolbarButton
@@ -92,7 +92,7 @@ export function MobileAppBar() {
             onClick={toggle}
             aria-pressed={reading}
             aria-label={reading ? "Switch to edit mode" : "Switch to read mode"}
-            className="border-border/70 bg-background/85 text-foreground active:bg-accent relative flex h-9 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium shadow-2xs transition-[background-color,transform] duration-150 after:absolute after:-inset-1 after:content-[''] active:scale-[0.97]"
+            className="border-border/70 bg-background/85 text-foreground active:bg-accent relative flex h-9 shrink-0 touch-manipulation items-center gap-1.5 rounded-full border px-3 text-[12px] font-medium shadow-raised transition-[background-color,transform] duration-150 after:absolute after:-inset-1 after:content-[''] active:scale-[0.97]"
           >
             {reading ? (
               <PenLine className="text-primary size-3.5" />

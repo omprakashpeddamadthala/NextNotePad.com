@@ -20,7 +20,7 @@ export function AboutDialog() {
           <AppLogo
             size="xl"
             priority
-            iconClassName="shadow-[0_8px_32px_rgba(59,130,246,0.3)] ring-0"
+            iconClassName="shadow-floating ring-0"
           />
 
           <div className="relative text-center">
@@ -35,7 +35,7 @@ export function AboutDialog() {
             <span className="rounded-full bg-white/10 border border-white/15 px-2.5 py-0.5 text-[11px] font-mono font-medium text-white/80">
               v{APP_VERSION.version}
             </span>
-            <span className="rounded-full bg-amber-500/15 border border-amber-400/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-300 uppercase tracking-wide">
+            <span className="rounded-full bg-amber-500/15 border border-amber-400/20 px-2.5 py-0.5 text-[11px] font-semibold text-amber-800 dark:text-amber-300 uppercase tracking-wide">
               {APP_BRAND.badge}
             </span>
           </div>
@@ -48,12 +48,12 @@ export function AboutDialog() {
           </p>
 
           <div className="grid grid-cols-2 gap-2 text-xs">
-            <div className="bg-muted/50 rounded-lg px-3 py-2 border border-border/60">
-              <div className="text-muted-foreground/60 text-[10px] uppercase tracking-wide font-semibold">Stack</div>
+            <div className="bg-muted/50 shadow-sunken rounded-lg px-3 py-2 border border-border/60">
+              <div className="text-muted-foreground text-[10px] uppercase tracking-wide font-semibold">Stack</div>
               <div className="text-foreground font-medium mt-0.5">Next.js · Monaco · Zustand</div>
             </div>
-            <div className="bg-muted/50 rounded-lg px-3 py-2 border border-border/60">
-              <div className="text-muted-foreground/60 text-[10px] uppercase tracking-wide font-semibold">Storage</div>
+            <div className="bg-muted/50 shadow-sunken rounded-lg px-3 py-2 border border-border/60">
+              <div className="text-muted-foreground text-[10px] uppercase tracking-wide font-semibold">Storage</div>
               <div className="text-foreground font-medium mt-0.5">IndexedDB · Google Drive</div>
             </div>
           </div>
@@ -78,13 +78,13 @@ export function AboutDialog() {
           </div>
         </div>
 
-        <div className="flex items-center justify-between border-t px-5 py-3 text-[11px] text-muted-foreground/60 font-mono bg-muted/20">
+        <div className="flex items-center justify-between border-t px-5 py-3 text-[11px] text-muted-foreground font-mono bg-muted/20">
           <span>Build #{APP_VERSION.buildNumber}{APP_VERSION.commitSha ? ` · ${APP_VERSION.commitSha}` : ""}</span>
           <a
             href="https://nextnotepad.com"
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1 text-primary/70 hover:text-primary transition-colors"
+            className="flex items-center gap-1 text-primary hover:text-primary transition-colors"
           >
             {APP_BRAND.domain}
             <ExternalLink className="size-3" />

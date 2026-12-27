@@ -71,7 +71,7 @@ export function StatusBar() {
     <div
       role="status"
       aria-label="Status bar"
-      className="np-statusbar-gradient flex h-6.5 shrink-0 items-center border-t border-[var(--np-statusbar-border)] text-[11px] text-[var(--np-statusbar-fg)] select-none"
+      className="np-frame relative flex h-6.5 shrink-0 items-center overflow-hidden px-2 text-[11px] text-muted-foreground select-none"
     >
       <Segment
         onClick={() => openDialog("workspaceStats")}

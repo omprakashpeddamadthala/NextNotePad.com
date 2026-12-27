@@ -26,10 +26,13 @@ function ResizablePanel({ ...props }: ResizablePrimitive.PanelProps) {
 
 function ResizableHandle({
   withHandle,
+  gutter,
   className,
   ...props
 }: ResizablePrimitive.SeparatorProps & {
   withHandle?: boolean;
+  /** Leaves a visible gap between two raised panels instead of a 1px line. */
+  gutter?: boolean;
 }) {
   return (
     <ResizablePrimitive.Separator
@@ -39,12 +42,14 @@ function ResizableHandle({
         "after:absolute after:content-['']",
         "aria-[orientation=vertical]:hover:bg-primary/60 aria-[orientation=vertical]:active:bg-primary aria-[orientation=vertical]:h-full aria-[orientation=vertical]:w-px aria-[orientation=vertical]:cursor-col-resize aria-[orientation=vertical]:after:inset-y-0 aria-[orientation=vertical]:after:-inset-x-1",
         "aria-[orientation=horizontal]:hover:bg-primary/60 aria-[orientation=horizontal]:active:bg-primary aria-[orientation=horizontal]:h-px aria-[orientation=horizontal]:w-full aria-[orientation=horizontal]:cursor-row-resize aria-[orientation=horizontal]:after:inset-x-0 aria-[orientation=horizontal]:after:-inset-y-1",
+        gutter &&
+          "bg-transparent aria-[orientation=horizontal]:h-2 aria-[orientation=horizontal]:hover:bg-transparent aria-[orientation=horizontal]:active:bg-transparent aria-[orientation=vertical]:w-2 aria-[orientation=vertical]:hover:bg-transparent aria-[orientation=vertical]:active:bg-transparent",
         className,
       )}
       {...props}
     >
       {withHandle && (
-        <div className="bg-primary/70 z-10 flex h-7 w-1 shrink-0 rounded-full opacity-0 shadow-xs transition-opacity duration-150 group-hover:opacity-100 group-aria-[orientation=horizontal]:h-1 group-aria-[orientation=horizontal]:w-7" />
+        <div className="bg-primary/70 z-10 flex h-7 w-1 shrink-0 rounded-full opacity-0 shadow-raised transition-opacity duration-150 group-hover:opacity-100 group-aria-[orientation=horizontal]:h-1 group-aria-[orientation=horizontal]:w-7" />
       )}
     </ResizablePrimitive.Separator>
   );

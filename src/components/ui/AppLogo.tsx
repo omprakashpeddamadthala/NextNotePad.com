@@ -73,7 +73,7 @@ export function AppLogo({
       <div
         className={cn(
           "relative shrink-0 overflow-hidden transition-all duration-200",
-          "shadow-sm shadow-black/25",
+          "shadow-raised",
           sizeClass,
           iconClassName,
         )}
@@ -127,7 +127,7 @@ export function AppLogo({
             </div>
           )}
           {showTagline && (
-            <p className="text-[11px] text-muted-foreground/70 leading-snug mt-0.5 max-w-sm">
+            <p className="text-[11px] text-muted-foreground leading-snug mt-0.5 max-w-sm">
               {resolvedTagline}
             </p>
           )}

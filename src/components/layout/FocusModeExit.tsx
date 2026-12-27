@@ -39,13 +39,13 @@ export function FocusModeExit() {
     <button
       type="button"
       onClick={() => setFocusMode(false)}
-      className={`bg-card/85 text-muted-foreground hover:text-foreground border-border/70 focus-visible:ring-ring fixed top-3 right-3 z-30 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-sm backdrop-blur-md transition-opacity duration-300 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none [@media(hover:none)]:opacity-100 ${
+      className={`bg-card/85 text-muted-foreground hover:text-foreground border-border/70 focus-visible:ring-ring fixed top-3 right-3 z-30 flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium shadow-raised backdrop-blur-md transition-opacity duration-300 focus-visible:opacity-100 focus-visible:ring-2 focus-visible:outline-none [@media(hover:none)]:opacity-100 ${
         visible ? "opacity-100" : "pointer-events-none opacity-0"
       }`}
     >
       <Minimize2 className="size-3.5" />
       Exit focus
-      <kbd className="text-muted-foreground/80 ml-1 font-mono text-[10px]">
+      <kbd className="text-muted-foreground ml-1 font-mono text-[10px]">
         Esc
       </kbd>
     </button>

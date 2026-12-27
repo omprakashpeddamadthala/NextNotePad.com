@@ -41,8 +41,8 @@ export function DriveLoadingScreen() {
             aria-hidden="true"
             className="border-primary/25 absolute -inset-3 rounded-[22px] border motion-safe:animate-ping motion-safe:[animation-duration:2.2s]"
           />
-          <AppLogo size="xl" priority className="relative shadow-xl" />
-          <span className="bg-card border-border absolute -right-2.5 -bottom-2.5 flex size-8 items-center justify-center rounded-xl border shadow-md">
+          <AppLogo size="xl" priority className="relative shadow-floating" />
+          <span className="bg-card border-border absolute -right-2.5 -bottom-2.5 flex size-8 items-center justify-center rounded-xl border shadow-raised">
             <DriveIcon />
           </span>
         </div>
