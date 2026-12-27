@@ -83,7 +83,7 @@ function MenuRow({ icon: Icon, label, hint, onClick }: MenuRowProps) {
       onClick={onClick}
       className="active:bg-accent/70 flex min-h-12 w-full touch-manipulation items-center gap-3.5 px-4 py-2.5 text-left transition-colors duration-150"
     >
-      <span className="bg-muted text-foreground/80 flex size-8 shrink-0 items-center justify-center rounded-lg">
+      <span className="bg-muted text-foreground flex size-8 shrink-0 items-center justify-center rounded-lg">
         <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
@@ -107,7 +107,7 @@ function MenuGroup({ title, children }: { title: string; children: React.ReactNo
       <h3 className="text-muted-foreground mb-1.5 px-1 text-[11px] font-semibold tracking-[0.1em] uppercase">
         {title}
       </h3>
-      <div className="border-border/70 bg-background/70 divide-border/60 divide-y overflow-hidden rounded-2xl border">
+      <div className="border-border/70 bg-background/70 divide-border/60 shadow-raised divide-y overflow-hidden rounded-2xl border">
         {children}
       </div>
     </section>
@@ -428,7 +428,7 @@ function QuickTile({
     <button
       type="button"
       onClick={onClick}
-      className={`flex touch-manipulation flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-[11px] font-medium transition-colors duration-150 active:scale-[0.97] ${
+      className={`flex touch-manipulation flex-col items-center justify-center gap-1.5 rounded-2xl border px-2 py-2.5 text-[11px] font-medium shadow-raised active:shadow-sunken transition-[background-color,box-shadow,transform] duration-150 active:translate-y-px ${
         active
           ? "border-primary/40 bg-primary/10 text-primary"
           : "border-border/70 bg-background/70 text-foreground active:bg-accent/70"

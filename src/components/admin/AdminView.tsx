@@ -143,7 +143,7 @@ export function AdminView() {
             className={cn(
               "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
               activeSection === "users"
-                ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+                ? "bg-primary text-primary-foreground shadow-key font-semibold"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
             )}
           >
@@ -169,7 +169,7 @@ export function AdminView() {
             className={cn(
               "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
               activeSection === "ai-config"
-                ? "bg-primary text-primary-foreground shadow-xs font-semibold"
+                ? "bg-primary text-primary-foreground shadow-key font-semibold"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
             )}
           >
@@ -227,7 +227,7 @@ export function AdminView() {
               No users match this filter.
             </p>
           ) : (
-            <div className="overflow-x-auto rounded-lg border">
+            <div className="shadow-raised overflow-x-auto rounded-lg border">
               <table className="w-full text-sm">
                 <thead className="bg-muted/50 text-muted-foreground text-left text-xs uppercase">
                   <tr>

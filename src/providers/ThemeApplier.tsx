@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useSettingsStore } from "@/store/settingsStore";
 import { THEME_MODULES } from "@/lib/monaco/themes";
+import { themeFrameColor, themeTextColors } from "@/lib/color/themeTextColors";
 
 export function ThemeApplier() {
   const themeName = useSettingsStore((s) => s.theme);
@@ -16,28 +17,28 @@ export function ThemeApplier() {
     root.classList.toggle("dark", chrome.isDark);
     root.setAttribute("data-np-theme", theme.id);
 
-    const mutedFg = chrome.isDark
-      ? "rgba(160, 170, 186, 0.92)"
-      : "rgba(92, 104, 122, 0.95)";
+    const text = themeTextColors(chrome);
 
     const shadcnVars: Record<string, string> = {
       "--background": chrome.background,
-      "--foreground": chrome.foreground,
+      "--foreground": text.foreground,
       "--card": chrome.panel,
-      "--card-foreground": chrome.foreground,
+      "--card-foreground": text.foreground,
       "--popover": chrome.panel,
-      "--popover-foreground": chrome.foreground,
+      "--popover-foreground": text.foreground,
       "--primary": chrome.accent,
       "--primary-foreground": chrome.accentForeground,
       "--secondary": chrome.tabInactiveBackground,
-      "--secondary-foreground": chrome.foreground,
+      "--secondary-foreground": text.foreground,
       "--muted": chrome.panel,
-      "--muted-foreground": mutedFg,
+      "--muted-foreground": text.muted,
       "--accent": chrome.menuHover,
-      "--accent-foreground": chrome.foreground,
+      "--accent-foreground": text.foreground,
       "--border": chrome.panelBorder,
       "--input": chrome.panelBorder,
       "--ring": chrome.accent,
+      "--np-primary-text": text.accentText,
+      "--np-primary-solid": text.accentSolid,
     };
 
     const railBg = chrome.isDark
@@ -52,6 +53,7 @@ export function ThemeApplier() {
       : "rgba(15, 23, 42, 0.06)";
 
     const chromeVars: Record<string, string> = {
+      "--np-frame-bg": themeFrameColor(chrome),
       "--np-toolbar-bg": chrome.toolbarBackground,
       "--np-statusbar-bg": chrome.statusBarBackground,
       "--np-statusbar-fg": chrome.statusBarForeground,

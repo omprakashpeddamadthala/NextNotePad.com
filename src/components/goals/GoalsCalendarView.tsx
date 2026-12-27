@@ -69,9 +69,9 @@ const SCOPE_OPTIONS: {
 ];
 
 const PRIORITY_STYLES: Record<GoalPriority, string> = {
-  high: "border-rose-500/30 bg-rose-500/10 text-rose-500 hover:bg-rose-500/15",
-  medium: "border-amber-500/30 bg-amber-500/10 text-amber-500 hover:bg-amber-500/15",
-  low: "border-emerald-500/30 bg-emerald-500/10 text-emerald-500 hover:bg-emerald-500/15",
+  high: "border-rose-500/30 bg-rose-500/10 text-rose-700 dark:text-rose-400 hover:bg-rose-500/15",
+  medium: "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400 hover:bg-amber-500/15",
+  low: "border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 hover:bg-emerald-500/15",
 };
 
 const NEXT_PRIORITY: Record<GoalPriority, GoalPriority> = {
@@ -379,9 +379,9 @@ export function GoalsCalendarView() {
                   saveState === "error" || syncPhase === "failed"
                     ? "border-destructive/30 bg-destructive/10 text-destructive"
                     : isCloud && syncPhase === "offline"
-                      ? "border-amber-500/30 bg-amber-500/10 text-amber-500"
+                      ? "border-amber-500/30 bg-amber-500/10 text-amber-700 dark:text-amber-400"
                       : isCloud
-                        ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-500"
+                        ? "border-emerald-500/25 bg-emerald-500/10 text-emerald-700 dark:text-emerald-400"
                         : "border-border/70 bg-muted/60 text-muted-foreground",
                 )}
               >
@@ -440,7 +440,7 @@ export function GoalsCalendarView() {
                   className={cn(
                     "inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
                     active
-                      ? "bg-primary text-primary-foreground shadow-xs"
+                      ? "bg-primary text-primary-foreground shadow-key"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
@@ -506,7 +506,7 @@ export function GoalsCalendarView() {
               onSelectToday={() => jumpToToday()}
             />
 
-            <div className="rounded-2xl border border-border/70 bg-card/75 p-3.5 shadow-xs">
+            <div className="rounded-2xl border border-border/70 bg-card/75 p-3.5 shadow-raised">
               <div className="mb-2.5 flex items-center justify-between">
                 <h2 className="text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
                   Saved Goal Periods
@@ -565,7 +565,7 @@ export function GoalsCalendarView() {
           {/* Right Column: Pure Goal Workspace */}
           <section className="space-y-4 md:col-span-7 lg:col-span-8">
             {/* Hero Header & Progress */}
-            <div className="rounded-2xl border border-border/70 bg-card/90 p-4 shadow-xs sm:p-5">
+            <div className="rounded-2xl border border-border/70 bg-card/90 p-4 shadow-raised sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="min-w-0 flex-1">
                   <div className="mb-1.5 flex flex-wrap items-center gap-2">
@@ -593,7 +593,7 @@ export function GoalsCalendarView() {
 
                 <div className="flex items-center gap-2">
                   {stats.highPending > 0 && (
-                    <span className="inline-flex items-center gap-1 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-500">
+                    <span className="inline-flex items-center gap-1 rounded-lg border border-rose-500/25 bg-rose-500/10 px-2.5 py-1 text-[11px] font-semibold text-rose-700 dark:text-rose-400">
                       <Flame className="size-3.5" />
                       {stats.highPending} High Priority
                     </span>
@@ -618,7 +618,7 @@ export function GoalsCalendarView() {
             </div>
 
             {/* Goal Composer & Checklist Card */}
-            <div className="rounded-2xl border border-border/70 bg-card/90 p-4 shadow-xs sm:p-5">
+            <div className="rounded-2xl border border-border/70 bg-card/90 p-4 shadow-raised sm:p-5">
               <form
                 onSubmit={handleAddGoal}
                 className="mb-4 flex flex-col gap-2 sm:flex-row sm:items-center"
@@ -745,7 +745,7 @@ export function GoalsCalendarView() {
                           "group flex items-center gap-2.5 rounded-xl border px-3 py-2.5 transition-all",
                           goal.done
                             ? "border-border/40 bg-muted/25"
-                            : "border-border/70 bg-background/80 hover:border-primary/35 hover:shadow-2xs",
+                            : "border-border/70 bg-background/80 hover:border-primary/35 hover:shadow-floating",
                         )}
                       >
                         <button

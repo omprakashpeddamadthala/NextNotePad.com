@@ -21,6 +21,7 @@ import {
 } from "@/services/devTools/registry";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { runAction } from "@/services/shortcuts/actionRegistry";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { cn } from "@/lib/utils";
 import { TransformToolPanel } from "./TransformToolPanel";
 import {
@@ -143,7 +144,7 @@ function ToolCard({
   onToggleFavorite: () => void;
 }) {
   return (
-    <div className="group relative flex flex-col justify-between rounded-xl border border-border/70 bg-card/80 p-3.5 transition-all duration-150 hover:border-primary/40 hover:shadow-sm">
+    <TiltCard className="group shadow-raised hover:shadow-floating relative flex flex-col justify-between rounded-xl border border-border/70 bg-card p-3.5 hover:border-primary/40">
       <button
         type="button"
         onClick={onSelect}
@@ -188,7 +189,7 @@ function ToolCard({
           Open <ChevronRight className="size-3" />
         </button>
       </div>
-    </div>
+    </TiltCard>
   );
 }
 
@@ -385,7 +386,7 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
             className={cn(
               "rounded-full px-3 py-1 text-xs font-medium transition-colors shrink-0 cursor-pointer",
               category === "all"
-                ? "bg-primary text-primary-foreground shadow-2xs"
+                ? "bg-primary text-primary-foreground shadow-key"
                 : "bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground",
             )}
           >
@@ -399,7 +400,7 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
               className={cn(
                 "rounded-full px-3 py-1 text-xs font-medium transition-colors shrink-0 cursor-pointer",
                 category === c.id
-                  ? "bg-primary text-primary-foreground shadow-2xs"
+                  ? "bg-primary text-primary-foreground shadow-key"
                   : "bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
@@ -413,7 +414,7 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
         {!searchQuery && category === "all" && (favoriteTools.length > 0 || recentTools.length > 0) && (
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
             {favoriteTools.length > 0 && (
-              <div className="rounded-xl border border-border/70 bg-muted/20 p-3 space-y-2">
+              <div className="rounded-xl border border-border/70 bg-muted/20 shadow-sunken p-3 space-y-2">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <Star className="size-3 text-amber-500 fill-amber-500" />
                   Favorites
@@ -433,7 +434,7 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
               </div>
             )}
             {recentTools.length > 0 && (
-              <div className="rounded-xl border border-border/70 bg-muted/20 p-3 space-y-2">
+              <div className="rounded-xl border border-border/70 bg-muted/20 shadow-sunken p-3 space-y-2">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
                   <Clock className="size-3 text-primary" />
                   Recently Used

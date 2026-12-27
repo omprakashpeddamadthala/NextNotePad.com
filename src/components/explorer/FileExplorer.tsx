@@ -144,7 +144,7 @@ export function FileExplorer() {
       {!showTrash && (
         <div className="border-b px-3 py-2 shrink-0">
           <div className="border-border/70 bg-muted/35 focus-within:border-primary/50 focus-within:ring-primary/15 relative flex h-10 w-full items-center rounded-xl border px-3 transition-all focus-within:ring-2">
-            <Search className="text-muted-foreground/70 pointer-events-none size-4 shrink-0" />
+            <Search className="text-muted-foreground pointer-events-none size-4 shrink-0" />
             <Input
               value={search}
               onChange={(e) => {
@@ -152,7 +152,7 @@ export function FileExplorer() {
                 setFilterQuery(e.target.value);
               }}
               placeholder="Filter files…"
-              className="h-9 flex-1 border-none bg-transparent pr-7 pl-2 text-base shadow-none focus-visible:ring-0"
+              className="h-9 flex-1 border-none bg-transparent dark:bg-transparent pr-7 pl-2 text-base shadow-none focus-visible:ring-0"
               aria-label="Filter files in explorer"
             />
             {filterQuery && (

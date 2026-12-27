@@ -29,7 +29,7 @@ export function LockedFileOverlay({ fileId }: { fileId: string }) {
 
   return (
     <div className="bg-background/95 absolute inset-0 z-10 flex items-center justify-center p-4 sm:p-6">
-      <div className="border-border/80 bg-card w-full max-w-xs rounded-2xl border p-6 text-center shadow-lg">
+      <div className="border-border/80 bg-card w-full max-w-xs rounded-2xl border p-6 text-center shadow-floating">
         <div className="bg-primary/10 text-primary ring-primary/20 mx-auto mb-3 flex size-11 items-center justify-center rounded-xl ring-1">
           <Lock className="size-5" />
         </div>

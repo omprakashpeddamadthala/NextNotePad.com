@@ -67,9 +67,9 @@ function BarButton({ icon: Icon, label, onClick, onLongPress, disabled, primary 
     >
       <span
         className={cn(
-          "flex h-8 w-12 items-center justify-center rounded-full transition-[background-color,transform] duration-150 group-active:scale-[0.92]",
+          "flex h-8 w-12 items-center justify-center rounded-full transition-[background-color,box-shadow,transform] duration-150 group-active:translate-y-px",
           primary
-            ? "bg-primary text-primary-foreground shadow-sm"
+            ? "bg-primary text-primary-foreground shadow-key group-active:shadow-sunken"
             : "text-muted-foreground group-active:bg-accent",
         )}
       >
@@ -109,7 +109,7 @@ export function MobileBottomBar() {
   return (
     <nav
       aria-label="Quick actions"
-      className="glass-surface border-border/70 relative z-20 flex shrink-0 items-stretch border-t px-2 pb-[env(safe-area-inset-bottom)]"
+      className="np-frame border-border/70 relative z-20 shadow-[inset_0_1px_0_var(--np-edge),0_-3px_8px_-2px_var(--np-shade-mid)] flex shrink-0 items-stretch border-t px-2 pb-[env(safe-area-inset-bottom)]"
     >
       <BarButton
         icon={FolderTree}

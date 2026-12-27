@@ -115,8 +115,7 @@ export function EditorTabs() {
     <div
       role="tablist"
       aria-label="Open editor tabs"
-      className="flex h-9.5 shrink-0 items-stretch border-b bg-[var(--np-tab-inactive-bg)] select-none"
-      style={{ borderBottomColor: "var(--np-tab-border)" }}
+      className="np-tabstrip flex h-9.5 shrink-0 items-stretch select-none"
     >
       <div
         ref={tabStripRef}
@@ -124,7 +123,7 @@ export function EditorTabs() {
           if (e.target === e.currentTarget) runAction("file.new");
         }}
         title="Double-click empty area to create a new file"
-        className="no-scrollbar flex min-w-0 flex-1 items-stretch overflow-x-auto overflow-y-hidden"
+        className="no-scrollbar flex min-w-0 flex-1 items-stretch gap-0.5 overflow-x-auto px-2 pt-1 overflow-y-hidden"
       >
         {tabs.map((tab, index) => (
           <TabItem
@@ -156,8 +155,7 @@ export function EditorTabs() {
 
       {hasRightActions && (
         <div
-          className="flex shrink-0 items-center gap-0.5 border-l bg-[var(--np-tab-inactive-bg)] px-1.5 sm:px-2"
-          style={{ borderColor: "var(--np-tab-border)" }}
+          className="flex shrink-0 items-center gap-0.5 px-1.5 sm:px-2"
         >
           {tabs.length > 1 && (
             <DropdownMenu>

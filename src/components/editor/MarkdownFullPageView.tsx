@@ -141,7 +141,7 @@ export function MarkdownFullPageView({
           <span className="hidden sm:inline-flex rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-medium text-primary">
             MD Viewer
           </span>
-          <span className="hidden md:inline text-muted-foreground/60 text-[11px]">
+          <span className="hidden md:inline text-muted-foreground text-[11px]">
             {words} words • {readTimeMin} min read
           </span>
         </div>

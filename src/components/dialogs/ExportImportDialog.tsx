@@ -53,7 +53,7 @@ export function ExportImportDialog() {
           </DialogDescription>
         </DialogHeader>
         <div className="space-y-3">
-          <div className="border-border/70 bg-muted/30 flex items-center justify-between gap-4 rounded-xl border p-3.5">
+          <div className="border-border/70 bg-muted/30 shadow-raised flex items-center justify-between gap-4 rounded-xl border p-3.5">
             <div className="flex min-w-0 items-center gap-3">
               <span className="bg-primary/10 text-primary flex size-9 shrink-0 items-center justify-center rounded-lg">
                 <Download className="size-4" />
@@ -69,9 +69,9 @@ export function ExportImportDialog() {
               <Download className="size-4" /> Export
             </Button>
           </div>
-          <div className="border-border/70 bg-muted/30 flex items-center justify-between gap-4 rounded-xl border p-3.5">
+          <div className="border-border/70 bg-muted/30 shadow-raised flex items-center justify-between gap-4 rounded-xl border p-3.5">
             <div className="flex min-w-0 items-center gap-3">
-              <span className="bg-muted text-foreground/80 flex size-9 shrink-0 items-center justify-center rounded-lg">
+              <span className="bg-muted text-foreground flex size-9 shrink-0 items-center justify-center rounded-lg">
                 <Upload className="size-4" />
               </span>
               <div className="min-w-0">

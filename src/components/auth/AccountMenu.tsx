@@ -95,7 +95,7 @@ export function AccountMenu() {
             referrerPolicy="no-referrer"
           />
         ) : (
-          <span className="bg-primary text-primary-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold shadow-xs">
+          <span className="bg-primary text-primary-foreground flex size-5 shrink-0 items-center justify-center rounded-full text-[11px] font-semibold shadow-key">
             {initialsFor(user.name, user.email)}
           </span>
         )}

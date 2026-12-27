@@ -123,7 +123,7 @@ export function SearchResultsPanel() {
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             placeholder="Search across all files…"
-            className="h-7 flex-1 border-none bg-transparent px-0 text-xs shadow-none focus-visible:ring-0"
+            className="h-7 flex-1 border-none bg-transparent dark:bg-transparent px-0 text-xs shadow-none focus-visible:ring-0"
             aria-label="Search across workspace"
           />
         </div>

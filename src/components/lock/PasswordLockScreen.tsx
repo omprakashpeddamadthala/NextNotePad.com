@@ -131,11 +131,11 @@ export function PasswordLockScreen() {
       </header>
 
       <main className="relative my-auto w-full max-w-sm">
-        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8 shadow-2xl backdrop-blur-xl">
+        <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-6 sm:p-8 shadow-top backdrop-blur-xl">
           <div className="flex flex-col items-center text-center">
-            <div className="relative mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/12 ring-1 ring-white/10 shadow-inner">
+            <div className="relative mb-4 flex size-14 items-center justify-center rounded-2xl bg-primary/12 ring-1 ring-white/10 shadow-sunken">
               <Lock className="size-6 text-amber-400" />
-              <div className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
+              <div className="absolute -bottom-1 -right-1 flex size-5 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-key">
                 <ShieldCheck className="size-3" />
               </div>
             </div>
@@ -214,7 +214,7 @@ export function PasswordLockScreen() {
             <Button
               type="submit"
               disabled={!password || isPending || isLockedOut}
-              className="w-full h-10 gap-2 font-medium bg-amber-500 hover:bg-amber-400 text-black shadow-lg shadow-amber-500/20 rounded-xl cursor-pointer transition-all duration-200"
+              className="w-full h-10 gap-2 font-medium bg-amber-500 hover:bg-amber-400 text-black shadow-key rounded-xl cursor-pointer transition-all duration-200"
             >
               {isPending ? (
                 <>

@@ -29,7 +29,7 @@ export function LoadFailure({
       )}
     >
       {offline ? (
-        <WifiOff className="text-muted-foreground/70 size-7" />
+        <WifiOff className="text-muted-foreground size-7" />
       ) : (
         <AlertTriangle className="text-warning size-7" />
       )}

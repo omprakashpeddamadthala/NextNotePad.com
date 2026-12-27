@@ -166,10 +166,10 @@ export function AdminAiConfigSection() {
 
   return (
     <form className="space-y-6 max-w-3xl pb-8" onSubmit={handleSubmit(onSubmit)}>
-      <div className="rounded-xl border border-border/80 bg-card/60 p-4 sm:p-5 shadow-xs backdrop-blur-xs">
+      <div className="rounded-xl border border-border/80 bg-card/60 p-4 sm:p-5 shadow-raised backdrop-blur-xs">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-border/60">
           <div className="flex items-center gap-2.5">
-            <div className="flex size-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500 ring-1 ring-blue-500/20 shadow-xs">
+            <div className="flex size-9 items-center justify-center rounded-xl bg-blue-500/10 text-blue-500 ring-1 ring-blue-500/20 shadow-raised">
               <Sparkles className="size-5" />
             </div>
             <div>
@@ -201,7 +201,7 @@ export function AdminAiConfigSection() {
         </div>
       </div>
 
-      <div className="rounded-xl border border-border/80 bg-card/60 p-4 sm:p-5 shadow-xs backdrop-blur-xs space-y-5">
+      <div className="rounded-xl border border-border/80 bg-card/60 p-4 sm:p-5 shadow-raised backdrop-blur-xs space-y-5">
         <div className="space-y-1.5">
           <div className="flex items-center justify-between">
             <Label htmlFor="gemini-api-key" className="text-xs font-semibold">

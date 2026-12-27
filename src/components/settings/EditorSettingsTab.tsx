@@ -91,7 +91,7 @@ def calculate_metrics(items: list[dict]) -> float:
 
   return (
     <div className="space-y-6">
-      <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+      <div className="rounded-xl border border-border/70 bg-card shadow-raised p-4 sm:p-5">
         <div className="flex items-center justify-between pb-3 border-b border-border/60 mb-3">
           <div className="flex items-center gap-2">
             <span className="flex size-2 rounded-full bg-emerald-500" />
@@ -104,7 +104,7 @@ def calculate_metrics(items: list[dict]) -> float:
               type="button"
               onClick={() => setSampleLang("ts")}
               className={`px-2 py-0.5 rounded font-mono transition-colors ${
-                sampleLang === "ts" ? "bg-background text-foreground shadow-xs font-medium" : "text-muted-foreground hover:text-foreground"
+                sampleLang === "ts" ? "bg-background text-foreground shadow-raised font-medium" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               TS
@@ -113,7 +113,7 @@ def calculate_metrics(items: list[dict]) -> float:
               type="button"
               onClick={() => setSampleLang("py")}
               className={`px-2 py-0.5 rounded font-mono transition-colors ${
-                sampleLang === "py" ? "bg-background text-foreground shadow-xs font-medium" : "text-muted-foreground hover:text-foreground"
+                sampleLang === "py" ? "bg-background text-foreground shadow-raised font-medium" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               PY
@@ -122,7 +122,7 @@ def calculate_metrics(items: list[dict]) -> float:
               type="button"
               onClick={() => setSampleLang("md")}
               className={`px-2 py-0.5 rounded font-mono transition-colors ${
-                sampleLang === "md" ? "bg-background text-foreground shadow-xs font-medium" : "text-muted-foreground hover:text-foreground"
+                sampleLang === "md" ? "bg-background text-foreground shadow-raised font-medium" : "text-muted-foreground hover:text-foreground"
               }`}
             >
               MD
@@ -131,7 +131,7 @@ def calculate_metrics(items: list[dict]) -> float:
         </div>
 
         <div
-          className="relative rounded-lg border border-border bg-[#181a1f] p-4 text-foreground overflow-hidden shadow-inner font-mono select-none"
+          className="relative rounded-lg border border-border bg-[#181a1f] p-4 text-foreground overflow-hidden shadow-sunken font-mono select-none"
           style={{
             fontFamily: settings.fontFamily,
             fontSize: `${Math.min(Math.max(settings.fontSize, 11), 18)}px`,
@@ -139,11 +139,11 @@ def calculate_metrics(items: list[dict]) -> float:
             tabSize: settings.tabWidth,
           }}
         >
-          <div className="flex items-center gap-1.5 pb-2 mb-2 border-b border-white/5 opacity-60 text-[10px]">
+          <div className="flex items-center gap-1.5 pb-2 mb-2 border-b border-white/5 text-[10px]">
             <span className="size-2 rounded-full bg-rose-500/80" />
             <span className="size-2 rounded-full bg-amber-500/80" />
             <span className="size-2 rounded-full bg-emerald-500/80" />
-            <span className="ml-2 font-mono text-[10px] text-white/40">
+            <span className="ml-2 font-mono text-[10px] text-white/70">
               preview.{sampleLang} • {settings.fontSize}px • {settings.tabWidth} spaces
             </span>
           </div>
@@ -187,7 +187,7 @@ def calculate_metrics(items: list[dict]) -> float:
         </div>
       </div>
 
-      <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+      <div className="rounded-xl border border-border/70 bg-card shadow-raised p-4 sm:p-5">
         <div className="mb-4 flex items-center gap-2.5 pb-3 border-b border-border/60">
           <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Type className="size-4" />
@@ -214,7 +214,7 @@ def calculate_metrics(items: list[dict]) -> float:
                     onClick={() => updateSettings({ fontFamily: preset.value })}
                     className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono transition-all cursor-pointer ${
                       isActive
-                        ? "bg-primary text-primary-foreground font-semibold shadow-xs"
+                        ? "bg-primary text-primary-foreground font-semibold shadow-key"
                         : "bg-muted/70 hover:bg-muted text-foreground border border-border/60"
                     }`}
                   >
@@ -340,7 +340,7 @@ def calculate_metrics(items: list[dict]) -> float:
         </div>
       </div>
 
-      <div className="rounded-xl border border-border/70 bg-card p-4 sm:p-5">
+      <div className="rounded-xl border border-border/70 bg-card shadow-raised p-4 sm:p-5">
         <div className="mb-4 flex items-center gap-2.5 pb-3 border-b border-border/60">
           <div className="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
             <Code2 className="size-4" />

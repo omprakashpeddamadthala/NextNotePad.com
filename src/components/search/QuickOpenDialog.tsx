@@ -303,7 +303,7 @@ export function QuickOpenDialog() {
                     </span>
                   )}
                 </div>
-                <span className="text-muted-foreground/60 ml-auto max-w-[160px] truncate text-[11px]">
+                <span className="text-muted-foreground ml-auto max-w-[160px] truncate text-[11px]">
                   {file.path}
                 </span>
               </CommandItem>

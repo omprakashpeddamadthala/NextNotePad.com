@@ -40,6 +40,7 @@ import { useAutoSyncNotes } from "@/hooks/useAutoSyncNotes";
 import { useLocalMirror } from "@/hooks/useLocalMirror";
 import { useDictationHotkey } from "@/hooks/useDictationHotkey";
 import { DictationOverlay } from "@/components/editor/DictationOverlay";
+import { cn } from "@/lib/utils";
 
 const SettingsDialog = dynamic(
   () =>
@@ -148,6 +149,10 @@ const DeleteWorkspaceModal = dynamic(
   { ssr: false },
 );
 
+// The panel library clips its panels by default, which would cut off the depth
+// shadows. Each raised panel clips its own content instead (.np-panel).
+const RAISED_PANEL_STYLE = { overflow: "visible" } as const;
+
 export function AppShell() {
   useKeyboardShortcuts();
   useAuthBootstrap();
@@ -174,7 +179,9 @@ export function AppShell() {
   const showBottomPanel = bottomPanelVisible && !focusMode;
   const editorFrameClass = focusMode
     ? "animate-in fade-in mx-auto h-full w-full max-w-4xl pt-6 duration-300"
-    : "h-full";
+    : isMobile
+      ? "h-full"
+      : "np-panel bg-background h-full";
 
   const hideBottomBarForEditing =
     isMobile && (mobileEditorFocused || viewport.keyboardOpen);
@@ -239,8 +246,16 @@ export function AppShell() {
           </Sheet>
         </div>
       ) : (
-        <div className="bg-background flex min-h-0 flex-1 overflow-hidden">
-          <ResizablePanelGroup orientation="horizontal">
+        <div
+          className={cn(
+            "flex min-h-0 flex-1 overflow-hidden",
+            focusMode ? "bg-background" : "np-frame px-2 pb-1",
+          )}
+        >
+          <ResizablePanelGroup
+            orientation="horizontal"
+            style={RAISED_PANEL_STYLE}
+          >
             {showSidebar && (
               <>
                 <ResizablePanel
@@ -248,17 +263,24 @@ export function AppShell() {
                   minSize="190px"
                   maxSize="420px"
                   groupResizeBehavior="preserve-pixel-size"
+                  style={RAISED_PANEL_STYLE}
                 >
-                  <CollectionsSidebar />
+                  <div className="np-panel h-full w-full min-w-0">
+                    <CollectionsSidebar />
+                  </div>
                 </ResizablePanel>
-                <ResizableHandle withHandle />
+                <ResizableHandle withHandle gutter />
               </>
             )}
-            <ResizablePanel>
-              <ResizablePanelGroup orientation="vertical">
+            <ResizablePanel minSize="260px" style={RAISED_PANEL_STYLE}>
+              <ResizablePanelGroup
+                orientation="vertical"
+                style={RAISED_PANEL_STYLE}
+              >
                 <ResizablePanel
                   defaultSize={showBottomPanel ? "70%" : "100%"}
                   minSize="30%"
+                  style={RAISED_PANEL_STYLE}
                 >
                   <div className={editorFrameClass}>
                     <EditorArea />
@@ -266,13 +288,16 @@ export function AppShell() {
                 </ResizablePanel>
                 {showBottomPanel && (
                   <>
-                    <ResizableHandle withHandle />
+                    <ResizableHandle withHandle gutter />
                     <ResizablePanel
                       defaultSize="30%"
                       minSize="10%"
                       maxSize="70%"
+                      style={RAISED_PANEL_STYLE}
                     >
-                      <BottomPanel />
+                      <div className="np-panel h-full w-full">
+                        <BottomPanel />
+                      </div>
                     </ResizablePanel>
                   </>
                 )}
@@ -280,14 +305,17 @@ export function AppShell() {
             </ResizablePanel>
             {showToolsRail && (
               <>
-                <ResizableHandle withHandle />
+                <ResizableHandle withHandle gutter />
                 <ResizablePanel
                   defaultSize="270px"
                   minSize="230px"
                   maxSize="420px"
                   groupResizeBehavior="preserve-pixel-size"
+                  style={RAISED_PANEL_STYLE}
                 >
-                  <ToolsNavRail />
+                  <div className="np-panel h-full w-full min-w-0">
+                    <ToolsNavRail />
+                  </div>
                 </ResizablePanel>
               </>
             )}

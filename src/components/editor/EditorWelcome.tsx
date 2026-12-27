@@ -28,6 +28,7 @@ import { useAuthStore } from "@/store/authStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { openFileForUser } from "@/services/openFile";
 import { AppLogo } from "@/components/ui/AppLogo";
+import { TiltCard } from "@/components/ui/TiltCard";
 import { APP_VERSION } from "@/lib/constants/version";
 import type { FileNode } from "@/types/file";
 
@@ -40,23 +41,25 @@ interface StartCardProps {
 
 function StartCard({ icon: Icon, title, hint, onClick }: StartCardProps) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="group flex touch-manipulation flex-col items-start gap-2.5 rounded-2xl border border-border/70 bg-card/85 p-3.5 text-left transition-all duration-150 hover:border-primary/40 hover:bg-card hover:shadow-sm active:scale-[0.98] focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none cursor-pointer sm:flex-row sm:items-center sm:gap-3.5 sm:p-4"
-    >
-      <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:size-10">
-        <Icon className="size-4.5" />
-      </span>
-      <span className="w-full min-w-0 sm:flex-1">
-        <span className="block truncate text-[13.5px] font-semibold text-foreground sm:text-sm">
-          {title}
+    <TiltCard asChild>
+      <button
+        type="button"
+        onClick={onClick}
+        className="group shadow-raised hover:shadow-floating active:shadow-sunken flex touch-manipulation flex-col items-start gap-2.5 rounded-2xl border border-border/70 bg-card p-3.5 text-left hover:border-primary/40 focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none cursor-pointer sm:flex-row sm:items-center sm:gap-3.5 sm:p-4"
+      >
+        <span className="shadow-raised flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary transition-colors group-hover:bg-primary group-hover:text-primary-foreground sm:size-10">
+          <Icon className="size-4.5" />
         </span>
-        <span className="mt-0.5 block truncate text-[11px] text-muted-foreground sm:text-xs">
-          {hint}
+        <span className="w-full min-w-0 sm:flex-1">
+          <span className="block truncate text-[13.5px] font-semibold text-foreground sm:text-sm">
+            {title}
+          </span>
+          <span className="mt-0.5 block truncate text-[11px] text-muted-foreground sm:text-xs">
+            {hint}
+          </span>
         </span>
-      </span>
-    </button>
+      </button>
+    </TiltCard>
   );
 }
 
@@ -117,12 +120,12 @@ export function EditorWelcome() {
     .slice(0, 8);
 
   return (
-    <div className="socratix-bg np-scrollbar h-full w-full overflow-y-auto px-5 py-5 select-none sm:px-7 sm:py-6">
+    <div className="socratix-bg np-scrollbar @container h-full w-full overflow-y-auto px-5 py-5 select-none sm:px-7 sm:py-6">
       <div className="animate-in fade-in flex min-h-full w-full flex-col gap-5 duration-200">
         {/* Full-Width Header */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-b border-border/60 pb-4">
           <div className="flex items-center gap-3.5">
-            <AppLogo size="lg" priority iconClassName="shadow-sm" />
+            <AppLogo size="lg" priority iconClassName="shadow-floating" />
             <div>
               <h1 className="font-heading text-xl font-bold tracking-tight text-foreground">
                 <span className="np-brand-gradient">Next</span>NotePad
@@ -136,14 +139,14 @@ export function EditorWelcome() {
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/85 px-3 py-1 text-xs font-medium text-foreground/85 shadow-2xs">
+          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/85 px-3 py-1 text-xs font-medium text-foreground shadow-raised">
             <span className="size-1.5 rounded-full bg-emerald-500" />
             {authStatus === "authenticated" ? "Drive Synced" : "Local Mode"}
           </span>
         </div>
 
         {/* Full-Width Quick Start Row */}
-        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:gap-3.5 @4xl:grid-cols-4">
           <StartCard
             icon={FilePlus}
             title="New File"
@@ -183,7 +186,7 @@ export function EditorWelcome() {
             </h2>
 
             {recentFiles.length > 0 ? (
-              <ul className="flex-1 divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/85">
+              <ul className="flex-1 divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-raised">
                 {recentFiles.map((node) => {
                   const Icon = getFileIcon(node.name);
                   return (
@@ -197,7 +200,7 @@ export function EditorWelcome() {
                         <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
                           {node.name}
                         </span>
-                        <span className="hidden max-w-[260px] truncate text-[11px] text-muted-foreground/70 sm:block">
+                        <span className="hidden max-w-[260px] truncate text-[11px] text-muted-foreground sm:block">
                           {node.path}
                         </span>
                         <ChevronRight className="size-4 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
@@ -207,7 +210,7 @@ export function EditorWelcome() {
                 })}
               </ul>
             ) : (
-              <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/70 bg-card/45 px-6 py-12 text-center">
+              <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/70 bg-card/45 shadow-sunken px-6 py-12 text-center">
                 <p className="text-sm font-medium text-foreground">
                   No recent files yet
                 </p>
@@ -228,7 +231,7 @@ export function EditorWelcome() {
               Tools &amp; Shortcuts
             </h2>
 
-            <div className="flex-1 divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card/85">
+            <div className="flex-1 divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-raised">
               <ToolRow
                 icon={Wrench}
                 label="Developer Tools Hub"
@@ -290,19 +293,19 @@ export function EditorWelcome() {
 
           <div className="hidden items-center gap-4 sm:flex">
             <span>
-              <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
+              <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                 Ctrl+N
               </kbd>{" "}
               New
             </span>
             <span>
-              <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
+              <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                 Ctrl+P
               </kbd>{" "}
               Quick Open
             </span>
             <span>
-              <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground/80">
+              <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                 Ctrl+B
               </kbd>{" "}
               Sidebar

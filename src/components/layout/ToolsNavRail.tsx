@@ -80,11 +80,8 @@ export function ToolsNavRail() {
   return (
     <aside
       aria-label="Developer Toolkit"
-      className="flex h-full w-full flex-col select-none overflow-hidden border-l"
-      style={{
-        background: "var(--np-sidebar-bg)",
-        borderLeftColor: "var(--np-sidebar-border)",
-      }}
+      className="flex h-full w-full flex-col select-none overflow-hidden"
+      style={{ background: "var(--np-sidebar-bg)" }}
     >
       <div
         className="flex h-9 shrink-0 items-center justify-between border-b px-3"
@@ -102,7 +99,7 @@ export function ToolsNavRail() {
           type="button"
           onClick={() => toggleToolsRail()}
           aria-label="Close Developer Toolkit"
-          className="text-muted-foreground/60 hover:text-foreground hover:bg-accent/50 flex size-6 items-center justify-center rounded-md transition-colors cursor-pointer"
+          className="text-muted-foreground hover:text-foreground hover:bg-accent/50 flex size-6 items-center justify-center rounded-md transition-colors cursor-pointer"
         >
           <X className="size-3.5" />
         </button>
@@ -130,7 +127,7 @@ export function ToolsNavRail() {
             value={filter}
             onChange={(e) => setFilter(e.target.value)}
             placeholder="Search dev tools…"
-            className="placeholder:text-muted-foreground/45 h-7 flex-1 border-none bg-transparent pr-4 pl-1.5 text-xs shadow-none focus-visible:ring-0"
+            className="placeholder:text-muted-foreground h-7 flex-1 border-none bg-transparent dark:bg-transparent pr-4 pl-1.5 text-xs shadow-none focus-visible:ring-0"
             aria-label="Search developer tools"
           />
           {filter && (
@@ -162,7 +159,7 @@ export function ToolsNavRail() {
               className={cn(
                 "shrink-0 cursor-pointer rounded-full px-2.5 py-0.5 text-[10.5px] font-medium transition-colors",
                 category === c.id
-                  ? "bg-primary text-primary-foreground shadow-xs"
+                  ? "bg-primary text-primary-foreground shadow-key"
                   : "bg-muted/60 text-muted-foreground hover:bg-accent hover:text-foreground",
               )}
             >
@@ -177,7 +174,7 @@ export function ToolsNavRail() {
         className="np-scrollbar min-h-0 flex-1 space-y-3 overflow-y-auto p-2 [&[data-filtering=true]:not(:has(button))>.np-rail-empty]:flex"
       >
         <div className="np-rail-empty border-border/70 hidden flex-col items-center justify-center gap-1.5 rounded-xl border border-dashed px-4 py-8 text-center">
-          <Search className="text-muted-foreground/60 size-4" />
+          <Search className="text-muted-foreground size-4" />
           <p className="text-foreground text-xs font-medium">No matching tools</p>
           <p className="text-muted-foreground text-[11px]">
             Try another keyword or clear the filter.
@@ -514,7 +511,7 @@ function ToolSection({
 }) {
   return (
     <div className="space-y-1 [&:not(:has(button))]:hidden">
-      <h3 className="px-1 text-[10px] font-bold tracking-wider uppercase text-muted-foreground/65">
+      <h3 className="px-1 text-[10px] font-bold tracking-wider uppercase text-muted-foreground">
         {title}
       </h3>
       <div className="space-y-0.5">{children}</div>
@@ -558,7 +555,7 @@ function ToolButton({
     >
       <div
         className={cn(
-          "flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/60 transition-colors duration-150 group-hover:bg-primary/10",
+          "flex size-7 shrink-0 items-center justify-center rounded-md bg-background/70 shadow-raised transition-colors duration-150 group-hover:bg-primary/10",
           active && "bg-primary/20",
         )}
       >
@@ -566,7 +563,7 @@ function ToolButton({
       </div>
       <div className="min-w-0 flex-1 leading-tight">
         <div className="truncate text-xs font-medium">{title}</div>
-        <div className="truncate text-[11px] text-muted-foreground/70">
+        <div className="truncate text-[11px] text-muted-foreground">
           {subtitle}
         </div>
       </div>
@@ -602,12 +599,12 @@ function ToolDropdown({
           type="button"
           className="group flex w-full items-center gap-2.5 rounded-lg p-1.5 text-left transition-all duration-150 hover:bg-accent/60 text-foreground cursor-pointer outline-none"
         >
-          <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-muted/60 transition-colors duration-150 group-hover:bg-primary/10">
+          <div className="flex size-7 shrink-0 items-center justify-center rounded-md bg-background/70 shadow-raised transition-colors duration-150 group-hover:bg-primary/10">
             <Icon className="size-3.5 text-muted-foreground transition-colors group-hover:text-primary" />
           </div>
           <div className="min-w-0 flex-1 leading-tight">
             <div className="truncate text-xs font-medium">{title}</div>
-            <div className="truncate text-[11px] text-muted-foreground/70">
+            <div className="truncate text-[11px] text-muted-foreground">
               {subtitle}
             </div>
           </div>

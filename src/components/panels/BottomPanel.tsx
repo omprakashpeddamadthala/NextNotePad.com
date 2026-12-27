@@ -55,7 +55,7 @@ export function BottomPanel() {
         ) : (
           <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-1.5 px-4 text-center text-xs">
             <Terminal className="size-5 opacity-40" />
-            <p className="text-foreground/80 font-medium">No console output</p>
+            <p className="text-foreground font-medium">No console output</p>
             <p className="max-w-sm text-[11px] opacity-80">
               Notes and browser tools run locally — there&apos;s no build or server log to show here.
             </p>

@@ -67,7 +67,7 @@ export function MobileSelectionBar({
       role="toolbar"
       aria-label="Selection actions"
       className={cn(
-        "border-border/80 bg-popover/95 animate-in fade-in slide-in-from-bottom-2 pointer-events-auto absolute bottom-3 left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-0.5 rounded-2xl border p-1 shadow-[0_12px_36px_-10px_rgba(0,0,0,0.32)] backdrop-blur-xl duration-150",
+        "border-border/80 bg-popover/95 animate-in fade-in slide-in-from-bottom-2 pointer-events-auto absolute bottom-3 left-1/2 z-30 flex max-w-[calc(100%-1rem)] -translate-x-1/2 items-center gap-0.5 rounded-2xl border p-1 shadow-floating backdrop-blur-xl duration-150",
         className,
       )}
     >
@@ -150,7 +150,7 @@ function ActionPill({
         active
           ? "bg-emerald-500/15 text-emerald-600 dark:text-emerald-400"
           : highlight
-            ? "bg-primary text-primary-foreground shadow-xs"
+            ? "bg-primary text-primary-foreground shadow-key"
             : "text-foreground active:bg-accent",
       )}
     >

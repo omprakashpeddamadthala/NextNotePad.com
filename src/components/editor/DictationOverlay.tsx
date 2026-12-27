@@ -36,7 +36,7 @@ export function DictationOverlay() {
       aria-live="polite"
       className="pointer-events-none fixed inset-x-0 bottom-[calc(4.75rem+env(safe-area-inset-bottom))] z-50 flex justify-center px-4 md:bottom-10"
     >
-      <div className="pointer-events-auto flex max-w-xl items-center gap-3 rounded-full border border-border/70 bg-popover/95 py-2 pl-2 pr-2 shadow-lg backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
+      <div className="pointer-events-auto flex max-w-xl items-center gap-3 rounded-full border border-border/70 bg-popover/95 py-2 pl-2 pr-2 shadow-floating backdrop-blur-md animate-in fade-in slide-in-from-bottom-2">
         <div
           className={cn(
             "flex size-8 shrink-0 items-center justify-center rounded-full",

@@ -30,7 +30,6 @@
   --np-search-pill-bg: #ffffff;
   --np-search-pill-border: #dfe1e5;
   --np-search-pill-focus: rgba(53, 116, 240, 0.25);
-  --np-floating-shadow: 0 4px 16px -2px rgba(0, 0, 0, 0.08);
 }
 
 /* ── Dark Mode (New UI) ─────────────────────────────────────────────────── */
@@ -57,7 +56,6 @@
   --np-search-pill-bg: #2b2d30;
   --np-search-pill-border: #393b40;
   --np-search-pill-focus: rgba(53, 116, 240, 0.35);
-  --np-floating-shadow: 0 8px 24px -4px rgba(0, 0, 0, 0.5);
 }
 
 /* ── Thin, professional scrollbar ────────────────────────────────────────── */
