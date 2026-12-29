@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   csvToSqlInserts,
   flattenJson,
+  formatJsonWithIndent,
+  JsonInputError,
   jsonToTypeScript,
   queryJsonPath,
   sortJsonKeys,
@@ -33,10 +35,10 @@ import {
 } from "./networkGitTools";
 import { generateClampCss, parseHexColor, wcagContrastRatio } from "./designTools";
 import { DEV_TOOLS } from "./registry";
+import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
 
 test("JSON tools validate, sort, flatten, unflatten, query and infer TS", () => {
-  assert.equal(validateJson('{"a":1}').valid, true);
-  assert.equal(validateJson('{"a":').valid, false);
+  assert.equal(validateJson('{"a":1}'), "Valid JSON — Object (1 keys)");
 
   const sorted = JSON.parse(sortJsonKeys('{"b":1,"a":2}')) as Record<string, number>;
   assert.deepEqual(Object.keys(sorted), ["a", "b"]);
@@ -49,6 +51,25 @@ test("JSON tools validate, sort, flatten, unflatten, query and infer TS", () => 
   assert.match(jsonToTypeScript('{"id":1,"name":"dev"}', "User"), /export interface User/);
   assert.match(csvToSqlInserts("id,name\n1,Aarav", "users"), /INSERT INTO users/);
   assert.equal(JSON.parse(yamlToJsonText("port: 3000")).port, 3000);
+});
+
+test("Invalid JSON always reports where the error is", () => {
+  const cases: [string, number, number][] = [
+    ['{"a":1,}', 1, 8],
+    ['{"a":1 "b":2}', 1, 8],
+    ["{a:1}", 1, 2],
+    ['{"a":', 1, 6],
+    ['{"a":tru}', 1, 6],
+    ['{\n "x": 1,\n "y": foo\n}', 3, 7],
+    ['{"a":1} // note', 1, 9],
+  ];
+  for (const [input, line, column] of cases) {
+    assert.throws(
+      () => formatJsonWithIndent(input),
+      (err) => err instanceof JsonInputError && err.line === line && err.column === column,
+      input,
+    );
+  }
 });
 
 test("Encoders and regex tools round-trip cleanly", () => {
@@ -98,5 +119,23 @@ test("Network, cURL, Cron, SemVer, Color and CSS helpers work cleanly", () => {
   assert.equal(parseHexColor("#fff")?.hex, "#FFFFFF");
   assert.equal(wcagContrastRatio("#000000", "#FFFFFF")?.ratio, 21);
   assert.match(generateClampCss(16, 32), /^clamp\(/);
-  assert.ok(DEV_TOOLS.length >= 40);
+});
+
+test("Cron next runs follow real cron rules", () => {
+  const now = new Date(2026, 0, 1, 12, 0); // Thursday
+  const runs = (expr: string) => explainCronExpression(expr, now).nextRuns;
+  const at = (...args: [number, number, number, number, number]) => new Date(...args).toLocaleString();
+
+  assert.equal(runs("0 9 * * *")[0], at(2026, 0, 2, 9, 0));
+  assert.equal(runs("30 12 * * *")[0], at(2026, 0, 1, 12, 30));
+  // Both day fields set: the 15th or any Monday.
+  assert.deepEqual(runs("0 0 15 * 1").slice(0, 3), [at(2026, 0, 5, 0, 0), at(2026, 0, 12, 0, 0), at(2026, 0, 15, 0, 0)]);
+  assert.equal(runs("0 0 * * 7")[0], at(2026, 0, 4, 0, 0));
+  assert.deepEqual(runs("0 0 * * 7"), runs("0 0 * * 0"));
+  assert.equal(runs("0 0 29 2 *")[0], at(2028, 1, 29, 0, 0));
+  assert.match(explainCronExpression("99 * * * *").error ?? "", /minute must be between 0 and 59/);
+});
+
+test("The advertised tool count matches the tool list", () => {
+  assert.equal(DEV_TOOL_COUNT, DEV_TOOLS.length);
 });

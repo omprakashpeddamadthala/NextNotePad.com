@@ -73,7 +73,7 @@ export default function OrganizeNotesPage() {
         </li>
       </ul>
       <p>
-        Create a folder with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>. When
+        Choose <strong>File</strong>, then <strong>New Folder</strong>. When
         a project is done, move its folder to Archive instead of deleting it.
       </p>
 
@@ -90,7 +90,9 @@ export default function OrganizeNotesPage() {
       <p>
         Not every thought deserves its own file. The <strong>daily note</strong>{" "}
         command opens a file named after today&apos;s date inside a{" "}
-        <strong>Daily Notes</strong> folder, creating it if needed. Jot quick
+        <strong>Daily Notes</strong> folder, creating it if needed. It starts
+        with the headings Done, Next and Blocked, and unfinished tasks from the
+        last note are already in it. Jot quick
         thoughts, to-dos and links there, and move anything worth keeping into a
         project folder at the end of the week.
       </p>

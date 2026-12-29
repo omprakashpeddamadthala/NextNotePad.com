@@ -1,6 +1,7 @@
 import type { WorkspaceNode } from "@/types/file";
 import { ApiError, fetchJson, fetchOk, jsonBody } from "@/lib/api/fetchJson";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import { trackSave } from "@/store/syncStatusStore";
 import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
 import {
   getCachedDriveFileIndexSync,
@@ -39,11 +40,13 @@ export async function writeFileContent(
   fileId: string,
   content: string,
 ): Promise<void> {
-  await fetchOk(`/api/files/${fileId}`, {
-    ...jsonBody("PATCH", { content }),
-    action: "Save file",
-    background: true,
-  });
+  await trackSave(fileId, () =>
+    fetchOk(`/api/files/${fileId}`, {
+      ...jsonBody("PATCH", { content }),
+      action: "Save file",
+      background: true,
+    }),
+  );
   const node = useWorkspaceStore.getState().nodes[fileId];
   await writeCachedFileContent(
     fileId,

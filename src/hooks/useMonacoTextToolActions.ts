@@ -2,6 +2,10 @@ import type { RefObject } from "react";
 import { toast } from "sonner";
 import type { editor as MonacoEditorNS } from "monaco-editor";
 import { useRegisterAction } from "@/hooks/useRegisterAction";
+import { extensionOf } from "@/services/templates/templateText";
+import { useSnippetsStore } from "@/store/snippetsStore";
+import { useTabsStore } from "@/store/tabsStore";
+import { useWorkspaceStore } from "@/store/workspaceStore";
 import {
   base64Encode,
   base64Decode,
@@ -134,6 +138,19 @@ function reportTextStats(editor: MonacoEditorNS.IStandaloneCodeEditor): void {
   toast.success(
     `${words} words, ${characters} chars (${charactersNoSpaces} w/o spaces), ${lines} lines. ${readTime}`,
   );
+}
+
+function saveSelectionAsSnippet(editor: MonacoEditorNS.IStandaloneCodeEditor): void {
+  const selection = editor.getSelection();
+  const text = selection && editor.getModel()?.getValueInRange(selection);
+  if (!text?.trim()) {
+    toast.info("Select the text you want to save as a snippet first.");
+    return;
+  }
+  const { tabs, activeTabId } = useTabsStore.getState();
+  const fileId = tabs.find((t) => t.id === activeTabId)?.fileId;
+  const name = (fileId && useWorkspaceStore.getState().nodes[fileId]?.name) || "";
+  useSnippetsStore.getState().openSave(text, extensionOf(name));
 }
 
 function insertAtCursorOrSelection(
@@ -478,6 +495,15 @@ export function useMonacoTextToolActions({
           "Spaces converted to tabs.",
           "Couldn't convert spaces.",
         );
+    },
+    [registerGlobalActions],
+  );
+
+  useRegisterAction(
+    "tools.snippets.save",
+    () => {
+      if (registerGlobalActions && editorRef.current)
+        saveSelectionAsSnippet(editorRef.current);
     },
     [registerGlobalActions],
   );

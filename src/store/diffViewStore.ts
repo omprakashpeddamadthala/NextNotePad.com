@@ -7,6 +7,9 @@ export interface DiffView {
 
 interface DiffViewState {
   diffView: DiffView | null;
+  /** Two empty panes to paste into, not tied to any note. */
+  scratchOpen: boolean;
+  openScratch: () => void;
   openDiff: (leftTabId: string, rightTabId: string) => void;
   closeDiff: () => void;
   swapDiff: () => void;
@@ -14,8 +17,11 @@ interface DiffViewState {
 
 export const useDiffViewStore = create<DiffViewState>((set) => ({
   diffView: null,
-  openDiff: (leftTabId, rightTabId) => set({ diffView: { leftTabId, rightTabId } }),
-  closeDiff: () => set({ diffView: null }),
+  scratchOpen: false,
+  openScratch: () => set({ diffView: null, scratchOpen: true }),
+  openDiff: (leftTabId, rightTabId) =>
+    set({ diffView: { leftTabId, rightTabId }, scratchOpen: false }),
+  closeDiff: () => set({ diffView: null, scratchOpen: false }),
   swapDiff: () =>
     set((state) =>
       state.diffView

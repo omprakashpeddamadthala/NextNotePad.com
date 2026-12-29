@@ -4,7 +4,6 @@ import {
   Settings2,
   Search,
   PanelLeft,
-  Sparkles,
   Target,
   Wrench,
 } from "lucide-react";
@@ -14,6 +13,7 @@ import { SearchMenu } from "@/components/menu/SearchMenu";
 import { ViewMenu } from "@/components/menu/ViewMenu";
 import { ToolsMenu } from "@/components/menu/ToolsMenu";
 import { MoreMenu } from "@/components/menu/MoreMenu";
+import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
 import { useUIStore } from "@/store/uiStore";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { SyncStatusBadge } from "@/components/auth/SyncStatusBadge";
@@ -22,7 +22,6 @@ import { AppLogo } from "@/components/ui/AppLogo";
 import { ToolbarButton } from "./ToolbarButton";
 import { VoiceDictationButton } from "@/components/editor/VoiceDictationButton";
 import { useDialogStore } from "@/store/dialogStore";
-import { useDevToolsStore } from "@/store/devToolsStore";
 import { useGoalsViewStore } from "@/store/goalsViewStore";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import {
@@ -159,39 +158,22 @@ export function MenuBar() {
             <TooltipTrigger asChild>
               <button
                 type="button"
-                aria-label="Open Developer Tools Hub"
-                onClick={() => useDevToolsStore.getState().openHub(null)}
-                className="border-border/70 bg-background/70 text-foreground shadow-raised active:translate-y-px active:shadow-sunken hover:border-primary/40 hover:bg-primary/10 hover:text-primary focus-visible:ring-ring/40 flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1"
+                aria-label="Toggle Developer Tools"
+                aria-pressed={toolsRailVisible}
+                onClick={() => toggleToolsRail()}
+                className={cn(
+                  "flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
+                  toolsRailVisible
+                    ? "bg-primary/12 text-primary border-primary/30 shadow-sunken"
+                    : "border-border/70 bg-background/70 text-foreground shadow-raised active:translate-y-px active:shadow-sunken hover:border-primary/40 hover:bg-primary/10 hover:text-primary",
+                )}
               >
                 <Wrench className="size-3.5" />
                 <span className="hidden lg:inline">Dev Tools</span>
               </button>
             </TooltipTrigger>
             <TooltipContent side="bottom" className="text-xs">
-              Developer Tools Hub (45+ tools)
-            </TooltipContent>
-          </Tooltip>
-
-          <Tooltip delayDuration={300}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label="Toggle Quick Toolkit"
-                aria-pressed={toolsRailVisible}
-                onClick={() => toggleToolsRail()}
-                className={cn(
-                  "flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
-                  toolsRailVisible
-                    ? "bg-primary/12 text-primary border-primary/30 shadow-sunken"
-                    : "border-transparent text-muted-foreground hover:bg-accent/50 hover:text-foreground",
-                )}
-              >
-                <Sparkles className="size-3.5 text-amber-500" />
-                <span className="hidden xl:inline">Toolkit</span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-xs">
-              Toggle Quick Toolkit Sidebar
+              Developer Tools ({DEV_TOOL_COUNT} tools)
             </TooltipContent>
           </Tooltip>
 

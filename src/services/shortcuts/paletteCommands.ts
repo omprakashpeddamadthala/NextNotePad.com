@@ -1,6 +1,8 @@
 import {
+  Braces,
+  ClipboardCopy,
+  ListTodo,
   Palette,
-  Settings,
   Trash2,
   Download,
   Upload,
@@ -51,12 +53,13 @@ import { useDevToolsStore } from "@/store/devToolsStore";
 import { DEV_TOOLS } from "@/services/devTools/registry";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useLockStore } from "@/store/lockStore";
-import { SHORTCUTS } from "@/lib/constants/shortcuts";
+import { SHORTCUTS, shortcutKeys } from "@/lib/constants/shortcuts";
 import { SUPPORT_LINKS } from "@/lib/constants/branding";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { THEME_ORDER } from "@/lib/constants/themes";
 import { THEME_MODULES } from "@/lib/monaco/themes";
 import { emptyTrash } from "@/services/fileOperations";
+import { copyStandupSummary } from "@/services/dailyNotes";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import {
   CASE_CONVERTER_OPTIONS,
@@ -96,18 +99,11 @@ function buildCommands(): PaletteCommand[] {
     id: s.action,
     label: s.label,
     category: s.category,
-    shortcut: s.keys,
+    shortcut: shortcutKeys(s.action),
     run: () => runAction(s.action),
   }));
 
   const extraCommands: PaletteCommand[] = [
-    {
-      id: "open-settings",
-      label: "Open Settings",
-      category: "Settings",
-      icon: Settings,
-      run: () => useDialogStore.getState().openDialog("settings"),
-    },
     {
       id: "support-developer",
       label: "Support Developer (Buy Me a Coffee)",
@@ -162,6 +158,20 @@ function buildCommands(): PaletteCommand[] {
       category: "File",
       icon: LayoutTemplate,
       run: () => useDialogStore.getState().openDialog("templates"),
+    },
+    {
+      id: "open-tasks",
+      label: "Open Tasks from All Notes",
+      category: "File",
+      icon: ListTodo,
+      run: () => openGoalsCalendarView({ tasks: true }),
+    },
+    {
+      id: "copy-standup",
+      label: "Copy Standup Summary",
+      category: "File",
+      icon: ClipboardCopy,
+      run: () => void copyStandupSummary(),
     },
     {
       id: "file.versionHistory",
@@ -346,6 +356,20 @@ function buildCommands(): PaletteCommand[] {
       run: () => runAction("tools.whitespace.spacesToTabs"),
     },
     {
+      id: "tools-insert-snippet",
+      label: "Insert Snippet…",
+      category: "Tools",
+      icon: Braces,
+      run: () => runAction("tools.snippets.insert"),
+    },
+    {
+      id: "tools-save-snippet",
+      label: "Save Selection as Snippet…",
+      category: "Tools",
+      icon: Braces,
+      run: () => runAction("tools.snippets.save"),
+    },
+    {
       id: "tools-text-stats",
       label: "Tools: Word / Character Count",
       category: "Tools",
@@ -522,7 +546,7 @@ function buildCommands(): PaletteCommand[] {
     })),
     {
       id: "devtools-hub",
-      label: "Open Developer Tools Hub (45+ Tools)",
+      label: `Open Developer Tools Hub (${DEV_TOOLS.length} Tools)`,
       category: "Developer",
       icon: Wrench,
       run: () => useDevToolsStore.getState().openHub(null),

@@ -73,7 +73,7 @@ function createPlainTextModel(initialValue: string): NoteTextModel {
     getLineCount,
     getFullModelRange,
     pushEditOperations: (_before, ops) => {
-      // Used by restoreVersion to replace full document text cleanly.
+      // Used by replaceNoteText to replace full document text cleanly.
       const fullReplace = ops[0]?.text;
       if (typeof fullReplace === "string" && fullReplace !== value) {
         value = fullReplace;

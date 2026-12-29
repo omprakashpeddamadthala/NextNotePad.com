@@ -27,11 +27,8 @@ export async function openOutputAsNewTab(filename: string, content: string): Pro
 }
 
 export async function insertIntoActiveOrNewNote(content: string, fallbackName = "dev-tool-output.txt"): Promise<void> {
-  const beginLiveInsert = useEditorInsertStore.getState().beginLiveInsert;
-  const session = beginLiveInsert?.();
-  if (session) {
-    session.commit(content);
-    toast.success("Inserted output into active note");
+  if (useEditorInsertStore.getState().insertText?.(content)) {
+    toast.success("Inserted into the open note");
     return;
   }
   await openOutputAsNewTab(fallbackName, content);

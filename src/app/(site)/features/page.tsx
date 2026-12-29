@@ -78,9 +78,14 @@ export default function FeaturesPage() {
           folders and files. Without an account you get one workspace.
         </li>
         <li>
-          <strong>Daily notes.</strong> One command creates or opens
-          today&apos;s note, named by date, inside a &quot;Daily Notes&quot;
-          folder.
+          <strong>Daily log.</strong> One command opens today&apos;s note with
+          Done, Next and Blocked. Tasks you did not finish move into the next
+          log, and one click copies a summary for your standup.
+        </li>
+        <li>
+          <strong>Open tasks.</strong> Lines that start with{" "}
+          <code>- [ ]</code> in any note appear together in one list. Tick them
+          there and the note is updated.
         </li>
         <li>
           <strong>Favorites and recent files</strong> for jumping back to what
@@ -172,11 +177,23 @@ export default function FeaturesPage() {
 
       <h2>Text and developer tools</h2>
       <p>
-        A Tools menu covers the small jobs that usually send you to a separate
-        website: formatting JSON, XML, HTML, CSS, JavaScript and TypeScript;
+        A Dev Tools panel sits beside your note and covers the small jobs that
+        usually send you to a separate website: formatting JSON, XML, HTML, CSS, JavaScript and TypeScript;
         converting case; sorting and de-duplicating lines; Base64, URL and HTML
         encoding; SHA hashes; UUIDs; Unix timestamp conversion and JWT decoding.
         The full list is on the <Link href="/developers">developer page</Link>.
+      </p>
+      <p>
+        <strong>Snippets</strong> keep commands and code you use again and again.
+        They are normal notes in a Snippets folder, with optional tags. Write a
+        field such as <code>{"{{host}}"}</code> and you are asked for its value
+        each time you insert the snippet.
+      </p>
+      <p>
+        <strong>Smart Paste</strong> notices when you paste JSON, SQL, a JWT, a
+        cURL command, a timestamp, a cron schedule or Base64, and offers the
+        matching action. It also warns you when a paste looks like a private key
+        or an access token. Both checks run in your browser.
       </p>
       <p>
         There are also optional AI tools that fix grammar and spelling or turn

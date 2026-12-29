@@ -1,5 +1,6 @@
 import { create } from "zustand";
 import type { DevToolCategory } from "@/services/devTools/registry";
+import { useUIStore } from "@/store/uiStore";
 
 const FAVORITES_KEY = "np-devtools-favorites";
 const RECENT_KEY = "np-devtools-recent";
@@ -54,6 +55,8 @@ export const useDevToolsStore = create<DevToolsState>()((set, get) => ({
       ? [toolId, ...state.recentToolIds.filter((id) => id !== toolId)].slice(0, 8)
       : state.recentToolIds;
     if (toolId) writeStringArray(RECENT_KEY, recent);
+    // `isOpen` drives the phone dialog; on wider screens the docked panel shows the tools.
+    useUIStore.setState({ toolsRailVisible: true, focusMode: false });
     set({
       isOpen: true,
       activeToolId: toolId,

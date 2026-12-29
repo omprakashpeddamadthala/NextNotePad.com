@@ -5,6 +5,7 @@ import { useRegisterAction } from "@/hooks/useRegisterAction";
 import { useUIStore } from "@/store/uiStore";
 import { useDialogStore } from "@/store/dialogStore";
 import { useSettingsStore } from "@/store/settingsStore";
+import { useSnippetsStore } from "@/store/snippetsStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useCreateAndRename } from "@/hooks/useCreateAndRename";
 import { useNewNodeTargetParentId } from "@/hooks/useNewNodeTargetParentId";
@@ -117,6 +118,8 @@ export function GlobalActionsRegistrar() {
   );
   useRegisterAction("search.quickOpen", () => useDialogStore.getState().openDialog("quickOpen"), []);
   useRegisterAction("view.commandPalette", () => useDialogStore.getState().openDialog("commandPalette"), []);
+  useRegisterAction("view.openSettings", () => useDialogStore.getState().openDialog("settings"), []);
+  useRegisterAction("tools.snippets.insert", () => useSnippetsStore.getState().openInsert(), []);
   useRegisterAction("tools.diffChecker", () => openDiffCheckerForActiveTab(), []);
 
   return (

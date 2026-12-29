@@ -24,16 +24,21 @@ export interface LiveInsert {
 
 type BeginLiveInsert = () => LiveInsert | null;
 
+/** Puts text at the cursor exactly as given, replacing any selection. Returns false when it can't. */
+type InsertText = (text: string) => boolean;
+
 interface EditorInsertState {
+  insertText: InsertText | null;
   beginLiveInsert: BeginLiveInsert | null;
-  register: (fn: BeginLiveInsert) => void;
+  register: (fn: BeginLiveInsert, insertText: InsertText) => void;
   unregister: (fn: BeginLiveInsert) => void;
 }
 
 export const useEditorInsertStore = create<EditorInsertState>()((set, get) => ({
   beginLiveInsert: null,
-  register: (fn) => set({ beginLiveInsert: fn }),
+  insertText: null,
+  register: (fn, insertText) => set({ beginLiveInsert: fn, insertText }),
   unregister: (fn) => {
-    if (get().beginLiveInsert === fn) set({ beginLiveInsert: null });
+    if (get().beginLiveInsert === fn) set({ beginLiveInsert: null, insertText: null });
   },
 }));

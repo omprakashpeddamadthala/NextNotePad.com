@@ -56,6 +56,15 @@ export function parseJsonTree(text: string): TreeParseResult {
   return { ok: true, root: convert(root, "$", "$") };
 }
 
+/** Finds the first strict-JSON syntax error. Browser messages often have no position. */
+export function findJsonError(text: string): { message: string; line: number; column: number; offset: number } | null {
+  const errors: ParseError[] = [];
+  parseTree(text, errors, { allowTrailingComma: false, disallowComments: true });
+  if (errors.length === 0) return null;
+  const { error, offset } = errors[0];
+  return { message: describe(printParseErrorCode(error)), offset, ...createLineIndex(text)(offset) };
+}
+
 /** Turns codes like "CloseBraceExpected" into "Close brace expected". */
 function describe(code: string): string {
   const words = code.replace(/([a-z])([A-Z])/g, "$1 $2").toLowerCase();

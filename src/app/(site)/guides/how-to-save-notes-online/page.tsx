@@ -35,8 +35,8 @@ export default function HowToSaveNotesOnlinePage() {
           away.
         </li>
         <li>
-          Create a file with <kbd>Ctrl</kbd>+<kbd>N</kbd>, or a folder with{" "}
-          <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>, and start typing.
+          Choose <strong>File</strong>, then <strong>New File</strong> or{" "}
+          <strong>New Folder</strong>, and start typing.
         </li>
         <li>
           Your note is saved automatically a few seconds after you stop typing.

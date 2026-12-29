@@ -38,12 +38,12 @@ export function uniqueSiblingName(nodes: NodeMap, parentId: string | null, name:
   return candidate;
 }
 
-export function nextUntitledName(nodes: NodeMap, parentId: string | null): string {
+export function nextUntitledName(nodes: NodeMap, parentId: string | null, extension = "txt"): string {
   let counter = 1;
-  let candidate = `new ${counter}.txt`;
+  let candidate = `new ${counter}.${extension}`;
   while (siblingNameExists(nodes, parentId, candidate)) {
     counter += 1;
-    candidate = `new ${counter}.txt`;
+    candidate = `new ${counter}.${extension}`;
   }
   return candidate;
 }

@@ -23,6 +23,7 @@ function todayDateKey(): string {
 
 export interface OpenGoalsOptions {
   scope?: GoalScope;
+  tasks?: boolean;
   month?: string;
   week?: string;
   date?: string;
@@ -30,6 +31,8 @@ export interface OpenGoalsOptions {
 
 interface GoalsViewState {
   isOpen: boolean;
+  /** Shows open tasks from all notes instead of the goals of a period. */
+  tasksOpen: boolean;
   scope: GoalScope;
   selectedMonth: string;
   selectedWeek: string;
@@ -37,6 +40,7 @@ interface GoalsViewState {
   open: (opts?: OpenGoalsOptions) => void;
   close: () => void;
   setScope: (scope: GoalScope) => void;
+  openTasks: () => void;
   setSelectedMonth: (monthKey: string) => void;
   setSelectedWeek: (weekKey: string) => void;
   setSelectedDate: (dateKey: string) => void;
@@ -45,6 +49,7 @@ interface GoalsViewState {
 
 export const useGoalsViewStore = create<GoalsViewState>((set) => ({
   isOpen: false,
+  tasksOpen: false,
   scope: "monthly",
   selectedMonth: currentMonthKey(),
   selectedWeek: currentWeekKey(),
@@ -60,6 +65,7 @@ export const useGoalsViewStore = create<GoalsViewState>((set) => ({
         (parsedDate ? getISOWeekInfo(parsedDate).weekKey : state.selectedWeek);
       return {
         isOpen: true,
+        tasksOpen: opts?.tasks ?? false,
         scope: opts?.scope ?? state.scope,
         selectedMonth: nextMonth,
         selectedWeek: nextWeek,
@@ -67,7 +73,8 @@ export const useGoalsViewStore = create<GoalsViewState>((set) => ({
       };
     }),
   close: () => set({ isOpen: false }),
-  setScope: (scope) => set({ scope }),
+  setScope: (scope) => set({ scope, tasksOpen: false }),
+  openTasks: () => set({ tasksOpen: true }),
   setSelectedMonth: (selectedMonth) => set({ selectedMonth }),
   setSelectedWeek: (selectedWeek) => {
     const monday = weekKeyToMonday(selectedWeek);

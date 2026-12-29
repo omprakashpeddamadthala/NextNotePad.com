@@ -1,5 +1,5 @@
 import { useEffect } from "react";
-import { SHORTCUTS, type ActionId } from "@/lib/constants/shortcuts";
+import { findShortcut, type ActionId } from "@/lib/constants/shortcuts";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 
 const TEXT_EDITING_NATIVE_ACTIONS: ActionId[] = [
@@ -42,7 +42,7 @@ export function useKeyboardShortcuts(): void {
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       const combo = eventToCombo(e);
-      const shortcut = SHORTCUTS.find((s) => s.keys.toUpperCase() === combo.toUpperCase());
+      const shortcut = findShortcut(combo);
       if (!shortcut) return;
       if (isTextEditingContextFocused() && TEXT_EDITING_NATIVE_ACTIONS.includes(shortcut.action)) return;
       const handled = runAction(shortcut.action);

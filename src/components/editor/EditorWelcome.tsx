@@ -17,20 +17,23 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { getFileIcon } from "@/lib/fileIcons";
-import { isInternalGoalsNode } from "@/lib/utils/treeUtils";
+import { SaveStatusDot } from "@/components/auth/SaveStatusDot";
+import { usePasteToNewNote } from "@/hooks/usePasteToNewNote";
+import { useSaveStatus } from "@/hooks/useSaveStatus";
+import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
+import { shortcutKeys, withShortcut } from "@/lib/constants/shortcuts";
+import { recentNotes } from "@/services/lastNote";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { openTodayDailyNote } from "@/services/dailyNotes";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useDialogStore } from "@/store/dialogStore";
-import { useAuthStore } from "@/store/authStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { openFileForUser } from "@/services/openFile";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { APP_VERSION } from "@/lib/constants/version";
-import type { FileNode } from "@/types/file";
 
 interface StartCardProps {
   icon: typeof FilePlus;
@@ -51,10 +54,10 @@ function StartCard({ icon: Icon, title, hint, onClick }: StartCardProps) {
           <Icon className="size-4.5" />
         </span>
         <span className="w-full min-w-0 sm:flex-1">
-          <span className="block truncate text-[13.5px] font-semibold text-foreground sm:text-sm">
+          <span className="block text-[13.5px] leading-snug font-semibold text-foreground sm:text-sm">
             {title}
           </span>
-          <span className="mt-0.5 block truncate text-[11px] text-muted-foreground sm:text-xs">
+          <span className="mt-0.5 block text-[11px] leading-snug text-muted-foreground sm:text-xs">
             {hint}
           </span>
         </span>
@@ -106,18 +109,11 @@ export function EditorWelcome() {
   const recent = useRecentFilesStore((s) => s.recent);
   const nodes = useWorkspaceStore((s) => s.nodes);
   const openDialog = useDialogStore((s) => s.openDialog);
-  const authStatus = useAuthStore((s) => s.status);
+  const saveStatus = useSaveStatus();
+  usePasteToNewNote();
+  const newFileKeys = shortcutKeys("file.new");
 
-  const recentFiles = recent
-    .map((entry) => nodes[entry.fileId])
-    .filter(
-      (node): node is FileNode =>
-        Boolean(node) &&
-        node.type === "file" &&
-        !node.deleted &&
-        !isInternalGoalsNode(nodes, node),
-    )
-    .slice(0, 8);
+  const recentFiles = recentNotes(recent, nodes).slice(0, 8);
 
   return (
     <div className="socratix-bg np-scrollbar @container h-full w-full overflow-y-auto px-5 py-5 select-none sm:px-7 sm:py-6">
@@ -134,14 +130,14 @@ export function EditorWelcome() {
                 </span>
               </h1>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Simple, offline-first notes, code, and goals.
+                Paste anything to start a note, or choose an option below.
               </p>
             </div>
           </div>
 
           <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/85 px-3 py-1 text-xs font-medium text-foreground shadow-raised">
-            <span className="size-1.5 rounded-full bg-emerald-500" />
-            {authStatus === "authenticated" ? "Drive Synced" : "Local Mode"}
+            <SaveStatusDot phase={saveStatus.phase} />
+            {saveStatus.label}
           </span>
         </div>
 
@@ -150,7 +146,7 @@ export function EditorWelcome() {
           <StartCard
             icon={FilePlus}
             title="New File"
-            hint="Create a note (Ctrl+N)"
+            hint={withShortcut("Create a note", "file.new")}
             onClick={() => runAction("file.new")}
           />
           <StartCard
@@ -178,8 +174,8 @@ export function EditorWelcome() {
         </div>
 
         {/* Full-Height Split Columns */}
-        <div className="grid flex-1 grid-cols-1 gap-5 lg:grid-cols-12">
-          <section className="flex flex-col lg:col-span-7">
+        <div className="grid flex-1 grid-cols-1 gap-5 @4xl:grid-cols-12">
+          <section className="flex flex-col @4xl:col-span-7">
             <h2 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               <Clock className="size-3.5" />
               Recent Files
@@ -215,17 +211,22 @@ export function EditorWelcome() {
                   No recent files yet
                 </p>
                 <p className="mt-1 text-xs text-muted-foreground">
-                  Create a new note or press{" "}
-                  <kbd className="rounded border border-border/70 bg-muted px-1.5 py-0.5 font-mono text-[10.5px]">
-                    Ctrl+N
-                  </kbd>{" "}
+                  Create a new note
+                  {newFileKeys && (
+                    <>
+                      {" "}or press{" "}
+                      <kbd className="rounded border border-border/70 bg-muted px-1.5 py-0.5 font-mono text-[10.5px]">
+                        {newFileKeys}
+                      </kbd>
+                    </>
+                  )}{" "}
                   to get started.
                 </p>
               </div>
             )}
           </section>
 
-          <section className="flex flex-col lg:col-span-5">
+          <section className="flex flex-col @4xl:col-span-5">
             <h2 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               <Wrench className="size-3.5" />
               Tools &amp; Shortcuts
@@ -235,7 +236,7 @@ export function EditorWelcome() {
               <ToolRow
                 icon={Wrench}
                 label="Developer Tools Hub"
-                description="45+ local tools: JSON, Regex, JWT, Cron & more"
+                description={`${DEV_TOOL_COUNT} local tools: JSON, Regex, JWT, Cron & more`}
                 onClick={() => useDevToolsStore.getState().openHub(null)}
               />
               <ToolRow
@@ -292,12 +293,14 @@ export function EditorWelcome() {
           </div>
 
           <div className="hidden items-center gap-4 sm:flex">
-            <span>
-              <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
-                Ctrl+N
-              </kbd>{" "}
-              New
-            </span>
+            {newFileKeys && (
+              <span>
+                <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
+                  {newFileKeys}
+                </kbd>{" "}
+                New
+              </span>
+            )}
             <span>
               <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                 Ctrl+P

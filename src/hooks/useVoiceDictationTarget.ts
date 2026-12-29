@@ -119,7 +119,17 @@ export function useVoiceDictationTarget(
       const editor = editorRef.current;
       return editor ? beginLiveInsert(editor) : null;
     };
-    useEditorInsertStore.getState().register(begin);
+    const insertText = (text: string) => {
+      const editor = editorRef.current;
+      const selection = editor?.getSelection();
+      if (!editor || !selection) return false;
+      editor.focus();
+      editor.pushUndoStop();
+      const inserted = editor.executeEdits("insert-text", [{ range: selection, text, forceMoveMarkers: true }]);
+      editor.pushUndoStop();
+      return inserted;
+    };
+    useEditorInsertStore.getState().register(begin, insertText);
     return () => useEditorInsertStore.getState().unregister(begin);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [registerGlobalActions]);

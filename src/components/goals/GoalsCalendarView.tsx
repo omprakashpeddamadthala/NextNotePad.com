@@ -13,6 +13,7 @@ import {
   FileText,
   Flame,
   HardDrive,
+  ListTodo,
   Loader2,
   Pencil,
   Plus,
@@ -25,6 +26,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GoalMonthCalendar } from "./GoalMonthCalendar";
+import { OpenTasks } from "./OpenTasks";
 import { useGoalsViewStore } from "@/store/goalsViewStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useAuthStore } from "@/store/authStore";
@@ -110,6 +112,8 @@ export function GoalsCalendarView() {
   const selectedWeek = useGoalsViewStore((s) => s.selectedWeek);
   const selectedDate = useGoalsViewStore((s) => s.selectedDate);
   const setScope = useGoalsViewStore((s) => s.setScope);
+  const tasksOpen = useGoalsViewStore((s) => s.tasksOpen);
+  const openTasks = useGoalsViewStore((s) => s.openTasks);
   const setSelectedMonth = useGoalsViewStore((s) => s.setSelectedMonth);
   const setSelectedWeek = useGoalsViewStore((s) => s.setSelectedWeek);
   const setSelectedDate = useGoalsViewStore((s) => s.setSelectedDate);
@@ -232,7 +236,8 @@ export function GoalsCalendarView() {
     return () => {
       cancelled = true;
     };
-  }, [scope, periodKey]);
+    // tasksOpen: goals can also be ticked in the task list, so read them again after it.
+  }, [scope, periodKey, tasksOpen]);
 
   useEffect(() => {
     function handleVisibilityChange() {
@@ -429,7 +434,7 @@ export function GoalsCalendarView() {
             className="flex items-center rounded-xl border border-border/70 bg-background/80 p-0.5"
           >
             {SCOPE_OPTIONS.map((opt) => {
-              const active = scope === opt.id;
+              const active = !tasksOpen && scope === opt.id;
               return (
                 <button
                   key={opt.id}
@@ -438,21 +443,37 @@ export function GoalsCalendarView() {
                   aria-selected={active}
                   onClick={() => setScope(opt.id)}
                   className={cn(
-                    "inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-all cursor-pointer",
+                    "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap transition-all cursor-pointer sm:px-3",
                     active
                       ? "bg-primary text-primary-foreground shadow-key"
                       : "text-muted-foreground hover:text-foreground",
                   )}
                 >
                   {opt.id === "monthly" ? (
-                    <CalendarCheck2 className="size-3.5" />
+                    <CalendarCheck2 className="hidden size-3.5 sm:block" />
                   ) : (
-                    <CalendarRange className="size-3.5" />
+                    <CalendarRange className="hidden size-3.5 sm:block" />
                   )}
                   <span>{opt.label}</span>
                 </button>
               );
             })}
+            <button
+              type="button"
+              role="tab"
+              aria-selected={tasksOpen}
+              // Save first, so the task list shows the goals as they are now.
+              onClick={() => void flushPendingSave().then(openTasks)}
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-lg px-2 py-1 text-xs font-medium whitespace-nowrap transition-all cursor-pointer sm:px-3",
+                tasksOpen
+                  ? "bg-primary text-primary-foreground shadow-key"
+                  : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              <ListTodo className="hidden size-3.5 sm:block" />
+              <span>Open Tasks</span>
+            </button>
           </div>
 
           <Button
@@ -487,6 +508,9 @@ export function GoalsCalendarView() {
 
       {/* Two-Column Workspace: Calendar Beside Goal */}
       <div className="np-scrollbar min-h-0 flex-1 overflow-y-auto">
+        {tasksOpen ? (
+          <OpenTasks />
+        ) : (
         <div className="grid w-full grid-cols-1 gap-5 p-4 sm:p-6 md:grid-cols-12">
           {/* Left Column: Calendar with Week Numbers + Saved Periods */}
           <aside className="space-y-4 md:col-span-5 lg:col-span-4">
@@ -861,6 +885,7 @@ export function GoalsCalendarView() {
             </div>
           </section>
         </div>
+        )}
       </div>
     </div>
   );

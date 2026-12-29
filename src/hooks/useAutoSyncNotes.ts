@@ -13,6 +13,15 @@ const AUTO_SYNC_INTERVAL_MS = 5000;
 
 export const FLUSH_SYNC_EVENT = "nnp:flush-sync";
 
+function hasUnsavedNotes(): boolean {
+  const { saving, failed } = useSyncStatusStore.getState();
+  return (
+    Object.keys(saving).length > 0 ||
+    Object.keys(failed).length > 0 ||
+    useTabsStore.getState().tabs.some((tab) => modelRegistry.isDirty(tab.fileId))
+  );
+}
+
 export function useAutoSyncNotes(): void {
   const isSyncingRef = useRef(false);
 
@@ -26,9 +35,8 @@ export function useAutoSyncNotes(): void {
         const { tabs, dirtyTabIds, setDirty } = useTabsStore.getState();
         const { updateNode } = useWorkspaceStore.getState();
         const repo = getActiveRepository();
-        const sync = useSyncStatusStore.getState();
-        const tracking = useAuthStore.getState().status === "authenticated";
-        if (tracking && !sync.online) return;
+        const signedIn = useAuthStore.getState().status === "authenticated";
+        if (signedIn && !useSyncStatusStore.getState().online) return;
 
         for (const tab of tabs) {
           const model = modelRegistry.getModel(tab.fileId);
@@ -40,19 +48,12 @@ export function useAutoSyncNotes(): void {
           if (!isMarkedDirty && !isModelDirty) continue;
 
           const content = model.getValue();
-          if (tracking) sync.markSaving(tab.fileId);
           try {
             await repo.writeFileContent(tab.fileId, content);
             modelRegistry.markSaved(tab.fileId, content);
             setDirty(tab.id, false);
             updateNode(tab.fileId, { size: content.length });
-            if (tracking) sync.markSaved(tab.fileId);
           } catch (err) {
-            if (tracking)
-              sync.markFailed(
-                tab.fileId,
-                err instanceof Error ? err.message : String(err),
-              );
             console.warn(
               `[AutoSync] Background note sync failed for "${tab.fileId}":`,
               err,
@@ -74,7 +75,10 @@ export function useAutoSyncNotes(): void {
       }
     }
 
-    function handleBeforeUnload() {
+    function handleBeforeUnload(e: BeforeUnloadEvent) {
+      if (useAuthStore.getState().status === "authenticated" && hasUnsavedNotes()) {
+        e.preventDefault();
+      }
       void syncDirtyNotes();
     }
 

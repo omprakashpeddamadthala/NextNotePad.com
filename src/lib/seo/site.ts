@@ -12,7 +12,7 @@ export const SITE_URL = (
 export const SITE_NAME = "NextNotePad";
 
 export type SiteSection =
-  "product" | "use-cases" | "compare" | "guides" | "help";
+  "product" | "tools" | "use-cases" | "compare" | "guides" | "help";
 
 interface SitePage {
   /** Route path, always starting with "/". */
@@ -47,9 +47,93 @@ export const SITE_PAGES: SitePage[] = [
     navLabel: "Features",
     section: "product",
     primaryKeyword: "online notepad features",
-    lastReviewed: "2026-10-27",
+    lastReviewed: "2026-12-29",
     changeFrequency: "monthly",
     priority: 0.9,
+  },
+  {
+    path: "/tools",
+    title: "Free Developer Tools That Run in Your Browser",
+    description:
+      "52 free tools for developers: JSON, regex, JWT, cURL, cron, Base64, hashing, colors and more. They run in your browser, with no account needed.",
+    navLabel: "All tools",
+    section: "tools",
+    primaryKeyword: "online developer tools",
+    lastReviewed: "2026-12-29",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/tools/json-formatter",
+    title: "JSON Formatter and Validator Online",
+    description:
+      "Format, minify, sort and validate JSON as you type. Errors show the exact line and column. Free, no account, and nothing is uploaded.",
+    navLabel: "JSON formatter",
+    section: "tools",
+    primaryKeyword: "json formatter",
+    lastReviewed: "2026-12-29",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/tools/regex-tester",
+    title: "Regex Tester with Live Matches and Groups",
+    description:
+      "Test JavaScript regular expressions as you type. See every match, capture group and replacement, with ready-made patterns to start from.",
+    navLabel: "Regex tester",
+    section: "tools",
+    primaryKeyword: "regex tester",
+    lastReviewed: "2026-12-29",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/tools/jwt-decoder",
+    title: "JWT Decoder: Header, Payload and Expiry",
+    description:
+      "Decode a JSON Web Token in your browser. Read the header and payload, check whether it has expired, and sign test tokens with HS256.",
+    navLabel: "JWT decoder",
+    section: "tools",
+    primaryKeyword: "jwt decoder",
+    lastReviewed: "2026-12-29",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/tools/diff-checker",
+    title: "Diff Checker: Compare Two Texts Online",
+    description:
+      "Compare two texts, config files or JSON documents side by side. Changes are marked as you type or paste. Free and without an account.",
+    navLabel: "Diff checker",
+    section: "tools",
+    primaryKeyword: "diff checker",
+    lastReviewed: "2026-12-29",
+    changeFrequency: "monthly",
+    priority: 0.8,
+  },
+  {
+    path: "/tools/curl-converter",
+    title: "cURL Converter to Fetch, Axios, Python, Go, PHP",
+    description:
+      "Paste a cURL command and get the same request as JavaScript fetch, Axios, Python requests, Go, PHP or HTTPie code, ready to copy.",
+    navLabel: "cURL converter",
+    section: "tools",
+    primaryKeyword: "curl converter",
+    lastReviewed: "2026-12-29",
+    changeFrequency: "monthly",
+    priority: 0.7,
+  },
+  {
+    path: "/tools/cron-helper",
+    title: "Cron Expression Helper with Next Run Times",
+    description:
+      "Check a five-field cron expression and see the next five times it runs in your time zone, with common schedules to start from.",
+    navLabel: "Cron helper",
+    section: "tools",
+    primaryKeyword: "cron expression helper",
+    lastReviewed: "2026-12-29",
+    changeFrequency: "monthly",
+    priority: 0.7,
   },
   {
     path: "/notepad-plus-plus-alternative",
@@ -83,7 +167,7 @@ export const SITE_PAGES: SitePage[] = [
     navLabel: "For developers",
     section: "use-cases",
     primaryKeyword: "online notepad for developers",
-    lastReviewed: "2026-10-27",
+    lastReviewed: "2026-12-29",
     changeFrequency: "monthly",
     priority: 0.7,
   },
@@ -95,7 +179,7 @@ export const SITE_PAGES: SitePage[] = [
     navLabel: "Privacy & security",
     section: "product",
     primaryKeyword: "private online notepad",
-    lastReviewed: "2026-10-27",
+    lastReviewed: "2026-12-29",
     changeFrequency: "monthly",
     priority: 0.7,
   },
@@ -107,7 +191,7 @@ export const SITE_PAGES: SitePage[] = [
     navLabel: "Keyboard shortcuts",
     section: "help",
     primaryKeyword: "online notepad keyboard shortcuts",
-    lastReviewed: "2026-10-27",
+    lastReviewed: "2026-12-29",
     changeFrequency: "monthly",
     priority: 0.5,
   },
@@ -131,7 +215,7 @@ export const SITE_PAGES: SitePage[] = [
     navLabel: "How to save notes online",
     section: "guides",
     primaryKeyword: "save notes online",
-    lastReviewed: "2026-10-27",
+    lastReviewed: "2026-12-29",
     changeFrequency: "monthly",
     priority: 0.7,
   },
@@ -143,7 +227,7 @@ export const SITE_PAGES: SitePage[] = [
     navLabel: "Organize notes with workspaces",
     section: "guides",
     primaryKeyword: "how to organize digital notes",
-    lastReviewed: "2026-10-27",
+    lastReviewed: "2026-12-29",
     changeFrequency: "monthly",
     priority: 0.6,
   },

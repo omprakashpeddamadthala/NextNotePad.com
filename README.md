@@ -87,7 +87,7 @@ Never commit `.env` or `.env.local`.
 | `npm run seo:audit`      | Check the public pages for SEO problems |
 | `npm run generate:icons` | Rebuild the app icons                   |
 
-Test suites: `contrast`, `dictation`, `drive`, `drive-cache`, `goals`, `local-mirror`, `lock`, `note-export`, `seo`, `spellcheck`, `templates`, `text-tools`, `tree-view`. The Drive suites use a fake Drive, so they never touch real files.
+Test suites: `contrast`, `daily-log`, `dev-tools`, `dictation`, `drive`, `drive-cache`, `goals`, `last-note`, `local-mirror`, `lock`, `note-export`, `save-status`, `seo`, `shortcuts`, `smart-paste`, `snippets`, `spellcheck`, `templates`, `text-tools`, `tree-view`. The Drive suites use a fake Drive, so they never touch real files.
 
 ## Project structure
 
@@ -95,8 +95,7 @@ Test suites: `contrast`, `dictation`, `drive`, `drive-cache`, `goals`, `local-mi
 src/
   app/            Pages and API routes
     (app)/        The editor
-    (site)/       Public pages: features, FAQ, guides, security
-    dev-tools/    Developer tools page
+    (site)/       Public pages: features, tools, FAQ, guides, security
     api/          admin, ai, auth, files, folders, lock, settings, workspace(s)
   components/     UI, one folder per area; shared pieces in ui/
   hooks/          React hooks

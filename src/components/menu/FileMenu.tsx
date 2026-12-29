@@ -29,7 +29,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
-import { SHORTCUT_BY_ACTION } from "@/lib/constants/shortcuts";
+import { shortcutKeys } from "@/lib/constants/shortcuts";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { useDialogStore } from "@/store/dialogStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
@@ -54,13 +54,13 @@ export function FileMenu() {
       <DropdownMenuItem onSelect={() => runAction("file.new")}>
         <FilePlus /> New File
         <DropdownMenuShortcut>
-          {SHORTCUT_BY_ACTION["file.new"].keys}
+          {shortcutKeys("file.new")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => runAction("file.newFolder")}>
         <FolderPlus /> New Folder
         <DropdownMenuShortcut>
-          {SHORTCUT_BY_ACTION["file.newFolder"].keys}
+          {shortcutKeys("file.newFolder")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => openDialog("templates")}>
@@ -69,7 +69,7 @@ export function FileMenu() {
       <DropdownMenuItem onSelect={() => runAction("file.open")}>
         <FolderOpen /> Open / Import File…
         <DropdownMenuShortcut>
-          {SHORTCUT_BY_ACTION["file.open"].keys}
+          {shortcutKeys("file.open")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem
@@ -88,13 +88,13 @@ export function FileMenu() {
       <DropdownMenuItem onSelect={() => runAction("file.save")}>
         <Save /> Save
         <DropdownMenuShortcut>
-          {SHORTCUT_BY_ACTION["file.save"].keys}
+          {shortcutKeys("file.save")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => runAction("file.saveAs")}>
         <SaveAll /> Save As…
         <DropdownMenuShortcut>
-          {SHORTCUT_BY_ACTION["file.saveAs"].keys}
+          {shortcutKeys("file.saveAs")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => runAction("file.versionHistory")}>
@@ -110,13 +110,13 @@ export function FileMenu() {
       <DropdownMenuItem onSelect={() => runAction("file.closeTab")}>
         <X /> Close Tab
         <DropdownMenuShortcut>
-          {SHORTCUT_BY_ACTION["file.closeTab"].keys}
+          {shortcutKeys("file.closeTab")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => runAction("file.closeAllTabs")}>
         <XSquare /> Close All Tabs
         <DropdownMenuShortcut>
-          {SHORTCUT_BY_ACTION["file.closeAllTabs"].keys}
+          {shortcutKeys("file.closeAllTabs")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
       <DropdownMenuSeparator />

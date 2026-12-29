@@ -1,41 +1,47 @@
 import YAML from "yaml";
+import { findJsonError } from "@/services/treeView/parseJson";
+
+/** A JSON syntax error that knows where in the input it is. */
+export class JsonInputError extends Error {
+  constructor(
+    message: string,
+    readonly line: number,
+    readonly column: number,
+    readonly offset: number,
+  ) {
+    super(`${message} at line ${line}, column ${column}`);
+  }
+}
+
+function parseJson(input: string): unknown {
+  try {
+    return JSON.parse(input);
+  } catch (err) {
+    const found = findJsonError(input);
+    if (!found) throw err;
+    throw new JsonInputError(found.message, found.line, found.column, found.offset);
+  }
+}
 
 export function formatJsonWithIndent(input: string, indent: number | "\t" = 2): string {
-  const parsed: unknown = JSON.parse(input);
+  const parsed: unknown = parseJson(input);
   return JSON.stringify(parsed, null, indent);
 }
 
 export function minifyJsonText(input: string): string {
-  return JSON.stringify(JSON.parse(input));
+  return JSON.stringify(parseJson(input));
 }
 
-export function validateJson(input: string): { valid: true; summary: string } | { valid: false; error: string; line?: number; column?: number } {
-  try {
-    const parsed: unknown = JSON.parse(input);
-    const kind = Array.isArray(parsed)
-      ? `Array (${parsed.length} items)`
-      : parsed === null
-        ? "null"
-        : typeof parsed === "object"
-          ? `Object (${Object.keys(parsed as Record<string, unknown>).length} keys)`
-          : typeof parsed;
-    return { valid: true, summary: `Valid JSON — ${kind}` };
-  } catch (err) {
-    const msg = err instanceof Error ? err.message : "Invalid JSON";
-    const posMatch = msg.match(/position\s+(\d+)/i);
-    if (posMatch) {
-      const pos = Number(posMatch[1]);
-      const slice = input.slice(0, pos);
-      const lines = slice.split("\n");
-      return {
-        valid: false,
-        error: msg,
-        line: lines.length,
-        column: lines[lines.length - 1].length + 1,
-      };
-    }
-    return { valid: false, error: msg };
-  }
+export function validateJson(input: string): string {
+  const parsed = parseJson(input);
+  const kind = Array.isArray(parsed)
+    ? `Array (${parsed.length} items)`
+    : parsed === null
+      ? "null"
+      : typeof parsed === "object"
+        ? `Object (${Object.keys(parsed).length} keys)`
+        : typeof parsed;
+  return `Valid JSON — ${kind}`;
 }
 
 function sortValueKeys(value: unknown): unknown {
@@ -51,11 +57,11 @@ function sortValueKeys(value: unknown): unknown {
 }
 
 export function sortJsonKeys(input: string): string {
-  return JSON.stringify(sortValueKeys(JSON.parse(input)), null, 2);
+  return JSON.stringify(sortValueKeys(parseJson(input)), null, 2);
 }
 
 export function flattenJson(input: string): string {
-  const parsed: unknown = JSON.parse(input);
+  const parsed: unknown = parseJson(input);
   const out: Record<string, unknown> = {};
   function walk(val: unknown, prefix: string) {
     if (Array.isArray(val)) {
@@ -82,7 +88,7 @@ export function flattenJson(input: string): string {
 }
 
 export function unflattenJson(input: string): string {
-  const flat = JSON.parse(input) as Record<string, unknown>;
+  const flat = parseJson(input) as Record<string, unknown>;
   if (!flat || typeof flat !== "object" || Array.isArray(flat)) {
     throw new Error("Expected a flat JSON object");
   }
@@ -117,7 +123,7 @@ export function unflattenJson(input: string): string {
 }
 
 export function jsonToTypeScript(input: string, rootName = "Root"): string {
-  const parsed: unknown = JSON.parse(input);
+  const parsed: unknown = parseJson(input);
   const interfaces: string[] = [];
   const seenNames = new Map<string, number>();
 
@@ -164,7 +170,7 @@ export function jsonToTypeScript(input: string, rootName = "Root"): string {
 }
 
 export function inferJsonSchema(input: string): string {
-  const parsed: unknown = JSON.parse(input);
+  const parsed: unknown = parseJson(input);
   function build(val: unknown): Record<string, unknown> {
     if (val === null) return { type: "null" };
     if (Array.isArray(val)) {
@@ -198,7 +204,7 @@ export function inferJsonSchema(input: string): string {
 }
 
 export function queryJsonPath(input: string, pathExpr: string): string {
-  const data: unknown = JSON.parse(input);
+  const data: unknown = parseJson(input);
   const expr = pathExpr.trim();
   if (!expr || expr === "$") return JSON.stringify(data, null, 2);
 
@@ -239,7 +245,7 @@ export function yamlToJsonText(input: string): string {
 }
 
 export function jsonToYamlText(input: string): string {
-  const parsed: unknown = JSON.parse(input);
+  const parsed: unknown = parseJson(input);
   return YAML.stringify(parsed, { indent: 2 });
 }
 
@@ -363,7 +369,7 @@ export function csvToSqlInserts(csv: string, tableName = "records"): string {
 }
 
 export function jsonToSqlInserts(jsonText: string, tableName = "records"): string {
-  const parsed: unknown = JSON.parse(jsonText);
+  const parsed: unknown = parseJson(jsonText);
   const rows = Array.isArray(parsed) ? parsed : [parsed];
   if (rows.length === 0) throw new Error("Provide at least one JSON object.");
   const first = rows[0];

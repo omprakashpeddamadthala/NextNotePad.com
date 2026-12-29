@@ -43,6 +43,7 @@ Main features: Monaco editor (the VS Code editor), tabs and split view, file exp
 | --------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `/`                                                                                                 | The editor itself (Guest Mode if not signed in) |
 | `/features`, `/faq`, `/security`, `/developers`, `/keyboard-shortcuts`                              | Info pages                                      |
+| `/tools` and six pages below it, such as `/tools/json-formatter`                                    | Developer tools, usable without an account      |
 | `/notepad-plus-plus-alternative`                                                                    | SEO landing page                                |
 | `/guides`, `/guides/how-to-save-notes-online`, `/guides/organize-notes-with-folders-and-workspaces` | How-to guides                                   |
 | `sitemap.xml`, `robots.txt`, `manifest`, Open Graph image                                           | SEO / PWA files                                 |
@@ -120,7 +121,144 @@ For every task:
 
 ---
 
-## 22. Current task — Project cleanup and new README (requested 2026-12-29)
+## 24. Current task — Improvement plan, Phase 2: build the habit (approved and built 2026-12-29; real Google sign-in and installed-app check by user pending)
+
+**What the user asked (2026-12-29):** "start phase 2 also". Phase 2 of the plan: Smart Paste, secret guard, the first six tool pages, a snippet library, and the daily log with tasks.
+
+### What already exists and gets reused
+- The 52 tools and the docked panel, for everything Smart Paste offers
+- File locking with a passphrase, for the secret guard
+- `/dev-tools`, as the start of the tool pages
+- "Today's Daily Note", which today opens an empty `.txt` file in a "Daily Notes" folder
+- Search across all notes, which already reads every unlocked note
+- `{{date}}` and `{{time}}` in templates, for fill-in fields
+
+### Step 1 — Smart Paste and secret guard
+**Smart Paste**
+- After a paste in the editor, a small bar at the bottom says what it looks like and offers up to three actions. For example: "Looks like JSON — Format · To TypeScript · Tree view".
+- Recognizes JSON, JWT, cURL, Unix timestamps, Base64, cron and SQL. When it is not sure, it shows nothing.
+- An action either changes the pasted text in place (one Undo brings it back) or opens the matching tool with the text filled in.
+- `Ctrl+Enter` runs the first action and `Esc` hides the bar, only while the bar is visible.
+- Pasting on the home screen creates a new note with the text. The home screen says "Paste anything".
+- Pastes over 1 MB are skipped so typing stays fast. A switch in Settings turns Smart Paste off.
+
+**Secret guard**
+- Uses the same bar when a paste contains a private key or a known key format (AWS, GitHub, Google, Slack, Stripe): "This looks like an AWS key — Undo paste · Lock this note · Dismiss".
+- AI actions ask first when the text contains one of these.
+- The check runs in the browser. Nothing is sent or logged.
+- Limit: autosave may already have saved the text, and Google Drive keeps older versions of a file. The bar says so when the note is locked after a save.
+
+### Step 2 — Six tool pages
+- `/tools/json-formatter`, `/tools/regex-tester`, `/tools/jwt-decoder`, `/tools/diff-checker`, `/tools/curl-converter`, `/tools/cron-helper`
+- Each page has the working tool at the top, then a short explanation, an example and common questions. No account needed.
+- `/tools` lists all 52 tools and replaces `/dev-tools`, which redirects there.
+- All seven pages go in the sitemap and footer with their own title and description. The existing SEO tests check them.
+- Each page loads only its own tool.
+
+### Step 3 — Snippet library
+- Every snippet is a normal note in a "Snippets" folder. It is therefore saved in the user's own storage, searchable, included in backups, and can be locked. There is no new storage or database table.
+- An optional first line such as `tags: deploy, ssh` adds tags. It is left out when the snippet is inserted.
+- "Insert snippet" (Command Palette and Tools menu) searches by name, tag and text. "Save selection as snippet" is in the right-click menu and the palette.
+- Fill-in fields such as `{{host}}` are asked for before inserting. `{{date}}` and `{{time}}` fill in by themselves.
+- Limit: snippets belong to one workspace, like every other note.
+
+### Step 4 — Daily log and tasks
+**Daily log**
+- "Today's Daily Note" creates a Markdown note with **Done**, **Next** and **Blocked**, and opens it ready to type.
+- Unfinished `- [ ]` lines from the latest earlier log are copied into the new one. The old log is not changed.
+- "Copy standup summary" copies Done from the previous log, plus Next and Blocked from today.
+- Existing `.txt` daily notes stay as they are. If today already has one, that one opens.
+
+**Tasks**
+- A new "Open tasks" tab in Calendar & Goals lists every `- [ ]` line from all unlocked notes, with this week's goals above them.
+- Clicking a task opens its note at that line. Ticking it changes that line in the note, but only if the line is still the same as when it was read.
+- Older daily logs are left out when their open tasks were copied forward. The Snippets folder is left out too.
+
+### Not in this phase
+- Everything in Phase 3
+- Smart Paste on phones, which use a different editor
+- Usage counting. The plan measures success with it, but the app has none. It needs a separate decision about what to count, where to store it, and what the security page must say.
+- Merging the AI tools, system theme and a single search box
+
+### Not changed
+- Database, sign-in, API routes, how notes are saved, and the existing notes themselves
+
+### Done when (each step)
+- Types, lint, all tests and the build pass. New tests cover detection (including text that must not trigger it), secret formats, snippet fields, task lines and carrying tasks forward.
+- Checked in the browser as a guest and with a simulated sign-in: normal and error cases, desktop and phone width, no console errors
+- Each step gets its own commit on a new branch, `feature/phase-2-habit`
+
+---
+
+## 23. Previous task — Improvement plan, Phase 1: fix trust first (approved 2026-12-29; Steps A, B and C built; installed-app and signed-in check by user pending)
+
+**What the user asked (2026-12-29):** the improvement plan "NextNotePad: improvement plan". It has three phases. This section covers **Phase 1 only** (its weeks 1 to 3). Phases 2 and 3 get their own section and approval later.
+
+### What the code check found
+All ten problems in the plan are real, except that the browser shortcut behaviour (7) still has to be tried in a real browser. Some go further than the plan says:
+
+| Plan item | What the code shows |
+| --- | --- |
+| 1, 2 Old output stays | Every convert-type tool uses the same panel (`TransformToolPanel.tsx`), so one fix covers them all. |
+| 3 No line and column | Only the "Validate" button tries to find the position, and many real browser errors don't contain one. `jsonc-parser` is already installed and always gives a position. |
+| 6 Text Stats does nothing | **All** the quick tools do nothing, without a message, when no note is open for editing (also when a Markdown note is in reading view). |
+| 7 Blocked shortcuts | Chrome should also keep `Ctrl+Tab`, `Ctrl+Shift+Tab` and `Ctrl+Shift+T`. Separately, `Ctrl+,` is shown for Settings but was never connected. |
+| 9 Two save messages | Both are fixed text. "Drive Synced" shows even when saving failed or you are offline. |
+
+Two problems the plan does not list:
+- **Offline edits can be lost.** The app says "Offline — changes queued", but for signed-in users those changes exist only in the open page. Closing the browser tab loses them, with no warning.
+- **Diff Checker edits are lost.** You can type in the right side of the comparison, but nothing saves it.
+
+### Step A — The fixes
+1. **Live tools:** output updates while you type. If the input is invalid, the old output is cleared, so it can't be copied by mistake.
+2. **JSON errors:** every JSON Formatter button shows the line and column, and a click jumps to that place in the input.
+3. **Keep my input:** text typed in a tool stays until the page is closed or reloaded. It is kept in memory only, never saved, because people paste tokens and secrets.
+4. **Diff Checker:** with fewer than two notes open, it opens two empty panes to paste into. When comparing notes, both sides become read-only.
+5. **Quick tools without a note:** a short message, "Open a note for editing first", for all of them (fixed once, in `actionRegistry.ts`).
+6. **Shortcuts:** in a browser tab the app shows and uses the keys below. The installed app keeps today's keys. `Ctrl+,` opens Settings in both.
+
+   | Action | Browser tab | Installed app |
+   | --- | --- | --- |
+   | New file / New folder | `Alt+N` / `Alt+Shift+N` | `Ctrl+N` / `Ctrl+Shift+N` |
+   | Close tab / Close all tabs | `Alt+Q` / `Alt+Shift+Q` | `Ctrl+W` / `Ctrl+Shift+W` |
+   | Next / Previous tab | `Alt+]` / `Alt+[` | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
+   | Reopen closed tab | `Alt+Shift+T` | `Ctrl+Shift+T` |
+
+   `Alt+W` is not used because the editor already uses it for "match whole word". The `/keyboard-shortcuts` page lists both sets. On a Mac, Option plus a letter types a character, so browser tabs there show no key for these actions.
+7. **Home screen:** columns stack when the space is narrow, based on the panel's real width instead of the window's.
+8. **One save status:** the home screen, Settings and top bar read the same live state (saved with the time, saving, offline, failed), and say "in this browser" or "to Google Drive".
+9. **Tool count:** always taken from the tool list (52 today).
+10. **Warning before closing:** if a signed-in user has unsaved changes, the browser asks before closing the page. "Changes queued" becomes "Offline — keep this page open".
+
+### Step B — Honest wording
+- `/security`: explain that signed-in notes pass through the NextNotePad server on the way to Google Drive, and that no copy is kept in the database.
+- Settings: replace "Zero server tracking" with "No copy of your notes is kept in our database".
+- `/developers`: describe the 52 tools and link to the existing `/dev-tools` page, which no other page links to today. That page has no editor, so its note buttons are hidden and Diff Checker links to the editor.
+
+### Step C — One tool panel and a ready cursor
+- **One panel:** the tools hub moves into the docked panel on the right, beside your note, and replaces the Dev Toolkit list and the pop-up window. One "Dev Tools" button opens and closes it (the menu next to it is already called "Tools"). Phones keep the full-screen version.
+- **Tools menu gets short:** open tools, the AI actions, voice typing, text stats, Diff Checker and the Command Palette. The one-click conversions that change text inside a note stay in the Command Palette, which already has all of them. Markdown preview stays in the View menu.
+- **Ready cursor:** signed-in users return to their most recent note, as guests already do. This follows the existing "restore session" setting. With no recent note, the welcome screen shows as today.
+
+### Not in this phase
+- Smart Paste, tool pages, snippets, daily log, tasks and secret guard (Phase 2); everything in Phase 3
+- Saving offline edits on the device and sending them later. Step A only adds the warning.
+- Merging the AI tools, moving Goals and voice typing, system theme, a single search box
+- App lock password rules: allowing short passwords was a deliberate choice, and a test checks it
+- Usage counting: the app has none today. It needs its own decision about what to count and where to store it.
+
+### Not changed
+- Database, sign-in, API routes, how notes are saved, colour themes, phone layout
+
+### Done when (each step)
+- Types, lint, `npm run test:*` and build pass, with new tests for JSON error position and the two shortcut sets
+- Checked in the browser as a guest: every fix above, valid and invalid input, narrow and wide windows, no console errors
+- Shortcuts pressed in a normal Chrome tab. The user checks the installed app and the signed-in screens, because they need a real install and a Google sign-in.
+- Each step is finished and checked before the next one starts
+
+---
+
+## 22. Previous task — Project cleanup and new README (requested and built 2026-12-29)
 
 **Goal:** Remove what isn't used and make the README match the app. The app must look and behave exactly the same.
 

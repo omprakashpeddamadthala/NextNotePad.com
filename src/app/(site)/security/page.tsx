@@ -50,6 +50,14 @@ export default function SecurityPage() {
         a separate copy of their contents in its own database.
       </p>
       <p>
+        <strong>How a note gets there.</strong> Your browser does not talk to
+        Drive directly. When you open or save a note, its text passes through
+        the NextNotePad server, which hands it on to Google Drive using your
+        sign-in. The server needs the text only for that moment and does not
+        store it. If you do not want it to see the text at all, lock the file
+        with a passphrase (see below), or use guest mode.
+      </p>
+      <p>
         NextNotePad&apos;s database holds only what is needed to run your
         account: your Google account ID and email address, the sign-in tokens
         used to reach your Drive on your behalf, account flags, and (if you turn

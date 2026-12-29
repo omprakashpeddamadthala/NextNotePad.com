@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { ContentPage } from "@/components/site/ContentPage";
 import { pageMetadata } from "@/lib/seo/site";
+import { DEV_TOOL_CATEGORIES, DEV_TOOLS } from "@/services/devTools/registry";
 
 const PATH = "/developers";
 
@@ -15,8 +16,8 @@ export default function DevelopersPage() {
         <p>
           A place to paste a stack trace, tidy up a JSON response, compare two
           config files or keep a running list of commands. NextNotePad opens in
-          a browser tab, highlights code, and keeps the small conversion tools
-          you normally search for one at a time in a single menu.
+          a browser tab, highlights code, and keeps {DEV_TOOLS.length} small tools
+          you normally search for one at a time in a panel beside your note.
         </p>
       }
       related={[
@@ -42,11 +43,38 @@ export default function DevelopersPage() {
         JSON strings can be escaped or unescaped.
       </p>
 
-      <h2>Built-in text tools</h2>
+      <h2>{DEV_TOOLS.length} developer tools, no account needed</h2>
+      <p>
+        Paste something and the result updates as you type. The tools run in
+        your browser, so what you paste into them is not uploaded. Open them
+        with the Dev Tools button in the editor, or use the{" "}
+        <Link href="/tools">full-page tools</Link>.
+      </p>
+      <table>
+        <thead>
+          <tr>
+            <th scope="col">Category</th>
+            <th scope="col">Tools</th>
+          </tr>
+        </thead>
+        <tbody>
+          {DEV_TOOL_CATEGORIES.map((category) => (
+            <tr key={category.id}>
+              <td>{category.label}</td>
+              <td>
+                {DEV_TOOLS.filter((tool) => tool.category === category.id)
+                  .map((tool) => tool.title)
+                  .join(", ")}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+
+      <h2>Change text inside a note</h2>
       <p>
         These run on the selected text, or on the whole file if nothing is
-        selected. Find them in the Tools menu or type their name into the
-        Command Palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>).
+        selected. Type their name into the Command Palette (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>).
       </p>
       <table>
         <thead>
@@ -106,10 +134,10 @@ export default function DevelopersPage() {
 
       <h2>Compare files with the diff checker</h2>
       <p>
-        Open the diff checker from the Tools menu to compare two tabs. You can
-        switch between a side-by-side and an inline view, which makes it easy to
-        check what changed between two versions of a config file, a SQL query or
-        an API response.
+        Open the diff checker from the Tools menu to compare two open notes. If
+        you have fewer than two, it opens two empty panes to paste into. It is a
+        quick way to check what changed between two versions of a config file, a
+        SQL query or an API response.
       </p>
 
       <h2>Search across everything</h2>

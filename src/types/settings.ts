@@ -42,6 +42,8 @@ export interface EditorSettings {
   zoomLevel: number;
   /** Auto-correct voice typing (grammar, fillers, spoken punctuation). */
   dictationAutoCorrect: boolean;
+  /** Offer matching actions after a paste. */
+  smartPaste: boolean;
   /** Underline misspelled words in plain-text and Markdown notes. */
   spellCheck: boolean;
   /** Words added to the personal spell-check dictionary. */

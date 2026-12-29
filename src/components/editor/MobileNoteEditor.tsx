@@ -574,7 +574,14 @@ export function MobileNoteEditor({
       };
     };
 
-    useEditorInsertStore.getState().register(begin);
+    const insertText = (text: string) => {
+      const el = textareaRef.current;
+      if (!el || readOnly || isLocked) return false;
+      const { nextText, nextStart, nextEnd } = replaceSelectionRange(el.value, el.selectionStart, el.selectionEnd, text);
+      applyEdit(nextText, nextStart, nextEnd, { forceUndoBoundary: true });
+      return true;
+    };
+    useEditorInsertStore.getState().register(begin, insertText);
     return () => useEditorInsertStore.getState().unregister(begin);
   }, [applyEdit, isLocked, readOnly, value]);
 
