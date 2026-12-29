@@ -35,6 +35,7 @@ import { useSettingsStore } from "@/store/settingsStore";
 import { closeAllSpecialViews } from "@/services/specialViews";
 import { useUIStore } from "@/store/uiStore";
 import { useIsMobile } from "@/hooks/useMediaQuery";
+import { withShortcut } from "@/lib/constants/shortcuts";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { treeFormatFor } from "@/services/treeView/parseNote";
 import { copyNote } from "@/services/copyNote";
@@ -223,7 +224,7 @@ export function EditorTabs() {
           {!isMobile && (
             <ToolbarButton
               icon={Plus}
-              label="New File (Ctrl+N)"
+              label={withShortcut("New File", "file.new")}
               size="compact"
               onClick={() => runAction("file.new")}
             />
@@ -315,7 +316,7 @@ export function EditorTabs() {
           {closedStackLength > 0 && (
             <ToolbarButton
               icon={RotateCcw}
-              label="Reopen Closed Tab (Ctrl+Shift+T)"
+              label={withShortcut("Reopen Closed Tab", "tabs.reopenClosed")}
               size="compact"
               onClick={() => reopenClosed()}
             />

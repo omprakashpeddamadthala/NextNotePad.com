@@ -17,6 +17,8 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog";
+import { SaveStatusDot } from "@/components/auth/SaveStatusDot";
+import { useSaveStatus } from "@/hooks/useSaveStatus";
 import { useDialogStore } from "@/store/dialogStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { GeneralSettingsTab } from "./GeneralSettingsTab";
@@ -74,6 +76,7 @@ const TABS: TabItem[] = [
 ];
 
 export function SettingsDialog() {
+  const saveStatus = useSaveStatus();
   const open = useDialogStore((s) => s.open.settings);
   const setDialogOpen = useDialogStore((s) => s.setDialogOpen);
   const resetSettings = useSettingsStore((s) => s.resetSettings);
@@ -184,11 +187,11 @@ export function SettingsDialog() {
 
             <div className="m-3 hidden rounded-xl border border-border/60 bg-background/50 p-3 md:block">
               <div className="flex items-center gap-2 text-[11px] font-medium text-foreground">
-                <span className="flex size-2 rounded-full bg-emerald-500" />
-                <span>Auto-saved to Browser</span>
+                <SaveStatusDot phase={saveStatus.phase} />
+                <span>{saveStatus.label}</span>
               </div>
               <p className="mt-1 text-[10px] text-muted-foreground">
-                NextNotePad • Zero server tracking
+                No copy of your notes is kept in our database
               </p>
             </div>
           </aside>

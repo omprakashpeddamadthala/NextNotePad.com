@@ -19,12 +19,12 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet";
+import { SkeletonText } from "@/components/ui/skeleton";
 import { useUIStore } from "@/store/uiStore";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useVisualViewport } from "@/hooks/useVisualViewport";
 import { CollectionsSidebar } from "@/components/layout/PostmanSidebar";
-import { ToolsNavRail } from "@/components/layout/ToolsNavRail";
 import { FileExplorer } from "@/components/explorer/FileExplorer";
 import { EditorArea } from "@/components/editor/EditorArea";
 import { BottomPanel } from "@/components/panels/BottomPanel";
@@ -77,6 +77,13 @@ const SupportDialog = dynamic(
   () => import("@/components/dialogs/SupportDialog").then((m) => m.SupportDialog),
   {
     ssr: false,
+  },
+);
+const DevToolsHubView = dynamic(
+  () => import("@/components/devTools/DevToolsHubView").then((m) => m.DevToolsHubView),
+  {
+    ssr: false,
+    loading: () => <SkeletonText lines={8} className="p-4" />,
   },
 );
 const DevToolsDialog = dynamic(
@@ -165,6 +172,7 @@ export function AppShell() {
   const sidebarVisible = useUIStore((s) => s.sidebarVisible);
   const bottomPanelVisible = useUIStore((s) => s.bottomPanelVisible);
   const toolsRailVisible = useUIStore((s) => s.toolsRailVisible);
+  const setToolsRailVisible = useUIStore((s) => s.setToolsRailVisible);
   const mobileSidebarOpen = useUIStore((s) => s.mobileSidebarOpen);
   const setMobileSidebarOpen = useUIStore((s) => s.setMobileSidebarOpen);
   const mobileEditorFocused = useUIStore((s) => s.mobileEditorFocused);
@@ -307,15 +315,15 @@ export function AppShell() {
               <>
                 <ResizableHandle withHandle gutter />
                 <ResizablePanel
-                  defaultSize="270px"
-                  minSize="230px"
-                  maxSize="420px"
+                  defaultSize="360px"
+                  minSize="280px"
+                  maxSize="760px"
                   groupResizeBehavior="preserve-pixel-size"
                   style={RAISED_PANEL_STYLE}
                 >
-                  <div className="np-panel h-full w-full min-w-0">
-                    <ToolsNavRail />
-                  </div>
+                  <aside aria-label="Developer tools" className="np-panel h-full w-full min-w-0">
+                    <DevToolsHubView docked onClose={() => setToolsRailVisible(false)} />
+                  </aside>
                 </ResizablePanel>
               </>
             )}
@@ -336,7 +344,7 @@ export function AppShell() {
       <CommandPalette />
       <AboutDialog />
       <SupportDialog />
-      <DevToolsDialog />
+      {isMobile && <DevToolsDialog />}
       <ExportImportDialog />
       <WorkspaceStatsDialog />
       <TemplatesDialog />

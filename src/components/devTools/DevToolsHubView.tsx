@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo } from "react";
+import Link from "next/link";
 import {
   ArrowLeft,
   ChevronRight,
@@ -69,9 +70,12 @@ function renderPanel(tool: DevToolDef, onCloseModal?: () => void) {
             onCloseModal?.();
             runAction(tool.editorActionId!);
           }}
-          className="cursor-pointer"
+          className="cursor-pointer in-data-standalone:hidden"
         >
           Open {tool.title}
+        </Button>
+        <Button asChild size="sm" className="hidden in-data-standalone:inline-flex">
+          <Link href="/">Use it in the editor</Link>
         </Button>
       </div>
     );
@@ -180,7 +184,7 @@ function ToolCard({
         <Star className={cn("size-3.5", isFav && "fill-current")} />
       </button>
 
-      <div className="mt-2.5 flex items-center justify-end">
+      <div className="mt-2.5 hidden items-center justify-end @xl:flex">
         <button
           type="button"
           onClick={onSelect}
@@ -193,7 +197,14 @@ function ToolCard({
   );
 }
 
-export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void }) {
+export function DevToolsHubView({
+  onClose,
+  docked = false,
+}: {
+  onClose?: () => void;
+  /** Beside the note instead of covering it, so starting an editor action leaves it open. */
+  docked?: boolean;
+}) {
   const activeToolId = useDevToolsStore((s) => s.activeToolId);
   const category = useDevToolsStore((s) => s.category);
   const searchQuery = useDevToolsStore((s) => s.searchQuery);
@@ -247,22 +258,23 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
   if (activeTool) {
     const isFav = favorites.includes(activeTool.id);
     return (
-      <div className="flex h-full flex-col overflow-hidden">
-        <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 border-b border-border/70 bg-card/60 px-4 sm:px-6 py-3">
+      <div className="@container flex h-full flex-col overflow-hidden">
+        <div className="flex shrink-0 items-center justify-between gap-2 border-b border-border/70 bg-card/60 px-3 @xl:px-6 py-2.5">
           <div className="flex items-center gap-2.5 min-w-0">
             <Button
               type="button"
               size="sm"
               variant="outline"
               onClick={() => selectTool(null)}
+              aria-label="All tools"
               className="h-7 gap-1 text-xs shrink-0 cursor-pointer"
             >
               <ArrowLeft className="size-3.5" />
-              All Tools
+              <span className="hidden @xl:inline">All Tools</span>
             </Button>
             <div className="min-w-0">
               <div className="flex items-center gap-2">
-                <h2 className="text-sm sm:text-base font-semibold truncate">
+                <h2 className="text-sm @xl:text-base font-semibold truncate">
                   {activeTool.title}
                 </h2>
                 <span className="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-primary shrink-0">
@@ -281,17 +293,18 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
               size="sm"
               variant="outline"
               onClick={() => toggleFavorite(activeTool.id)}
+              aria-label={isFav ? "Remove from favorites" : "Add to favorites"}
               className="h-7 gap-1 text-xs cursor-pointer"
             >
               <Star className={cn("size-3.5", isFav && "fill-amber-500 text-amber-500")} />
-              {isFav ? "Favorited" : "Favorite"}
+              <span className="hidden @xl:inline">{isFav ? "Favorited" : "Favorite"}</span>
             </Button>
-            {onCloseModal && (
+            {onClose && (
               <Button
                 type="button"
                 size="icon"
                 variant="ghost"
-                onClick={onCloseModal}
+                onClick={onClose}
                 className="size-7 cursor-pointer"
                 aria-label="Close Developer Tools"
               >
@@ -301,17 +314,17 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
           </div>
         </div>
 
-        <div className="np-scrollbar flex-1 overflow-y-auto p-4 sm:p-6">
-          {renderPanel(activeTool, onCloseModal)}
+        <div className="np-scrollbar flex-1 overflow-y-auto p-4 @xl:p-6">
+          {renderPanel(activeTool, docked ? undefined : onClose)}
         </div>
       </div>
     );
   }
 
   return (
-    <div className="flex h-full flex-col overflow-hidden">
-      <div className="shrink-0 space-y-3 border-b border-border/70 bg-card/60 px-4 py-3.5 sm:px-6 sm:py-4">
-        <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div className="@container flex h-full flex-col overflow-hidden">
+      <div className="shrink-0 space-y-3 border-b border-border/70 bg-card/60 px-4 py-3.5 @xl:px-6 @xl:py-4">
+        <div className="flex flex-col gap-3 @xl:flex-row @xl:items-center @xl:justify-between">
           <div className="flex items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-2.5">
               <div className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-amber-500/12 text-amber-500 ring-1 ring-amber-500/25">
@@ -329,13 +342,13 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
                 </p>
               </div>
             </div>
-            {onCloseModal && (
+            {onClose && (
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                onClick={onCloseModal}
-                className="size-8 shrink-0 cursor-pointer sm:hidden"
+                onClick={onClose}
+                className="size-8 shrink-0 cursor-pointer @xl:hidden"
                 aria-label="Close Developer Tools"
               >
                 <X className="size-4" />
@@ -343,8 +356,8 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
             )}
           </div>
 
-          <div className="flex w-full items-center gap-2 sm:w-auto">
-            <div className="relative flex-1 sm:w-72">
+          <div className="flex w-full items-center gap-2 @xl:w-auto">
+            <div className="relative flex-1 @xl:w-72">
               <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-muted-foreground" />
               <Input
                 value={searchQuery}
@@ -364,13 +377,13 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
                 </button>
               )}
             </div>
-            {onCloseModal && (
+            {onClose && (
               <Button
                 type="button"
                 size="icon"
                 variant="outline"
-                onClick={onCloseModal}
-                className="hidden size-8 shrink-0 cursor-pointer sm:inline-flex"
+                onClick={onClose}
+                className="hidden size-8 shrink-0 cursor-pointer @xl:inline-flex"
                 aria-label="Close Developer Tools"
               >
                 <X className="size-4" />
@@ -410,9 +423,9 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
         </div>
       </div>
 
-      <div className="np-scrollbar flex-1 overflow-y-auto p-4 sm:p-6 space-y-6">
+      <div className="np-scrollbar flex-1 overflow-y-auto p-4 @xl:p-6 space-y-6">
         {!searchQuery && category === "all" && (favoriteTools.length > 0 || recentTools.length > 0) && (
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 @5xl:grid-cols-2 gap-4">
             {favoriteTools.length > 0 && (
               <div className="rounded-xl border border-border/70 bg-muted/20 shadow-sunken p-3 space-y-2">
                 <div className="text-[11px] font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
@@ -462,7 +475,7 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
               <Sparkles className="size-3.5 text-amber-500" />
               Popular Quick Tools
             </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+            <div className="grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-4 gap-3">
               {DEV_TOOLS.filter((t) => t.featured).map((tool) => (
                 <ToolCard
                   key={tool.id}
@@ -493,7 +506,7 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
                   </h3>
                   <span className="text-[11px] text-muted-foreground">{cat.description}</span>
                 </div>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+                <div className="grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4 gap-3">
                   {catTools.map((tool) => (
                     <ToolCard
                       key={tool.id}
@@ -508,7 +521,7 @@ export function DevToolsHubView({ onCloseModal }: { onCloseModal?: () => void })
             );
           })
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-3 @7xl:grid-cols-4 gap-3">
             {filteredTools.map((tool) => (
               <ToolCard
                 key={tool.id}

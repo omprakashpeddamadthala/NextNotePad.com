@@ -73,7 +73,7 @@ export default function OrganizeNotesPage() {
         </li>
       </ul>
       <p>
-        Create a folder with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>N</kbd>. When
+        Choose <strong>File</strong>, then <strong>New Folder</strong>. When
         a project is done, move its folder to Archive instead of deleting it.
       </p>
 

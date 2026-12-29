@@ -1,3 +1,4 @@
+import { trackSave } from "@/store/syncStatusStore";
 import * as idb from "./indexedDbService";
 
 export async function readFileContent(fileId: string): Promise<string> {
@@ -5,7 +6,7 @@ export async function readFileContent(fileId: string): Promise<string> {
 }
 
 export async function writeFileContent(fileId: string, content: string): Promise<void> {
-  await idb.setFileContent(fileId, content);
+  await trackSave(fileId, () => idb.setFileContent(fileId, content));
 }
 
 export async function deleteFileContent(fileId: string): Promise<void> {

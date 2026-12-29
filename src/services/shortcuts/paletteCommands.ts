@@ -1,6 +1,5 @@
 import {
   Palette,
-  Settings,
   Trash2,
   Download,
   Upload,
@@ -51,7 +50,7 @@ import { useDevToolsStore } from "@/store/devToolsStore";
 import { DEV_TOOLS } from "@/services/devTools/registry";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useLockStore } from "@/store/lockStore";
-import { SHORTCUTS } from "@/lib/constants/shortcuts";
+import { SHORTCUTS, shortcutKeys } from "@/lib/constants/shortcuts";
 import { SUPPORT_LINKS } from "@/lib/constants/branding";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { THEME_ORDER } from "@/lib/constants/themes";
@@ -96,18 +95,11 @@ function buildCommands(): PaletteCommand[] {
     id: s.action,
     label: s.label,
     category: s.category,
-    shortcut: s.keys,
+    shortcut: shortcutKeys(s.action),
     run: () => runAction(s.action),
   }));
 
   const extraCommands: PaletteCommand[] = [
-    {
-      id: "open-settings",
-      label: "Open Settings",
-      category: "Settings",
-      icon: Settings,
-      run: () => useDialogStore.getState().openDialog("settings"),
-    },
     {
       id: "support-developer",
       label: "Support Developer (Buy Me a Coffee)",
@@ -522,7 +514,7 @@ function buildCommands(): PaletteCommand[] {
     })),
     {
       id: "devtools-hub",
-      label: "Open Developer Tools Hub (45+ Tools)",
+      label: `Open Developer Tools Hub (${DEV_TOOLS.length} Tools)`,
       category: "Developer",
       icon: Wrench,
       run: () => useDevToolsStore.getState().openHub(null),

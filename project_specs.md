@@ -120,7 +120,75 @@ For every task:
 
 ---
 
-## 22. Current task — Project cleanup and new README (requested 2026-12-29)
+## 23. Current task — Improvement plan, Phase 1: fix trust first (approved 2026-12-29; Steps A, B and C built; installed-app and signed-in check by user pending)
+
+**What the user asked (2026-12-29):** the improvement plan "NextNotePad: improvement plan". It has three phases. This section covers **Phase 1 only** (its weeks 1 to 3). Phases 2 and 3 get their own section and approval later.
+
+### What the code check found
+All ten problems in the plan are real, except that the browser shortcut behaviour (7) still has to be tried in a real browser. Some go further than the plan says:
+
+| Plan item | What the code shows |
+| --- | --- |
+| 1, 2 Old output stays | Every convert-type tool uses the same panel (`TransformToolPanel.tsx`), so one fix covers them all. |
+| 3 No line and column | Only the "Validate" button tries to find the position, and many real browser errors don't contain one. `jsonc-parser` is already installed and always gives a position. |
+| 6 Text Stats does nothing | **All** the quick tools do nothing, without a message, when no note is open for editing (also when a Markdown note is in reading view). |
+| 7 Blocked shortcuts | Chrome should also keep `Ctrl+Tab`, `Ctrl+Shift+Tab` and `Ctrl+Shift+T`. Separately, `Ctrl+,` is shown for Settings but was never connected. |
+| 9 Two save messages | Both are fixed text. "Drive Synced" shows even when saving failed or you are offline. |
+
+Two problems the plan does not list:
+- **Offline edits can be lost.** The app says "Offline — changes queued", but for signed-in users those changes exist only in the open page. Closing the browser tab loses them, with no warning.
+- **Diff Checker edits are lost.** You can type in the right side of the comparison, but nothing saves it.
+
+### Step A — The fixes
+1. **Live tools:** output updates while you type. If the input is invalid, the old output is cleared, so it can't be copied by mistake.
+2. **JSON errors:** every JSON Formatter button shows the line and column, and a click jumps to that place in the input.
+3. **Keep my input:** text typed in a tool stays until the page is closed or reloaded. It is kept in memory only, never saved, because people paste tokens and secrets.
+4. **Diff Checker:** with fewer than two notes open, it opens two empty panes to paste into. When comparing notes, both sides become read-only.
+5. **Quick tools without a note:** a short message, "Open a note for editing first", for all of them (fixed once, in `actionRegistry.ts`).
+6. **Shortcuts:** in a browser tab the app shows and uses the keys below. The installed app keeps today's keys. `Ctrl+,` opens Settings in both.
+
+   | Action | Browser tab | Installed app |
+   | --- | --- | --- |
+   | New file / New folder | `Alt+N` / `Alt+Shift+N` | `Ctrl+N` / `Ctrl+Shift+N` |
+   | Close tab / Close all tabs | `Alt+Q` / `Alt+Shift+Q` | `Ctrl+W` / `Ctrl+Shift+W` |
+   | Next / Previous tab | `Alt+]` / `Alt+[` | `Ctrl+Tab` / `Ctrl+Shift+Tab` |
+   | Reopen closed tab | `Alt+Shift+T` | `Ctrl+Shift+T` |
+
+   `Alt+W` is not used because the editor already uses it for "match whole word". The `/keyboard-shortcuts` page lists both sets. On a Mac, Option plus a letter types a character, so browser tabs there show no key for these actions.
+7. **Home screen:** columns stack when the space is narrow, based on the panel's real width instead of the window's.
+8. **One save status:** the home screen, Settings and top bar read the same live state (saved with the time, saving, offline, failed), and say "in this browser" or "to Google Drive".
+9. **Tool count:** always taken from the tool list (52 today).
+10. **Warning before closing:** if a signed-in user has unsaved changes, the browser asks before closing the page. "Changes queued" becomes "Offline — keep this page open".
+
+### Step B — Honest wording
+- `/security`: explain that signed-in notes pass through the NextNotePad server on the way to Google Drive, and that no copy is kept in the database.
+- Settings: replace "Zero server tracking" with "No copy of your notes is kept in our database".
+- `/developers`: describe the 52 tools and link to the existing `/dev-tools` page, which no other page links to today. That page has no editor, so its note buttons are hidden and Diff Checker links to the editor.
+
+### Step C — One tool panel and a ready cursor
+- **One panel:** the tools hub moves into the docked panel on the right, beside your note, and replaces the Dev Toolkit list and the pop-up window. One "Dev Tools" button opens and closes it (the menu next to it is already called "Tools"). Phones keep the full-screen version.
+- **Tools menu gets short:** open tools, the AI actions, voice typing, text stats, Diff Checker and the Command Palette. The one-click conversions that change text inside a note stay in the Command Palette, which already has all of them. Markdown preview stays in the View menu.
+- **Ready cursor:** signed-in users return to their most recent note, as guests already do. This follows the existing "restore session" setting. With no recent note, the welcome screen shows as today.
+
+### Not in this phase
+- Smart Paste, tool pages, snippets, daily log, tasks and secret guard (Phase 2); everything in Phase 3
+- Saving offline edits on the device and sending them later. Step A only adds the warning.
+- Merging the AI tools, moving Goals and voice typing, system theme, a single search box
+- App lock password rules: allowing short passwords was a deliberate choice, and a test checks it
+- Usage counting: the app has none today. It needs its own decision about what to count and where to store it.
+
+### Not changed
+- Database, sign-in, API routes, how notes are saved, colour themes, phone layout
+
+### Done when (each step)
+- Types, lint, `npm run test:*` and build pass, with new tests for JSON error position and the two shortcut sets
+- Checked in the browser as a guest: every fix above, valid and invalid input, narrow and wide windows, no console errors
+- Shortcuts pressed in a normal Chrome tab. The user checks the installed app and the signed-in screens, because they need a real install and a Google sign-in.
+- Each step is finished and checked before the next one starts
+
+---
+
+## 22. Previous task — Project cleanup and new README (requested and built 2026-12-29)
 
 **Goal:** Remove what isn't used and make the README match the app. The app must look and behave exactly the same.
 

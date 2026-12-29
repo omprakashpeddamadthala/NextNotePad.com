@@ -1,28 +1,17 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import dynamic from "next/dynamic";
 import { X, ArrowLeftRight } from "lucide-react";
+import { MonacoDiff } from "./MonacoDiff";
 import { Button } from "@/components/ui/button";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { LoadFailure } from "@/components/ui/load-failure";
 import { useIsMobile } from "@/hooks/useMediaQuery";
-import { handleMonacoBeforeMount } from "@/lib/monaco/setupMonaco";
-import { loadMonacoReact } from "@/lib/monaco/loadMonacoReact";
-import { THEME_MODULES } from "@/lib/monaco/themes";
-import { useSettingsStore } from "@/store/settingsStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useDiffViewStore, type DiffView } from "@/store/diffViewStore";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
-
-const MonacoDiffEditor = dynamic(() => loadMonacoReact().then((m) => m.DiffEditor), {
-  ssr: false,
-  loading: () => (
-    <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Loading diff editor…</div>
-  ),
-});
 
 async function readTabContent(fileId: string): Promise<string> {
   const existing = modelRegistry.getModel(fileId);
@@ -31,7 +20,6 @@ async function readTabContent(fileId: string): Promise<string> {
 }
 
 export function DiffTabView({ diff }: { diff: DiffView }) {
-  const theme = useSettingsStore((s) => s.theme);
   const tabs = useTabsStore((s) => s.tabs);
   const nodes = useWorkspaceStore((s) => s.nodes);
   const closeDiff = useDiffViewStore((s) => s.closeDiff);
@@ -93,7 +81,6 @@ export function DiffTabView({ diff }: { diff: DiffView }) {
   }
 
   const language = leftNode.type === "file" ? leftNode.language : "plaintext";
-  const themeModule = THEME_MODULES[theme];
 
   return (
     <div className="flex h-full flex-col">
@@ -122,14 +109,13 @@ export function DiffTabView({ diff }: { diff: DiffView }) {
             }}
           />
         ) : content ? (
-          <MonacoDiffEditor
+          <MonacoDiff
             original={content.original}
             modified={content.modified}
             language={language}
-            theme={themeModule.monacoThemeId}
-            beforeMount={handleMonacoBeforeMount}
             options={{
-              readOnly: false,
+              // Edits made here would not reach the notes.
+              readOnly: true,
               renderSideBySide: !isMobile,
               minimap: { enabled: false },
               automaticLayout: true,

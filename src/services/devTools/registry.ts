@@ -140,14 +140,7 @@ export const DEV_TOOLS: DevToolDef[] = [
       { label: "Format (4 spaces)", run: (s) => formatJsonWithIndent(s, 4) },
       { label: "Minify", run: minifyJsonText },
       { label: "Sort Keys", run: sortJsonKeys },
-      {
-        label: "Validate",
-        run: (s) => {
-          const res = validateJson(s);
-          if (res.valid) return res.summary;
-          return `Invalid JSON${res.line ? ` (line ${res.line}, col ${res.column})` : ""}: ${res.error}`;
-        },
-      },
+      { label: "Validate", run: validateJson },
     ],
   },
   {

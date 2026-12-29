@@ -23,12 +23,13 @@ import {
 } from "@/services/devTools/referenceData";
 import { caseConverters } from "@/services/textTools/textTools";
 import { copyToClipboard, openOutputAsNewTab } from "./editorBridge";
+import { useKeptState } from "./useKeptState";
 
 export function JsonPathPanel() {
-  const [jsonInput, setJsonInput] = useState(
+  const [jsonInput, setJsonInput] = useKeptState("jsonpath.jsonInput", 
     '{\n  "store": {\n    "books": [\n      { "title": "Clean Code", "price": 32 },\n      { "title": "Pragmatic Programmer", "price": 40 }\n    ]\n  }\n}',
   );
-  const [expr, setExpr] = useState("$.store.books[*].title");
+  const [expr, setExpr] = useKeptState("jsonpath.expr", "$.store.books[*].title");
 
   const result = useMemo(() => {
     try {
@@ -44,7 +45,7 @@ export function JsonPathPanel() {
         <Label className="text-xs">JSONPath Expression</Label>
         <Input value={expr} onChange={(e) => setExpr(e.target.value)} className="font-mono text-xs" />
       </div>
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
         <div className="space-y-1">
           <Label className="text-xs">JSON Input</Label>
           <Textarea value={jsonInput} onChange={(e) => setJsonInput(e.target.value)} className="min-h-56 font-mono text-xs" />
@@ -90,7 +91,7 @@ export function MockDataPanel() {
         <Button type="button" size="sm" variant="ghost" onClick={() => void copyToClipboard(output, "Mock data")} className="h-7 gap-1 text-xs cursor-pointer">
           <Copy className="size-3" /> Copy
         </Button>
-        <Button type="button" size="sm" variant="ghost" onClick={() => void openOutputAsNewTab(`mock-users.${format === "typescript" ? "ts" : format}`, output)} className="h-7 gap-1 text-xs cursor-pointer">
+        <Button type="button" size="sm" variant="ghost" onClick={() => void openOutputAsNewTab(`mock-users.${format === "typescript" ? "ts" : format}`, output)} className="in-data-standalone:hidden h-7 gap-1 text-xs cursor-pointer">
           <FilePlus2 className="size-3" /> New Tab
         </Button>
       </div>
@@ -100,8 +101,8 @@ export function MockDataPanel() {
 }
 
 export function NumberBasePanel() {
-  const [raw, setRaw] = useState("255");
-  const [fromBase, setFromBase] = useState(10);
+  const [raw, setRaw] = useKeptState("base.raw", "255");
+  const [fromBase, setFromBase] = useKeptState("base.fromBase", 10);
 
   const values = useMemo(() => {
     const clean = raw.trim();
@@ -143,7 +144,7 @@ export function NumberBasePanel() {
       </div>
 
       {values ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div className="grid grid-cols-1 @xl:grid-cols-2 gap-2.5 text-xs">
           {[
             ["Decimal (10)", values.dec],
             ["Hexadecimal (16)", values.hex],
@@ -170,7 +171,7 @@ export function NumberBasePanel() {
 }
 
 export function UrlInspectorPanel() {
-  const [urlInput, setUrlInput] = useState(
+  const [urlInput, setUrlInput] = useKeptState("url.urlInput", 
     "https://nextnotepad.com/features?utm_source=twitter&utm_medium=social&ref_=nav&tab=diff#compare",
   );
   const info = useMemo(() => inspectAndCleanUrl(urlInput), [urlInput]);
@@ -196,7 +197,7 @@ export function UrlInspectorPanel() {
             <p className="font-mono text-xs break-all text-primary">{info.cleanedUrl}</p>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+          <div className="grid grid-cols-2 @xl:grid-cols-4 gap-2 text-xs">
             {[
               ["Protocol", info.protocol ?? ""],
               ["Host", info.host ?? ""],
@@ -253,7 +254,7 @@ export function BrowserUaInspectorPanel() {
   });
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+    <div className="grid grid-cols-1 @xl:grid-cols-2 gap-2.5 text-xs">
       {info.map(([k, v]) => (
         <div key={k} className="rounded-lg border bg-muted/25 p-3 space-y-1">
           <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{k}</div>
@@ -265,7 +266,7 @@ export function BrowserUaInspectorPanel() {
 }
 
 export function GitignorePanel() {
-  const [selected, setSelected] = useState<string[]>(["Node.js", "Next.js", "macOS / Windows"]);
+  const [selected, setSelected] = useKeptState<string[]>("gitignore.selected", ["Node.js", "Next.js", "macOS / Windows"]);
   const output = useMemo(() => buildGitignore(selected), [selected]);
 
   function toggle(key: string) {
@@ -293,7 +294,7 @@ export function GitignorePanel() {
           <Button type="button" size="sm" variant="ghost" onClick={() => void copyToClipboard(output, ".gitignore")} className="h-6 gap-1 text-[11px] cursor-pointer">
             <Copy className="size-3" /> Copy
           </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => void openOutputAsNewTab(".gitignore", output)} className="h-6 gap-1 text-[11px] cursor-pointer">
+          <Button type="button" size="sm" variant="ghost" onClick={() => void openOutputAsNewTab(".gitignore", output)} className="in-data-standalone:hidden h-6 gap-1 text-[11px] cursor-pointer">
             <FilePlus2 className="size-3" /> New Tab
           </Button>
         </div>
@@ -304,10 +305,10 @@ export function GitignorePanel() {
 }
 
 export function CommitBranchPanel() {
-  const [type, setType] = useState("feat");
-  const [scope, setScope] = useState("devtools");
-  const [summary, setSummary] = useState("Add interactive developer toolkit hub");
-  const [breaking, setBreaking] = useState(false);
+  const [type, setType] = useKeptState("commit.type", "feat");
+  const [scope, setScope] = useKeptState("commit.scope", "devtools");
+  const [summary, setSummary] = useKeptState("commit.summary", "Add interactive developer toolkit hub");
+  const [breaking, setBreaking] = useKeptState("commit.breaking", false);
 
   const commitMsg = `${type}${scope.trim() ? `(${scope.trim()})` : ""}${breaking ? "!" : ""}: ${summary.trim()}`;
   const branchName = `${type}/${caseConverters.kebab(summary || "update")}`;
@@ -321,12 +322,12 @@ export function CommitBranchPanel() {
           </Button>
         ))}
       </div>
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+      <div className="grid grid-cols-1 @xl:grid-cols-3 gap-2">
         <div className="space-y-1">
           <Label className="text-xs">Scope (optional)</Label>
           <Input value={scope} onChange={(e) => setScope(e.target.value)} className="text-xs" />
         </div>
-        <div className="sm:col-span-2 space-y-1">
+        <div className="@xl:col-span-2 space-y-1">
           <Label className="text-xs">Summary</Label>
           <Input value={summary} onChange={(e) => setSummary(e.target.value)} className="text-xs" />
         </div>
@@ -356,14 +357,14 @@ export function CommitBranchPanel() {
 }
 
 export function SemverGithubPanel() {
-  const [ver, setVer] = useState("1.4.2-beta.1");
-  const [ghUrl, setGhUrl] = useState("https://github.com/vercel/next.js/blob/canary/package.json");
+  const [ver, setVer] = useKeptState("semver.ver", "1.4.2-beta.1");
+  const [ghUrl, setGhUrl] = useKeptState("semver.ghUrl", "https://github.com/vercel/next.js/blob/canary/package.json");
 
   const semver = useMemo(() => parseSemver(ver), [ver]);
   const gh = useMemo(() => parseGithubUrl(ghUrl), [ghUrl]);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+    <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-5">
       <div className="space-y-3 rounded-xl border p-4 bg-muted/15">
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">SemVer Parser</h4>
         <Input value={ver} onChange={(e) => setVer(e.target.value)} className="font-mono text-xs" />
@@ -407,15 +408,15 @@ export function SemverGithubPanel() {
 }
 
 export function ColorContrastPanel() {
-  const [fg, setFg] = useState("#1E1F22");
-  const [bg, setBg] = useState("#FFFFFF");
+  const [fg, setFg] = useKeptState("contrast.fg", "#1E1F22");
+  const [bg, setBg] = useKeptState("contrast.bg", "#FFFFFF");
 
   const parsedFg = useMemo(() => parseHexColor(fg), [fg]);
   const contrast = useMemo(() => wcagContrastRatio(fg, bg), [fg, bg]);
 
   return (
     <div className="space-y-4">
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 @xl:grid-cols-2 gap-4">
         <div className="space-y-2 rounded-xl border p-3.5 bg-muted/15">
           <Label className="text-xs">Foreground / Primary Color</Label>
           <div className="flex items-center gap-2">
@@ -458,16 +459,16 @@ export function ColorContrastPanel() {
 }
 
 export function CssUnitsClampPanel() {
-  const [pxVal, setPxVal] = useState(16);
-  const [rootPx, setRootPx] = useState(16);
-  const [minPx, setMinPx] = useState(16);
-  const [maxPx, setMaxPx] = useState(32);
+  const [pxVal, setPxVal] = useKeptState("css.pxVal", 16);
+  const [rootPx, setRootPx] = useKeptState("css.rootPx", 16);
+  const [minPx, setMinPx] = useKeptState("css.minPx", 16);
+  const [maxPx, setMaxPx] = useKeptState("css.maxPx", 32);
 
   const rem = (pxVal / (rootPx || 16)).toFixed(4).replace(/\.?0+$/, "");
   const clampExpr = generateClampCss(minPx, maxPx, 375, 1280, rootPx || 16);
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
       <div className="rounded-xl border p-4 space-y-3 bg-muted/15">
         <h4 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground">px ⇄ rem / em</h4>
         <div className="grid grid-cols-2 gap-2">
@@ -512,14 +513,14 @@ export function CssUnitsClampPanel() {
 }
 
 export function WebSandboxPanel() {
-  const [html, setHtml] = useState('<div class="card">\n  <h2>NextNotePad Sandbox</h2>\n  <p id="msg">Click the button below!</p>\n  <button id="btn">Click me</button>\n</div>');
-  const [css, setCss] = useState("body { font-family: system-ui; padding: 16px; }\n.card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; }\nbutton { background: #3574f0; color: white; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }");
-  const [js, setJs] = useState('document.getElementById("btn").addEventListener("click", () => {\n  document.getElementById("msg").textContent = "Runs safely in sandboxed iframe!";\n});');
+  const [html, setHtml] = useKeptState("sandbox.html", '<div class="card">\n  <h2>NextNotePad Sandbox</h2>\n  <p id="msg">Click the button below!</p>\n  <button id="btn">Click me</button>\n</div>');
+  const [css, setCss] = useKeptState("sandbox.css", "body { font-family: system-ui; padding: 16px; }\n.card { border: 1px solid #cbd5e1; border-radius: 12px; padding: 16px; }\nbutton { background: #3574f0; color: white; border: 0; border-radius: 6px; padding: 6px 12px; cursor: pointer; }");
+  const [js, setJs] = useKeptState("sandbox.js", 'document.getElementById("btn").addEventListener("click", () => {\n  document.getElementById("msg").textContent = "Runs safely in sandboxed iframe!";\n});');
 
   const srcDoc = `<!DOCTYPE html><html><head><style>${css}</style></head><body>${html}<script>${js}<\/script></body></html>`;
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+    <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
       <div className="space-y-2.5">
         <div className="space-y-1">
           <Label className="text-xs">HTML</Label>
@@ -573,7 +574,7 @@ export function ReferenceDirectoryPanel({ toolId }: { toolId: string }) {
       <div className="rounded-xl border bg-muted/25 p-6 text-center space-y-3">
         <p className="text-xs text-muted-foreground">Press any key on your keyboard to inspect its DOM KeyboardEvent properties.</p>
         {lastKey ? (
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 max-w-xl mx-auto text-xs font-mono">
+          <div className="grid grid-cols-2 @xl:grid-cols-4 gap-2 max-w-xl mx-auto text-xs font-mono">
             <div className="rounded-lg border bg-background p-2.5"><div className="text-[10px] text-muted-foreground">event.key</div><div className="font-bold">{lastKey.key}</div></div>
             <div className="rounded-lg border bg-background p-2.5"><div className="text-[10px] text-muted-foreground">event.code</div><div className="font-bold">{lastKey.code}</div></div>
             <div className="rounded-lg border bg-background p-2.5"><div className="text-[10px] text-muted-foreground">keyCode</div><div className="font-bold">{lastKey.keyCode}</div></div>

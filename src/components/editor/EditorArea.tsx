@@ -8,6 +8,7 @@ import { MonacoEditorWrapper } from "./MonacoEditorWrapper";
 import { MobileNoteEditor } from "./MobileNoteEditor";
 import { SplitEditor } from "./SplitEditor";
 import { DiffTabView } from "./DiffTabView";
+import { ScratchDiffView } from "./ScratchDiffView";
 import { EditorWelcome } from "./EditorWelcome";
 import { MobileReadView } from "./MobileReadView";
 import { MobileSelectionBar } from "./MobileSelectionBar";
@@ -122,6 +123,7 @@ export function EditorArea({ keyboardOpen = false }: EditorAreaProps) {
   const setSplitView = useTabsStore((s) => s.setSplitView);
   const isSplitView = useUIStore((s) => s.isSplitView);
   const diffView = useDiffViewStore((s) => s.diffView);
+  const scratchDiffOpen = useDiffViewStore((s) => s.scratchOpen);
   const markdownFullPageFileId = useMarkdownFullPageViewStore((s) => s.fileId);
   const adminViewOpen = useAdminViewStore((s) => s.isOpen);
   const goalsViewOpen = useGoalsViewStore((s) => s.isOpen);
@@ -202,6 +204,8 @@ export function EditorArea({ keyboardOpen = false }: EditorAreaProps) {
           </div>
         ) : diffView ? (
           <DiffTabView diff={diffView} />
+        ) : scratchDiffOpen ? (
+          <ScratchDiffView />
         ) : markdownFullPageFileId ? (
           <MarkdownFullPageView
             key={markdownFullPageFileId}

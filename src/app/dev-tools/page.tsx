@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { DevToolsHubView } from "@/components/devTools/DevToolsHubView";
+import { Toaster } from "@/components/ui/sonner";
 
 export const metadata: Metadata = {
   title: "Developer Tools Hub — Free, Browser-Local",
@@ -11,7 +12,8 @@ export const metadata: Metadata = {
 
 export default function DevToolsPage() {
   return (
-    <div className="flex h-full flex-col bg-background text-foreground">
+    // data-standalone hides the buttons that need an open editor.
+    <div data-standalone className="flex h-full flex-col bg-background text-foreground">
       <div className="flex h-10 shrink-0 items-center justify-between border-b border-border/70 px-4 text-xs bg-card/60">
         <Link
           href="/"
@@ -25,6 +27,7 @@ export default function DevToolsPage() {
       <div className="min-h-0 flex-1 overflow-hidden">
         <DevToolsHubView />
       </div>
+      <Toaster position="bottom-right" richColors closeButton />
     </div>
   );
 }

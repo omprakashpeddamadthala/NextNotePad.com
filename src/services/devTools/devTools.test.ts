@@ -3,6 +3,8 @@ import assert from "node:assert/strict";
 import {
   csvToSqlInserts,
   flattenJson,
+  formatJsonWithIndent,
+  JsonInputError,
   jsonToTypeScript,
   queryJsonPath,
   sortJsonKeys,
@@ -33,10 +35,10 @@ import {
 } from "./networkGitTools";
 import { generateClampCss, parseHexColor, wcagContrastRatio } from "./designTools";
 import { DEV_TOOLS } from "./registry";
+import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
 
 test("JSON tools validate, sort, flatten, unflatten, query and infer TS", () => {
-  assert.equal(validateJson('{"a":1}').valid, true);
-  assert.equal(validateJson('{"a":').valid, false);
+  assert.equal(validateJson('{"a":1}'), "Valid JSON — Object (1 keys)");
 
   const sorted = JSON.parse(sortJsonKeys('{"b":1,"a":2}')) as Record<string, number>;
   assert.deepEqual(Object.keys(sorted), ["a", "b"]);
@@ -49,6 +51,25 @@ test("JSON tools validate, sort, flatten, unflatten, query and infer TS", () => 
   assert.match(jsonToTypeScript('{"id":1,"name":"dev"}', "User"), /export interface User/);
   assert.match(csvToSqlInserts("id,name\n1,Aarav", "users"), /INSERT INTO users/);
   assert.equal(JSON.parse(yamlToJsonText("port: 3000")).port, 3000);
+});
+
+test("Invalid JSON always reports where the error is", () => {
+  const cases: [string, number, number][] = [
+    ['{"a":1,}', 1, 8],
+    ['{"a":1 "b":2}', 1, 8],
+    ["{a:1}", 1, 2],
+    ['{"a":', 1, 6],
+    ['{"a":tru}', 1, 6],
+    ['{\n "x": 1,\n "y": foo\n}', 3, 7],
+    ['{"a":1} // note', 1, 9],
+  ];
+  for (const [input, line, column] of cases) {
+    assert.throws(
+      () => formatJsonWithIndent(input),
+      (err) => err instanceof JsonInputError && err.line === line && err.column === column,
+      input,
+    );
+  }
 });
 
 test("Encoders and regex tools round-trip cleanly", () => {
@@ -98,5 +119,8 @@ test("Network, cURL, Cron, SemVer, Color and CSS helpers work cleanly", () => {
   assert.equal(parseHexColor("#fff")?.hex, "#FFFFFF");
   assert.equal(wcagContrastRatio("#000000", "#FFFFFF")?.ratio, 21);
   assert.match(generateClampCss(16, 32), /^clamp\(/);
-  assert.ok(DEV_TOOLS.length >= 40);
+});
+
+test("The advertised tool count matches the tool list", () => {
+  assert.equal(DEV_TOOL_COUNT, DEV_TOOLS.length);
 });

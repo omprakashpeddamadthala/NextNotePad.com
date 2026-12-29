@@ -34,6 +34,7 @@ import {
   setFolderCollapsed,
 } from "@/services/fileOperations";
 import { ToolbarButton } from "@/components/layout/ToolbarButton";
+import { withShortcut } from "@/lib/constants/shortcuts";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { openTodayDailyNote } from "@/services/dailyNotes";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
@@ -160,7 +161,7 @@ export function CollectionsSidebar() {
               <>
                 <ToolbarButton
                   icon={FilePlus}
-                  label="New File (Ctrl+N)"
+                  label={withShortcut("New File", "file.new")}
                   size="compact"
                   onClick={() => createFileAndRename(targetParentId)}
                 />

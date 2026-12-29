@@ -42,7 +42,9 @@ export default function KeyboardShortcutsPage() {
           Every shortcut available in the editor, grouped by menu. On a Mac, use{" "}
           <kbd>Cmd</kbd> where the table says <kbd>Ctrl</kbd>. You can also open
           the Command Palette with <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>{" "}
-          and search for any command by name.
+          and search for any command by name. A few keys belong to the browser
+          itself, such as <kbd>Ctrl</kbd>+<kbd>N</kbd>. Those only work in the
+          installed app, so a normal browser tab uses a different key.
         </p>
       }
       related={["/features", "/developers"]}
@@ -62,7 +64,13 @@ export default function KeyboardShortcutsPage() {
                 <tr key={shortcut.action}>
                   <td>{shortcut.label}</td>
                   <td className="whitespace-nowrap">
-                    <Keys combo={shortcut.keys} />
+                    <Keys combo={shortcut.browserKeys ?? shortcut.keys} />
+                    {shortcut.browserKeys && (
+                      <>
+                        {" "}
+                        (installed app: <Keys combo={shortcut.keys} />)
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -70,6 +78,10 @@ export default function KeyboardShortcutsPage() {
           </table>
         </section>
       ))}
+      <p>
+        On a Mac, <kbd>Option</kbd> plus a letter types a character, so use the
+        menus instead of the <kbd>Alt</kbd> keys above.
+      </p>
       <h2>Voice typing</h2>
       <p>
         Hold <Keys combo="Alt+V" /> to dictate and release it to stop.{" "}

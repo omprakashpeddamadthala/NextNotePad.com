@@ -25,12 +25,13 @@ import {
   explainCronExpression,
 } from "@/services/devTools/networkGitTools";
 import { copyToClipboard, openOutputAsNewTab } from "./editorBridge";
+import { useKeptState } from "./useKeptState";
 
 export function RegexTesterPanel() {
-  const [pattern, setPattern] = useState(REGEX_LIBRARY[0].pattern);
-  const [flags, setFlags] = useState("g");
-  const [text, setText] = useState(REGEX_LIBRARY[0].sample);
-  const [replaceWith, setReplaceWith] = useState("[REDACTED]");
+  const [pattern, setPattern] = useKeptState("regex.pattern", REGEX_LIBRARY[0].pattern);
+  const [flags, setFlags] = useKeptState("regex.flags", "g");
+  const [text, setText] = useKeptState("regex.text", REGEX_LIBRARY[0].sample);
+  const [replaceWith, setReplaceWith] = useKeptState("regex.replaceWith", "[REDACTED]");
 
   const result = useMemo(
     () => runRegexTest(pattern, flags, text, replaceWith),
@@ -56,8 +57,8 @@ export function RegexTesterPanel() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-4 gap-2">
-        <div className="sm:col-span-3 space-y-1">
+      <div className="grid grid-cols-1 @xl:grid-cols-4 gap-2">
+        <div className="@xl:col-span-3 space-y-1">
           <Label className="text-xs">Regular Expression</Label>
           <Input
             value={pattern}
@@ -83,7 +84,7 @@ export function RegexTesterPanel() {
         </p>
       )}
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
         <div className="space-y-2">
           <Label className="text-xs">Test String</Label>
           <Textarea
@@ -155,13 +156,17 @@ const SAMPLE_JWT =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiJ1c2VyXzEyMyIsIm5hbWUiOiJOZXh0Tm90ZVBhZCBEZXYiLCJpYXQiOjE3MzU2ODk2MDB9.demo-signature";
 
 export function JwtPanel() {
-  const [mode, setMode] = useState<"decode" | "sign">("decode");
-  const [token, setToken] = useState(SAMPLE_JWT);
-  const [payloadJson, setPayloadJson] = useState('{\n  "sub": "1234567890",\n  "name": "NextNotePad",\n  "role": "admin"\n}');
-  const [secret, setSecret] = useState("my-super-secret-key");
-  const [alg, setAlg] = useState<"HS256" | "HS384" | "HS512">("HS256");
-  const [signedToken, setSignedToken] = useState("");
+  const [mode, setMode] = useKeptState<"decode" | "sign">("jwt.mode", "decode");
+  const [token, setToken] = useKeptState("jwt.token", SAMPLE_JWT);
+  const [payloadJson, setPayloadJson] = useKeptState("jwt.payloadJson", '{\n  "sub": "1234567890",\n  "name": "NextNotePad",\n  "role": "admin"\n}');
+  const [secret, setSecret] = useKeptState("jwt.secret", "my-super-secret-key");
+  const [alg, setAlg] = useKeptState<"HS256" | "HS384" | "HS512">("jwt.alg", "HS256");
+  const [signed, setSigned] = useState<{ source: string; token: string } | null>(null);
   const [signError, setSignError] = useState<string | null>(null);
+
+  // A signed token is only shown while it still matches the fields above it.
+  const signSource = JSON.stringify([payloadJson, secret, alg]);
+  const signedToken = signed?.source === signSource ? signed.token : "";
 
   const decoded = useMemo(() => {
     try {
@@ -175,7 +180,7 @@ export function JwtPanel() {
     setSignError(null);
     try {
       const jwt = await signHsJwt(payloadJson, secret, alg);
-      setSignedToken(jwt);
+      setSigned({ source: signSource, token: jwt });
     } catch (err) {
       setSignError(err instanceof Error ? err.message : "Failed to sign JWT");
     }
@@ -213,7 +218,7 @@ export function JwtPanel() {
             className="min-h-24 font-mono text-xs"
           />
           {decoded.ok ? (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3">
               <div className="space-y-1">
                 <div className="flex items-center justify-between">
                   <span className="text-xs font-semibold">Header</span>
@@ -262,8 +267,8 @@ export function JwtPanel() {
         </div>
       ) : (
         <div className="space-y-3">
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <div className="sm:col-span-2 space-y-1">
+          <div className="grid grid-cols-1 @xl:grid-cols-3 gap-2">
+            <div className="@xl:col-span-2 space-y-1">
               <Label className="text-xs">HMAC Secret</Label>
               <Input value={secret} onChange={(e) => setSecret(e.target.value)} className="font-mono text-xs" />
             </div>
@@ -316,8 +321,8 @@ const SAMPLE_CURL = `curl -X POST https://api.example.com/v1/notes \\
   -d '{"title":"Hello","public":true}'`;
 
 export function CurlConverterPanel() {
-  const [curlInput, setCurlInput] = useState(SAMPLE_CURL);
-  const [target, setTarget] = useState<"fetch" | "axios" | "python" | "go" | "php" | "httpie">("fetch");
+  const [curlInput, setCurlInput] = useKeptState("curl.curlInput", SAMPLE_CURL);
+  const [target, setTarget] = useKeptState<"fetch" | "axios" | "python" | "go" | "php" | "httpie">("curl.target", "fetch");
 
   const code = useMemo(() => curlToCode(curlInput, target), [curlInput, target]);
 
@@ -347,7 +352,7 @@ export function CurlConverterPanel() {
         ))}
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+      <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
         <div className="space-y-1.5">
           <Label className="text-xs">cURL Command</Label>
           <Textarea value={curlInput} onChange={(e) => setCurlInput(e.target.value)} className="min-h-52 font-mono text-xs" />
@@ -359,7 +364,7 @@ export function CurlConverterPanel() {
               <Button type="button" size="sm" variant="ghost" onClick={() => void copyToClipboard(code, "Code")} className="h-6 gap-1 text-[11px] cursor-pointer">
                 <Copy className="size-3" /> Copy
               </Button>
-              <Button type="button" size="sm" variant="ghost" onClick={() => void openOutputAsNewTab(`request.${target === "python" ? "py" : target === "go" ? "go" : target === "php" ? "php" : "ts"}`, code)} className="h-6 gap-1 text-[11px] cursor-pointer">
+              <Button type="button" size="sm" variant="ghost" onClick={() => void openOutputAsNewTab(`request.${target === "python" ? "py" : target === "go" ? "go" : target === "php" ? "php" : "ts"}`, code)} className="in-data-standalone:hidden h-6 gap-1 text-[11px] cursor-pointer">
                 <FilePlus2 className="size-3" /> New Tab
               </Button>
             </div>
@@ -372,7 +377,7 @@ export function CurlConverterPanel() {
 }
 
 export function SubnetCalculatorPanel() {
-  const [cidr, setCidr] = useState("192.168.1.4/24");
+  const [cidr, setCidr] = useKeptState("subnet.cidr", "192.168.1.4/24");
 
   const info = useMemo(() => {
     try {
@@ -389,7 +394,7 @@ export function SubnetCalculatorPanel() {
         <Input value={cidr} onChange={(e) => setCidr(e.target.value)} placeholder="10.0.0.1/24" className="font-mono text-xs" />
       </div>
       {info.ok ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5 text-xs">
+        <div className="grid grid-cols-1 @xl:grid-cols-2 @2xl:grid-cols-3 gap-2.5 text-xs">
           {[
             ["Network Address", `${info.data.network}/${info.data.prefix}`],
             ["Broadcast Address", info.data.broadcast],
@@ -413,7 +418,7 @@ export function SubnetCalculatorPanel() {
 }
 
 export function CronHelperPanel() {
-  const [expr, setExpr] = useState("*/15 9-18 * * 1-5");
+  const [expr, setExpr] = useKeptState("cron.expr", "*/15 9-18 * * 1-5");
   const parsed = useMemo(() => explainCronExpression(expr), [expr]);
 
   const presets = [
@@ -460,7 +465,7 @@ export function CronHelperPanel() {
 
 export function TimestampPanel() {
   const [nowSec, setNowSec] = useState(() => Math.floor(Date.now() / 1000));
-  const [input, setInput] = useState(() => String(Math.floor(Date.now() / 1000)));
+  const [input, setInput] = useKeptState("timestamp.input", () => String(Math.floor(Date.now() / 1000)));
 
   useEffect(() => {
     const id = setInterval(() => setNowSec(Math.floor(Date.now() / 1000)), 1000);
@@ -510,7 +515,7 @@ export function TimestampPanel() {
       </div>
 
       {parsed ? (
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs">
+        <div className="grid grid-cols-1 @xl:grid-cols-2 gap-2.5 text-xs">
           {[
             ["Unix (seconds)", String(parsed.unixSec)],
             ["Unix (milliseconds)", String(parsed.unixMs)],
@@ -599,7 +604,7 @@ export function UuidNanoIdPanel() {
           <Button type="button" size="sm" variant="ghost" onClick={() => void copyToClipboard(output, "IDs")} className="h-6 gap-1 text-[11px] cursor-pointer">
             <Copy className="size-3" /> Copy All
           </Button>
-          <Button type="button" size="sm" variant="ghost" onClick={() => void openOutputAsNewTab("generated-ids.txt", output)} className="h-6 gap-1 text-[11px] cursor-pointer">
+          <Button type="button" size="sm" variant="ghost" onClick={() => void openOutputAsNewTab("generated-ids.txt", output)} className="in-data-standalone:hidden h-6 gap-1 text-[11px] cursor-pointer">
             <FilePlus2 className="size-3" /> New Tab
           </Button>
         </div>
@@ -610,7 +615,7 @@ export function UuidNanoIdPanel() {
 }
 
 export function TotpPanel() {
-  const [secret, setSecret] = useState("JBSWY3DPEHPK3PXP");
+  const [secret, setSecret] = useKeptState("totp.secret", "JBSWY3DPEHPK3PXP");
   const [tick, setTick] = useState(() => Date.now());
   const [totp, setTotp] = useState<{ code: string; remainingSeconds: number } | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -689,14 +694,14 @@ export function TotpPanel() {
 
 export function KeyPairPanel() {
   const [algo, setAlgo] = useState<"ECDSA-P256" | "RSA-2048">("ECDSA-P256");
-  const [keys, setKeys] = useState<{ publicKeyPem: string; privateKeyPem: string; publicJwk: string } | null>(null);
+  const [keys, setKeys] = useState<{ algo: string; publicKeyPem: string; privateKeyPem: string; publicJwk: string } | null>(null);
   const [busy, setBusy] = useState(false);
 
   async function generate(nextAlgo = algo) {
     setBusy(true);
     try {
       const res = await generateWebCryptoKeyPair(nextAlgo);
-      setKeys(res);
+      setKeys({ algo: nextAlgo, ...res });
     } finally {
       setBusy(false);
     }
@@ -721,8 +726,8 @@ export function KeyPairPanel() {
           {busy ? "Generating…" : "Generate Key Pair"}
         </Button>
       </div>
-      {keys && (
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+      {keys?.algo === algo && (
+        <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-3">
           {[
             ["Public Key (PEM)", keys.publicKeyPem],
             ["Private Key (PKCS#8 PEM)", keys.privateKeyPem],
@@ -744,7 +749,7 @@ export function KeyPairPanel() {
 }
 
 export function ChmodPanel() {
-  const [octal, setOctal] = useState("755");
+  const [octal, setOctal] = useKeptState("chmod.octal", "755");
   const parsed = useMemo(() => {
     try {
       return { ok: true as const, data: chmodToSymbolic(octal) };

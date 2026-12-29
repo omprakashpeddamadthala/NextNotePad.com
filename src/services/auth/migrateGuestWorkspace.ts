@@ -105,8 +105,10 @@ export async function migrateOrLoadCloudWorkspace(): Promise<string | null> {
     return loadedWorkspaceId;
   }
 
-  useWorkspaceStore.getState().replaceAll(toNodeMap(cloudNodes));
-  useTabsStore.getState().resetSession();
+  const cloudMap = toNodeMap(cloudNodes);
+  useWorkspaceStore.getState().replaceAll(cloudMap);
+  // Closes guest tabs, but keeps a Drive note opened while this was loading.
+  useTabsStore.getState().closeMissing((id) => Boolean(cloudMap[id]) && !cloudMap[id].deleted);
   const recentIds = new Set(
     useRecentFilesStore
       .getState()

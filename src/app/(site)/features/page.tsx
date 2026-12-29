@@ -172,8 +172,8 @@ export default function FeaturesPage() {
 
       <h2>Text and developer tools</h2>
       <p>
-        A Tools menu covers the small jobs that usually send you to a separate
-        website: formatting JSON, XML, HTML, CSS, JavaScript and TypeScript;
+        A Dev Tools panel sits beside your note and covers the small jobs that
+        usually send you to a separate website: formatting JSON, XML, HTML, CSS, JavaScript and TypeScript;
         converting case; sorting and de-duplicating lines; Base64, URL and HTML
         encoding; SHA hashes; UUIDs; Unix timestamp conversion and JWT decoding.
         The full list is on the <Link href="/developers">developer page</Link>.

@@ -117,6 +117,7 @@ export function GlobalActionsRegistrar() {
   );
   useRegisterAction("search.quickOpen", () => useDialogStore.getState().openDialog("quickOpen"), []);
   useRegisterAction("view.commandPalette", () => useDialogStore.getState().openDialog("commandPalette"), []);
+  useRegisterAction("view.openSettings", () => useDialogStore.getState().openDialog("settings"), []);
   useRegisterAction("tools.diffChecker", () => openDiffCheckerForActiveTab(), []);
 
   return (

@@ -35,6 +35,7 @@ interface TabsActions {
   reopenClosed: () => string | null;
   setSplitView: (split: SplitView | null) => void;
   resetSession: () => void;
+  closeMissing: (exists: (fileId: string) => boolean) => void;
   remapFileIds: (idMap: Record<string, string>) => void;
   nextTab: () => void;
   previousTab: () => void;
@@ -192,6 +193,20 @@ export const useTabsStore = create<TabsState & TabsActions>()(
 
       resetSession: () =>
         set({ tabs: [], activeTabId: null, dirtyTabIds: {}, closedStack: [], splitView: null }),
+
+      closeMissing: (exists) =>
+        set((state) => {
+          const tabs = state.tabs.filter((t) => exists(t.fileId));
+          const isOpen = (tabId: string) => tabs.some((t) => t.id === tabId);
+          const { activeTabId, splitView } = state;
+          return {
+            tabs,
+            activeTabId: activeTabId && isOpen(activeTabId) ? activeTabId : (tabs[0]?.id ?? null),
+            closedStack: state.closedStack.filter((t) => exists(t.fileId)),
+            splitView:
+              splitView && isOpen(splitView.leftTabId) && isOpen(splitView.rightTabId) ? splitView : null,
+          };
+        }),
 
       remapFileIds: (idMap) =>
         set((state) => ({
