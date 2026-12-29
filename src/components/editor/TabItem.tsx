@@ -47,7 +47,6 @@ export function TabItem({
   const closeRight = useTabsStore((s) => s.closeRight);
   const pinTab = useTabsStore((s) => s.pinTab);
 
-
   return (
     <ContextMenu>
       <ContextMenuTrigger asChild>

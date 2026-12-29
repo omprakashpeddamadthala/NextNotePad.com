@@ -13,7 +13,7 @@ function fromBase64UrlToString(segment: string): string {
   return new TextDecoder("utf-8").decode(bytes);
 }
 
-export interface DecodedJwtResult {
+interface DecodedJwtResult {
   header: Record<string, unknown>;
   payload: Record<string, unknown>;
   signature: string;
@@ -61,29 +61,10 @@ export async function signHsJwt(
   return `${signingInput}.${toBase64Url(new Uint8Array(sig))}`;
 }
 
-export async function computeHmacHex(
-  message: string,
-  secret: string,
-  alg: "SHA-256" | "SHA-384" | "SHA-512" | "SHA-1" = "SHA-256",
-): Promise<string> {
-  const enc = new TextEncoder();
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: alg },
-    false,
-    ["sign"],
-  );
-  const sig = await crypto.subtle.sign("HMAC", key, enc.encode(message));
-  return Array.from(new Uint8Array(sig))
-    .map((b) => b.toString(16).padStart(2, "0"))
-    .join("");
-}
-
 /**
  * Generates an RFC 9562 time-ordered UUID v7.
  */
-export function generateUuidV7(): string {
+function generateUuidV7(): string {
   const now = Date.now();
   const hi = Math.floor(now / 0x10000);
   const lo = now % 0x10000;

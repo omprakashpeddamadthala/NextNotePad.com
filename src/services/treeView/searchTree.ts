@@ -1,12 +1,12 @@
 import { isContainer, type TreeNode } from "./treeModel";
 
-export interface TreeSearch {
+interface TreeSearch {
   query: string;
   keys: boolean;
   values: boolean;
 }
 
-export interface SearchResult {
+interface SearchResult {
   /** Matching node ids in document order. */
   matches: string[];
   /** Ancestors of matches: opened so every match is visible. */
@@ -39,7 +39,7 @@ export function searchTree(root: TreeNode, search: TreeSearch): SearchResult {
   return { matches, ancestors };
 }
 
-export interface VisibleRow {
+interface VisibleRow {
   node: TreeNode;
   depth: number;
 }

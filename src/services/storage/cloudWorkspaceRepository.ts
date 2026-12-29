@@ -6,7 +6,6 @@ import {
   getCachedDriveFileIndexSync,
   getCachedWorkspaceListSync,
   getCachedWorkspaceTreeSync,
-  hasCachedWorkspaceTreeSync,
   invalidateDriveFileIndex,
   invalidateFileContent,
   invalidateWorkspaceTree,
@@ -24,7 +23,6 @@ export {
   getCachedDriveFileIndexSync,
   getCachedWorkspaceListSync,
   getCachedWorkspaceTreeSync,
-  hasCachedWorkspaceTreeSync,
   prefetchFileContents,
 };
 

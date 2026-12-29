@@ -3,7 +3,7 @@ import { persist, createJSONStorage } from "zustand/middleware";
 import { zustandLocalStorage } from "@/services/storage/localStorageService";
 
 type BottomPanelTab = "search" | "console";
-export type TreeViewLayout = "full" | "side";
+type TreeViewLayout = "full" | "side";
 
 interface UIState {
   sidebarVisible: boolean;

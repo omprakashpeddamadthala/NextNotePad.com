@@ -23,7 +23,7 @@ interface SitePage {
   /** Short label for nav, footer and breadcrumbs. */
   navLabel: string;
   section: SiteSection;
-  /** The search-intent cluster this URL owns (see docs/seo/keyword-map.md). */
+  /** The search-intent cluster this URL owns (see docs/seo/keyword-clusters.md). */
   primaryKeyword: string;
   /** ISO date the copy was last checked against the product. */
   lastReviewed: string;

@@ -1,11 +1,11 @@
-export interface ParsedCurl {
+interface ParsedCurl {
   method: string;
   url: string;
   headers: Record<string, string>;
   body: string | null;
 }
 
-export function parseCurlCommand(cmd: string): ParsedCurl {
+function parseCurlCommand(cmd: string): ParsedCurl {
   const normalized = cmd.replace(/\\\r?\n/g, " ").trim();
   const tokens: string[] = [];
   let curr = "";
@@ -169,7 +169,7 @@ export function inspectAndCleanUrl(rawUrl: string): {
   }
 }
 
-export function ipv4ToInt(ip: string): number {
+function ipv4ToInt(ip: string): number {
   const parts = ip.trim().split(".");
   if (parts.length !== 4) throw new Error("Invalid IPv4 address");
   let out = 0;
@@ -182,7 +182,7 @@ export function ipv4ToInt(ip: string): number {
   return out >>> 0;
 }
 
-export function intToIpv4(num: number): string {
+function intToIpv4(num: number): string {
   return [(num >>> 24) & 255, (num >>> 16) & 255, (num >>> 8) & 255, num & 255].join(".");
 }
 

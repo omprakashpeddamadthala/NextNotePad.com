@@ -1,6 +1,6 @@
 # NextNotePad.com — Project Spec
 
-_Last updated: 2026-12-27 · App version 1.0.0_
+_Last updated: 2026-12-29 · App version 1.0.0_
 
 This is the blueprint Claude reads before doing anything. It describes the app **as it exists today**. Any new task adds a section under "Current task" and must be approved before code is written.
 
@@ -103,7 +103,7 @@ CLAUDE.md was written as a general template. These parts don't match this app:
 1. **Supabase** — CLAUDE.md says Supabase. This app uses Prisma + Postgres + Google Drive. Supabase is **not** used.
 2. **Vercel** — CLAUDE.md says Vercel. This app ships as a Docker image.
 3. **Folders** — CLAUDE.md lists `/app`, `/app/(admin)`, `/app/interview/[token]`, `/supabase`. This app keeps code in `/src` (`src/app`, `src/components`, `src/lib`, `src/services`, `src/store`) and `/prisma`. There are no interview or candidate pages.
-4. **Secrets** — `docker-compose.yml` contains a real-looking database password and server IP as default values. That breaks the "never put passwords in code" rule and should be moved out and the password changed.
+4. **Secrets** — `Dockerfile` and `docker-compose.yml` contain a real-looking database password and server IP as default values. That breaks the "never put passwords in code" rule and should be moved out and the password changed.
 
 ---
 
@@ -120,7 +120,28 @@ For every task:
 
 ---
 
-## 21. Current task — 3D redesign of the whole interface (approved and built 2026-12-27; signed-in and admin check by user pending)
+## 22. Current task — Project cleanup and new README (requested 2026-12-29)
+
+**Goal:** Remove what isn't used and make the README match the app. The app must look and behave exactly the same.
+
+### Planned changes
+
+- Delete unused functions, and stop exporting code that is only used inside its own file.
+- Remove empty folders and the ignore rules for tools this project doesn't use.
+- Rewrite `README.md` and add `docs/architecture.svg`.
+
+### Not changed
+
+- App behaviour, API, database, packages and SEO research files.
+- The database password in `Dockerfile` and `docker-compose.yml` (see section 6). Removing it could stop the live site if the server relies on it.
+
+### Done when
+
+- Types, lint, tests and build pass, and the editor works in the browser.
+
+---
+
+## 21. Previous task — 3D redesign of the whole interface (approved and built 2026-12-27; signed-in and admin check by user pending)
 
 **What the user asked (2026-12-27):** "Enhance complete UI/UX design with 3D. All functionality should be the same. It should be professional and attractive to any users to use daily. Follow best coding practices."
 

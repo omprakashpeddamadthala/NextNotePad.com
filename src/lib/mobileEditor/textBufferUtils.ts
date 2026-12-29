@@ -1,23 +1,23 @@
 /** Pure text, cursor, selection, search, and undo helpers for the mobile touch editor. */
 
-export interface CursorLineInfo {
+interface CursorLineInfo {
   line: number;
   column: number;
   totalLines: number;
 }
 
-export interface TextEditResult {
+interface TextEditResult {
   nextText: string;
   nextStart: number;
   nextEnd: number;
 }
 
-export interface TextMatchRange {
+interface TextMatchRange {
   start: number;
   end: number;
 }
 
-export interface HistorySnapshot {
+interface HistorySnapshot {
   value: string;
   selectionStart: number;
   selectionEnd: number;
