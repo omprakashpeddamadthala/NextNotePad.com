@@ -26,9 +26,9 @@ import { readNoteContent } from "@/services/copyNote";
 import {
   fetchVersionText,
   fetchVersions,
-  restoreVersion,
   type NoteVersion,
 } from "@/services/versionHistory";
+import { replaceNoteText } from "@/services/replaceNoteText";
 import type { FileNode } from "@/types/file";
 
 const MonacoDiffEditor = dynamic(
@@ -151,7 +151,8 @@ function VersionBrowser({ file, onDone }: { file: FileNode; onDone: () => void }
     const version = versions?.find((v) => v.id === preview.id);
     setRestoring(true);
     try {
-      await restoreVersion(file.id, preview.text);
+      // Becomes the newest version, so the one it replaces stays in the history.
+      await replaceNoteText(file.id, preview.text);
       toast.success(`Restored the version from ${version ? formatWhen(version.modifiedTime) : "earlier"}`, {
         description: "The text it replaced is still in the history.",
       });

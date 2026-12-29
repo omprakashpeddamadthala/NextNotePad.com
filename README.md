@@ -87,7 +87,7 @@ Never commit `.env` or `.env.local`.
 | `npm run seo:audit`      | Check the public pages for SEO problems |
 | `npm run generate:icons` | Rebuild the app icons                   |
 
-Test suites: `contrast`, `dev-tools`, `dictation`, `drive`, `drive-cache`, `goals`, `last-note`, `local-mirror`, `lock`, `note-export`, `save-status`, `seo`, `shortcuts`, `smart-paste`, `snippets`, `spellcheck`, `templates`, `text-tools`, `tree-view`. The Drive suites use a fake Drive, so they never touch real files.
+Test suites: `contrast`, `daily-log`, `dev-tools`, `dictation`, `drive`, `drive-cache`, `goals`, `last-note`, `local-mirror`, `lock`, `note-export`, `save-status`, `seo`, `shortcuts`, `smart-paste`, `snippets`, `spellcheck`, `templates`, `text-tools`, `tree-view`. The Drive suites use a fake Drive, so they never touch real files.
 
 ## Project structure
 

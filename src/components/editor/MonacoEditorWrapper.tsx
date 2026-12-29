@@ -254,6 +254,17 @@ export function MonacoEditorWrapper({
     }
   }
 
+  /** Jumps to a requested line. Also called after loading, because a note may not be open yet when asked. */
+  function goToPendingLine(id: string) {
+    const target = usePendingGotoStore.getState().pending;
+    const editor = editorRef.current;
+    if (!editor || target?.fileId !== id || editor.getModel() !== modelRegistry.getModel(id)) return;
+    editor.setPosition({ lineNumber: target.line, column: target.column });
+    editor.revealLineInCenter(target.line);
+    editor.focus();
+    usePendingGotoStore.getState().clear();
+  }
+
   async function switchToFile(id: string, tid: string) {
     const monaco = monacoRef.current;
     const editor = editorRef.current;
@@ -319,6 +330,7 @@ export function MonacoEditorWrapper({
       eol: model.getValue().includes("\r\n") ? "CRLF" : "LF",
     });
     scheduleWordCount();
+    goToPendingLine(id);
     if (takeNoteFromPaste(id)) smartPasteRef.current?.offerWholeNote();
   }
 
@@ -336,16 +348,7 @@ export function MonacoEditorWrapper({
 
   const pendingGoto = usePendingGotoStore((s) => s.pending);
   useEffect(() => {
-    if (!pendingGoto || pendingGoto.fileId !== fileId) return;
-    const editor = editorRef.current;
-    if (!editor || editor.getModel() !== modelRegistry.getModel(fileId)) return;
-    editor.setPosition({
-      lineNumber: pendingGoto.line,
-      column: pendingGoto.column,
-    });
-    editor.revealLineInCenter(pendingGoto.line);
-    editor.focus();
-    usePendingGotoStore.getState().clear();
+    if (pendingGoto) goToPendingLine(fileId);
   }, [pendingGoto, fileId]);
 
   const handleMount: OnMount = (editor, monaco) => {

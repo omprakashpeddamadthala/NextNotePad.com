@@ -43,6 +43,7 @@ Main features: Monaco editor (the VS Code editor), tabs and split view, file exp
 | --------------------------------------------------------------------------------------------------- | ----------------------------------------------- |
 | `/`                                                                                                 | The editor itself (Guest Mode if not signed in) |
 | `/features`, `/faq`, `/security`, `/developers`, `/keyboard-shortcuts`                              | Info pages                                      |
+| `/tools` and six pages below it, such as `/tools/json-formatter`                                    | Developer tools, usable without an account      |
 | `/notepad-plus-plus-alternative`                                                                    | SEO landing page                                |
 | `/guides`, `/guides/how-to-save-notes-online`, `/guides/organize-notes-with-folders-and-workspaces` | How-to guides                                   |
 | `sitemap.xml`, `robots.txt`, `manifest`, Open Graph image                                           | SEO / PWA files                                 |
@@ -120,7 +121,7 @@ For every task:
 
 ---
 
-## 24. Current task — Improvement plan, Phase 2: build the habit (approved 2026-12-29; in progress)
+## 24. Current task — Improvement plan, Phase 2: build the habit (approved and built 2026-12-29; real Google sign-in and installed-app check by user pending)
 
 **What the user asked (2026-12-29):** "start phase 2 also". Phase 2 of the plan: Smart Paste, secret guard, the first six tool pages, a snippet library, and the daily log with tasks.
 
@@ -171,7 +172,7 @@ For every task:
 **Tasks**
 - A new "Open tasks" tab in Calendar & Goals lists every `- [ ]` line from all unlocked notes, with this week's goals above them.
 - Clicking a task opens its note at that line. Ticking it changes that line in the note, but only if the line is still the same as when it was read.
-- Older daily logs are left out, because their open tasks were copied forward.
+- Older daily logs are left out when their open tasks were copied forward. The Snippets folder is left out too.
 
 ### Not in this phase
 - Everything in Phase 3

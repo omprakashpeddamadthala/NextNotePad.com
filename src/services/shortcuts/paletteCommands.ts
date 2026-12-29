@@ -1,5 +1,7 @@
 import {
   Braces,
+  ClipboardCopy,
+  ListTodo,
   Palette,
   Trash2,
   Download,
@@ -57,6 +59,7 @@ import { runAction } from "@/services/shortcuts/actionRegistry";
 import { THEME_ORDER } from "@/lib/constants/themes";
 import { THEME_MODULES } from "@/lib/monaco/themes";
 import { emptyTrash } from "@/services/fileOperations";
+import { copyStandupSummary } from "@/services/dailyNotes";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import {
   CASE_CONVERTER_OPTIONS,
@@ -155,6 +158,20 @@ function buildCommands(): PaletteCommand[] {
       category: "File",
       icon: LayoutTemplate,
       run: () => useDialogStore.getState().openDialog("templates"),
+    },
+    {
+      id: "open-tasks",
+      label: "Open Tasks from All Notes",
+      category: "File",
+      icon: ListTodo,
+      run: () => openGoalsCalendarView({ tasks: true }),
+    },
+    {
+      id: "copy-standup",
+      label: "Copy Standup Summary",
+      category: "File",
+      icon: ClipboardCopy,
+      run: () => void copyStandupSummary(),
     },
     {
       id: "file.versionHistory",

@@ -78,9 +78,14 @@ export default function FeaturesPage() {
           folders and files. Without an account you get one workspace.
         </li>
         <li>
-          <strong>Daily notes.</strong> One command creates or opens
-          today&apos;s note, named by date, inside a &quot;Daily Notes&quot;
-          folder.
+          <strong>Daily log.</strong> One command opens today&apos;s note with
+          Done, Next and Blocked. Tasks you did not finish move into the next
+          log, and one click copies a summary for your standup.
+        </li>
+        <li>
+          <strong>Open tasks.</strong> Lines that start with{" "}
+          <code>- [ ]</code> in any note appear together in one list. Tick them
+          there and the note is updated.
         </li>
         <li>
           <strong>Favorites and recent files</strong> for jumping back to what
