@@ -179,6 +179,12 @@ export default function FeaturesPage() {
         The full list is on the <Link href="/developers">developer page</Link>.
       </p>
       <p>
+        <strong>Smart Paste</strong> notices when you paste JSON, SQL, a JWT, a
+        cURL command, a timestamp, a cron schedule or Base64, and offers the
+        matching action. It also warns you when a paste looks like a private key
+        or an access token. Both checks run in your browser.
+      </p>
+      <p>
         There are also optional AI tools that fix grammar and spelling or turn
         text into Markdown. These send the selected text to Google Gemini to
         process it, so avoid using them on anything confidential.

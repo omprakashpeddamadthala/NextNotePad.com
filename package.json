@@ -28,6 +28,7 @@
     "test:goals": "tsx --test src/services/goals/goalModel.test.ts",
     "test:contrast": "tsx --test src/lib/color/contrast.test.ts",
     "test:dev-tools": "tsx --test src/services/devTools/devTools.test.ts",
+    "test:smart-paste": "tsx --test src/services/smartPaste/detect.test.ts",
     "test:shortcuts": "tsx --test src/lib/constants/shortcuts.test.ts",
     "test:last-note": "tsx --test src/services/lastNote.test.ts",
     "test:save-status": "tsx --test src/store/syncStatusStore.test.ts",

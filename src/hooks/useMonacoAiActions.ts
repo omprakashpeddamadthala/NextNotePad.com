@@ -8,6 +8,7 @@ import {
   generateMarkdown,
   generatePrompt,
 } from "@/services/ai/aiText";
+import { detectSecret } from "@/services/smartPaste/detect";
 import { ApiError } from "@/lib/api/fetchJson";
 
 interface UseMonacoAiActionsParams {
@@ -47,6 +48,7 @@ interface StreamingAiActionConfig {
 function runStreamingAiAction(
   editor: MonacoEditorNS.IStandaloneCodeEditor,
   config: StreamingAiActionConfig,
+  allowSecrets = false,
 ): void {
   const { isRunning } = config;
   if (isRunning.current) {
@@ -64,6 +66,15 @@ function runStreamingAiAction(
   const original = model.getValueInRange(range);
   if (!original.trim()) {
     toast.error(config.emptyMessage);
+    return;
+  }
+
+  const secret = allowSecrets ? null : detectSecret(original);
+  if (secret) {
+    toast.warning(`This text seems to contain ${secret}. AI tools send text to Google Gemini.`, {
+      duration: 15_000,
+      action: { label: "Send anyway", onClick: () => runStreamingAiAction(editor, config, true) },
+    });
     return;
   }
 

@@ -18,6 +18,7 @@ export const DEFAULT_SETTINGS: EditorSettings = {
   autoClosingBrackets: true,
   zoomLevel: 0,
   dictationAutoCorrect: true,
+  smartPaste: true,
   spellCheck: false,
   spellCheckWords: [],
   userTemplates: [],

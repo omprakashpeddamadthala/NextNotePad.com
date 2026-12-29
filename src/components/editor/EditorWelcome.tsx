@@ -18,6 +18,7 @@ import {
 import { toast } from "sonner";
 import { getFileIcon } from "@/lib/fileIcons";
 import { SaveStatusDot } from "@/components/auth/SaveStatusDot";
+import { usePasteToNewNote } from "@/hooks/usePasteToNewNote";
 import { useSaveStatus } from "@/hooks/useSaveStatus";
 import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
 import { shortcutKeys, withShortcut } from "@/lib/constants/shortcuts";
@@ -109,6 +110,7 @@ export function EditorWelcome() {
   const nodes = useWorkspaceStore((s) => s.nodes);
   const openDialog = useDialogStore((s) => s.openDialog);
   const saveStatus = useSaveStatus();
+  usePasteToNewNote();
   const newFileKeys = shortcutKeys("file.new");
 
   const recentFiles = recentNotes(recent, nodes).slice(0, 8);
@@ -128,7 +130,7 @@ export function EditorWelcome() {
                 </span>
               </h1>
               <p className="mt-0.5 text-xs text-muted-foreground">
-                Simple, offline-first notes, code, and goals.
+                Paste anything to start a note, or choose an option below.
               </p>
             </div>
           </div>

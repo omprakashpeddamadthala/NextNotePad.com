@@ -14,6 +14,7 @@ import {
   Minus,
   Plus,
   RotateCcw,
+  ClipboardPaste,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -388,6 +389,12 @@ def calculate_metrics(items: list[dict]) -> float:
               label: "Auto-Close Brackets",
               desc: "Automatically insert closing quotes, brackets, and braces",
               icon: Brackets,
+            },
+            {
+              key: "smartPaste" as const,
+              label: "Smart Paste",
+              desc: "Offer matching actions when you paste JSON, SQL, a JWT, cURL and more. Works in your browser only.",
+              icon: ClipboardPaste,
             },
             {
               key: "spellCheck" as const,

@@ -42,6 +42,7 @@ import type { editor as MonacoEditorNS } from "monaco-editor";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { LoadFailure } from "@/components/ui/load-failure";
 import { LockedFileOverlay } from "./LockedFileOverlay";
+import { PasteBar } from "./PasteBar";
 import { handleMonacoBeforeMount } from "@/lib/monaco/setupMonaco";
 import { THEME_MODULES } from "@/lib/monaco/themes";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
@@ -55,8 +56,10 @@ import { useExplorerSelectionStore } from "@/store/explorerSelectionStore";
 import { formatActiveEditor } from "@/services/formatting/formatActiveEditor";
 import { toggleBookmark, nextBookmarkLine } from "@/lib/monaco/bookmarks";
 import { closeFindWidget, toggleFindWidget } from "@/lib/monaco/findWidget";
+import { attachSmartPaste, takeNoteFromPaste, type PasteHint, type SmartPaste } from "@/lib/monaco/smartPaste";
 import { attachSpellCheck } from "@/lib/monaco/spellcheck";
 import { loadMonacoReact } from "@/lib/monaco/loadMonacoReact";
+import { treeFormatFor } from "@/services/treeView/parseNote";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { usePendingGotoStore } from "@/store/pendingGotoStore";
 import { useMarkdownPreviewContentStore } from "@/store/markdownPreviewContentStore";
@@ -122,6 +125,9 @@ export function MonacoEditorWrapper({
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState<unknown>(null);
   const [reloadNonce, setReloadNonce] = useState(0);
+  const [pasteHint, setPasteHint] = useState<PasteHint | null>(null);
+  const smartPasteRef = useRef<SmartPaste | null>(null);
+  const runFirstPasteActionRef = useRef<(() => void) | null>(null);
   const isMobile = useIsMobile();
 
   const theme = useSettingsStore((s) => s.theme);
@@ -313,6 +319,7 @@ export function MonacoEditorWrapper({
       eol: model.getValue().includes("\r\n") ? "CRLF" : "LF",
     });
     scheduleWordCount();
+    if (takeNoteFromPaste(id)) smartPasteRef.current?.offerWholeNote();
   }
 
   useEffect(() => {
@@ -347,6 +354,11 @@ export function MonacoEditorWrapper({
 
     const detachSpellCheck = attachSpellCheck(monaco, editor);
     editor.onDidDispose(detachSpellCheck);
+    smartPasteRef.current = attachSmartPaste(monaco, editor, {
+      isEnabled: () => useSettingsStore.getState().settings.smartPaste,
+      onHint: setPasteHint,
+      runFirst: () => runFirstPasteActionRef.current?.(),
+    });
 
     const initialModel = editor.getModel();
     void switchToFile(fileId, tabId).then(() => {
@@ -603,6 +615,15 @@ export function MonacoEditorWrapper({
           fileId={fileId}
           tabId={tabId}
           saveActiveFile={saveActiveFile}
+        />
+      )}
+      {pasteHint && !isLocked && (
+        <PasteBar
+          hint={pasteHint}
+          fileId={fileId}
+          canShowTree={file?.type === "file" && treeFormatFor(file.language, file.name) === "json"}
+          runFirstRef={runFirstPasteActionRef}
+          onHide={() => smartPasteRef.current?.hide()}
         />
       )}
       {isLocked && <LockedFileOverlay key={fileId} fileId={fileId} />}
