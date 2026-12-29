@@ -54,8 +54,13 @@ Each URL owns one primary intent (enforced by the cannibalization test in `seo.t
 | `/guides/how-to-save-notes-online` | live | save notes online | save text online, notes in Google Drive, backup notes, notepad that saves |
 | `/guides/organize-notes-with-folders-and-workspaces` | live | how to organize digital notes | notes with folders, note organization |
 | `/faq` | live | online notepad faq | does it work offline, is it free |
-| `/diff-checker` | proposed | diff checker / compare text online | compare two files, text compare |
-| `/json-formatter` | proposed | json formatter online | json beautifier, minify json |
+| `/tools/diff-checker` | live | diff checker / compare text online | compare two files, text compare |
+| `/tools/json-formatter` | live | json formatter online | json beautifier, minify json |
+| `/tools` | live | online developer tools | all 52 tools in one place |
+| `/tools/regex-tester` | live | regex tester | javascript regex, capture groups |
+| `/tools/jwt-decoder` | live | jwt decoder | decode jwt, jwt expiry |
+| `/tools/curl-converter` | live | curl converter | curl to fetch, curl to python |
+| `/tools/cron-helper` | live | cron expression helper | cron next run, crontab schedule |
 | `/markdown-editor` | proposed | markdown editor online | markdown notepad, markdown preview |
 | `/devices` | proposed | notepad for mac / chromebook / linux | one page, not one per platform |
 | `/alternatives` | proposed | google keep / onenote / evernote / simplenote alternative | fair comparison hub; split later only if data justifies |

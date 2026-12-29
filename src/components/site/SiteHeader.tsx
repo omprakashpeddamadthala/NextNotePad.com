@@ -4,6 +4,7 @@ import { SiteNavLink } from "./SiteNavLink";
 
 const NAV = [
   { href: "/features", label: "Features" },
+  { href: "/tools", label: "Tools" },
   { href: "/developers", label: "Developers" },
   { href: "/notepad-plus-plus-alternative", label: "vs Notepad++" },
   { href: "/guides", label: "Guides" },

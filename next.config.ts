@@ -12,6 +12,9 @@ const nextConfig: NextConfig = {
   experimental: {
     reactCompiler: true,
   },
+  async redirects() {
+    return [{ source: "/dev-tools", destination: "/tools", permanent: true }];
+  },
   serverExternalPackages: ["@prisma/adapter-pg", "pg"],
   env: {
     NEXT_PUBLIC_MONACO_VERSION: monacoVersion,

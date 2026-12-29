@@ -6,12 +6,13 @@ import type { DiffOnMount, MonacoDiffEditor as DiffEditorInstance } from "@monac
 import { MonacoDiff } from "./MonacoDiff";
 import { Button } from "@/components/ui/button";
 import { useDiffViewStore } from "@/store/diffViewStore";
+import type { ThemeName } from "@/types/theme";
 
 // Kept in memory until the page reloads, like the input of the other tools.
 const pasted = { left: "", right: "" };
 
 /** Compares two pasted texts when there are no two notes to compare. */
-export function ScratchDiffView() {
+export function ScratchDiffView({ themeName }: { themeName?: ThemeName }) {
   const closeDiff = useDiffViewStore((s) => s.closeDiff);
   const editorRef = useRef<DiffEditorInstance | null>(null);
 
@@ -41,7 +42,7 @@ export function ScratchDiffView() {
             <ArrowLeftRight className="size-3.5" />
             <span className="hidden sm:inline">Swap</span>
           </Button>
-          <Button size="sm" variant="ghost" onClick={closeDiff} title="Close Diff">
+          <Button size="sm" variant="ghost" onClick={closeDiff} title="Close Diff" className="in-data-standalone:hidden">
             <X className="size-3.5" />
             <span className="hidden sm:inline">Close Diff</span>
           </Button>
@@ -52,6 +53,7 @@ export function ScratchDiffView() {
           original=""
           modified=""
           language="plaintext"
+          themeName={themeName}
           onMount={handleMount}
           options={{
             originalEditable: true,

@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { articleJsonLd, breadcrumbJsonLd } from "@/lib/seo/jsonLd";
 import { getSitePage } from "@/lib/seo/site";
+import { cn } from "@/lib/utils";
 
 interface ContentPageProps {
   path: string;
@@ -13,6 +14,8 @@ interface ContentPageProps {
   article?: boolean;
   /** Paths of related pages, rendered as a "Keep reading" list. */
   related?: string[];
+  /** A working tool, shown above the text at full page width. */
+  tool?: ReactNode;
   children: ReactNode;
 }
 
@@ -36,13 +39,14 @@ export function ContentPage({
   intro,
   article,
   related = [],
+  tool,
   children,
 }: ContentPageProps) {
   const page = getSitePage(path);
   const crumbs = path.split("/").filter(Boolean);
 
   return (
-    <article className="mx-auto max-w-3xl px-4 pt-8 sm:px-6">
+    <article className={cn("mx-auto px-4 pt-8 sm:px-6", tool ? "max-w-5xl" : "max-w-3xl")}>
       <JsonLd data={breadcrumbJsonLd(path)} />
       {article && <JsonLd data={articleJsonLd(path)} />}
 
@@ -92,7 +96,9 @@ export function ContentPage({
         )}
       </header>
 
-      <div className={PROSE}>{children}</div>
+      {tool && <div className="mt-6">{tool}</div>}
+
+      <div className={cn(PROSE, tool && "max-w-3xl")}>{children}</div>
 
       <aside className="shadow-raised mt-14 rounded-2xl border border-primary/15 bg-primary/5 p-6">
         <h2 className="text-lg font-semibold text-slate-900">Try it now</h2>

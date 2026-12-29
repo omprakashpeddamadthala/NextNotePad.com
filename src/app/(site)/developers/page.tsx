@@ -48,7 +48,7 @@ export default function DevelopersPage() {
         Paste something and the result updates as you type. The tools run in
         your browser, so what you paste into them is not uploaded. Open them
         with the Dev Tools button in the editor, or use the{" "}
-        <Link href="/dev-tools">full-page tools</Link>.
+        <Link href="/tools">full-page tools</Link>.
       </p>
       <table>
         <thead>

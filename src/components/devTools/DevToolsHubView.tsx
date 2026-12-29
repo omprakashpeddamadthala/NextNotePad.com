@@ -25,13 +25,13 @@ import { runAction } from "@/services/shortcuts/actionRegistry";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { cn } from "@/lib/utils";
 import { TransformToolPanel } from "./TransformToolPanel";
+import { CronHelperPanel } from "./CronHelperPanel";
+import { CurlConverterPanel } from "./CurlConverterPanel";
+import { JwtPanel } from "./JwtPanel";
+import { RegexTesterPanel } from "./RegexTesterPanel";
 import {
   ChmodPanel,
-  CronHelperPanel,
-  CurlConverterPanel,
-  JwtPanel,
   KeyPairPanel,
-  RegexTesterPanel,
   SubnetCalculatorPanel,
   TimestampPanel,
   TotpPanel,

@@ -121,6 +121,21 @@ test("Network, cURL, Cron, SemVer, Color and CSS helpers work cleanly", () => {
   assert.match(generateClampCss(16, 32), /^clamp\(/);
 });
 
+test("Cron next runs follow real cron rules", () => {
+  const now = new Date(2026, 0, 1, 12, 0); // Thursday
+  const runs = (expr: string) => explainCronExpression(expr, now).nextRuns;
+  const at = (...args: [number, number, number, number, number]) => new Date(...args).toLocaleString();
+
+  assert.equal(runs("0 9 * * *")[0], at(2026, 0, 2, 9, 0));
+  assert.equal(runs("30 12 * * *")[0], at(2026, 0, 1, 12, 30));
+  // Both day fields set: the 15th or any Monday.
+  assert.deepEqual(runs("0 0 15 * 1").slice(0, 3), [at(2026, 0, 5, 0, 0), at(2026, 0, 12, 0, 0), at(2026, 0, 15, 0, 0)]);
+  assert.equal(runs("0 0 * * 7")[0], at(2026, 0, 4, 0, 0));
+  assert.deepEqual(runs("0 0 * * 7"), runs("0 0 * * 0"));
+  assert.equal(runs("0 0 29 2 *")[0], at(2028, 1, 29, 0, 0));
+  assert.match(explainCronExpression("99 * * * *").error ?? "", /minute must be between 0 and 59/);
+});
+
 test("The advertised tool count matches the tool list", () => {
   assert.equal(DEV_TOOL_COUNT, DEV_TOOLS.length);
 });

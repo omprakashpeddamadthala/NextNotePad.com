@@ -7,6 +7,7 @@ import { handleMonacoBeforeMount } from "@/lib/monaco/setupMonaco";
 import { loadMonacoReact } from "@/lib/monaco/loadMonacoReact";
 import { THEME_MODULES } from "@/lib/monaco/themes";
 import { useSettingsStore } from "@/store/settingsStore";
+import type { ThemeName } from "@/types/theme";
 
 const DiffEditor = dynamic(() => loadMonacoReact().then((m) => m.DiffEditor), {
   ssr: false,
@@ -15,9 +16,15 @@ const DiffEditor = dynamic(() => loadMonacoReact().then((m) => m.DiffEditor), {
   ),
 });
 
+type MonacoDiffProps = Omit<DiffEditorProps, "theme" | "beforeMount"> & {
+  /** Overrides the app's theme, for the light public pages. */
+  themeName?: ThemeName;
+};
+
 /** The diff editor in the app's theme. */
-export function MonacoDiff({ onMount, ...props }: DiffEditorProps) {
-  const theme = useSettingsStore((s) => s.theme);
+export function MonacoDiff({ onMount, themeName, ...props }: MonacoDiffProps) {
+  const appTheme = useSettingsStore((s) => s.theme);
+  const theme = themeName ?? appTheme;
   const editorRef = useRef<MonacoDiffEditor | null>(null);
 
   // The library disposes the texts while the editor still shows them, which throws. Detach them first.

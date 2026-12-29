@@ -253,7 +253,11 @@ function matchCronField(expr: string, value: number, min: number, max: number): 
   return false;
 }
 
-export function explainCronExpression(expr: string): {
+const CRON_LIMITS = [[0, 59], [0, 23], [1, 31], [1, 12], [0, 7]];
+/** Long enough to find 29 February. */
+const CRON_SEARCH_DAYS = 366 * 9;
+
+export function explainCronExpression(expr: string, now = new Date()): {
   valid: boolean;
   summary: string;
   nextRuns: string[];
@@ -271,28 +275,34 @@ export function explainCronExpression(expr: string): {
     }
   }
 
+  const outOfRange = parts.findIndex((part, i) =>
+    (part.replace(/\/\d+/g, "").match(/\d+/g) ?? []).some((n) => Number(n) < CRON_LIMITS[i][0] || Number(n) > CRON_LIMITS[i][1]),
+  );
+  if (outOfRange !== -1) {
+    const [min, max] = CRON_LIMITS[outOfRange];
+    return { valid: false, summary: "", nextRuns: [], error: `The ${fieldNames[outOfRange]} must be between ${min} and ${max}.` };
+  }
+
   const nextRuns: string[] = [];
-  const cursor = new Date();
-  cursor.setSeconds(0, 0);
-  cursor.setMinutes(cursor.getMinutes() + 1);
+  const day = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  for (let i = 0; i < CRON_SEARCH_DAYS && nextRuns.length < 5; i++, day.setDate(day.getDate() + 1)) {
+    if (!matchCronField(monExpr, day.getMonth() + 1, 1, 12)) continue;
+    const domMatches = matchCronField(domExpr, day.getDate(), 1, 31);
+    // Sunday is both 0 and 7.
+    const dowMatches =
+      matchCronField(dowExpr, day.getDay(), 0, 6) || (day.getDay() === 0 && matchCronField(dowExpr, 7, 0, 7) && !dowExpr.startsWith("*"));
+    // Like cron: when both day fields are restricted, either one is enough.
+    const eitherDay = !domExpr.startsWith("*") && !dowExpr.startsWith("*");
+    if (eitherDay ? !domMatches && !dowMatches : !domMatches || !dowMatches) continue;
 
-  for (let step = 0; step < 60 * 24 * 60 && nextRuns.length < 5; step++) {
-    const m = cursor.getMinutes();
-    const h = cursor.getHours();
-    const dom = cursor.getDate();
-    const mon = cursor.getMonth() + 1;
-    const dow = cursor.getDay();
-
-    if (
-      matchCronField(minExpr, m, 0, 59) &&
-      matchCronField(hourExpr, h, 0, 23) &&
-      matchCronField(domExpr, dom, 1, 31) &&
-      matchCronField(monExpr, mon, 1, 12) &&
-      matchCronField(dowExpr, dow, 0, 6)
-    ) {
-      nextRuns.push(cursor.toLocaleString());
+    for (let minute = 0; minute < 24 * 60 && nextRuns.length < 5; minute++) {
+      const h = Math.floor(minute / 60);
+      const m = minute % 60;
+      if (!matchCronField(hourExpr, h, 0, 23) || !matchCronField(minExpr, m, 0, 59)) continue;
+      const run = new Date(day.getFullYear(), day.getMonth(), day.getDate(), h, m);
+      // Skips past times today, and clock times that don't exist when summer time starts.
+      if (run > now && run.getHours() === h) nextRuns.push(run.toLocaleString());
     }
-    cursor.setMinutes(cursor.getMinutes() + 1);
   }
 
   const summary = `Minute (${minExpr}) · Hour (${hourExpr}) · Day (${domExpr}) · Month (${monExpr}) · Weekday (${dowExpr})`;

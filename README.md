@@ -95,8 +95,7 @@ Test suites: `contrast`, `dev-tools`, `dictation`, `drive`, `drive-cache`, `goal
 src/
   app/            Pages and API routes
     (app)/        The editor
-    (site)/       Public pages: features, FAQ, guides, security
-    dev-tools/    Developer tools page
+    (site)/       Public pages: features, tools, FAQ, guides, security
     api/          admin, ai, auth, files, folders, lock, settings, workspace(s)
   components/     UI, one folder per area; shared pieces in ui/
   hooks/          React hooks
