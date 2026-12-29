@@ -120,7 +120,76 @@ For every task:
 
 ---
 
-## 23. Current task — Improvement plan, Phase 1: fix trust first (approved 2026-12-29; Steps A, B and C built; installed-app and signed-in check by user pending)
+## 24. Current task — Improvement plan, Phase 2: build the habit (approved 2026-12-29; in progress)
+
+**What the user asked (2026-12-29):** "start phase 2 also". Phase 2 of the plan: Smart Paste, secret guard, the first six tool pages, a snippet library, and the daily log with tasks.
+
+### What already exists and gets reused
+- The 52 tools and the docked panel, for everything Smart Paste offers
+- File locking with a passphrase, for the secret guard
+- `/dev-tools`, as the start of the tool pages
+- "Today's Daily Note", which today opens an empty `.txt` file in a "Daily Notes" folder
+- Search across all notes, which already reads every unlocked note
+- `{{date}}` and `{{time}}` in templates, for fill-in fields
+
+### Step 1 — Smart Paste and secret guard
+**Smart Paste**
+- After a paste in the editor, a small bar at the bottom says what it looks like and offers up to three actions. For example: "Looks like JSON — Format · To TypeScript · Tree view".
+- Recognizes JSON, JWT, cURL, Unix timestamps, Base64, cron and SQL. When it is not sure, it shows nothing.
+- An action either changes the pasted text in place (one Undo brings it back) or opens the matching tool with the text filled in.
+- `Ctrl+Enter` runs the first action and `Esc` hides the bar, only while the bar is visible.
+- Pasting on the home screen creates a new note with the text. The home screen says "Paste anything".
+- Pastes over 1 MB are skipped so typing stays fast. A switch in Settings turns Smart Paste off.
+
+**Secret guard**
+- Uses the same bar when a paste contains a private key or a known key format (AWS, GitHub, Google, Slack, Stripe): "This looks like an AWS key — Undo paste · Lock this note · Dismiss".
+- AI actions ask first when the text contains one of these.
+- The check runs in the browser. Nothing is sent or logged.
+- Limit: autosave may already have saved the text, and Google Drive keeps older versions of a file. The bar says so when the note is locked after a save.
+
+### Step 2 — Six tool pages
+- `/tools/json-formatter`, `/tools/regex-tester`, `/tools/jwt-decoder`, `/tools/diff-checker`, `/tools/curl-converter`, `/tools/cron-helper`
+- Each page has the working tool at the top, then a short explanation, an example and common questions. No account needed.
+- `/tools` lists all 52 tools and replaces `/dev-tools`, which redirects there.
+- All seven pages go in the sitemap and footer with their own title and description. The existing SEO tests check them.
+- Each page loads only its own tool.
+
+### Step 3 — Snippet library
+- Every snippet is a normal note in a "Snippets" folder. It is therefore saved in the user's own storage, searchable, included in backups, and can be locked. There is no new storage or database table.
+- An optional first line such as `tags: deploy, ssh` adds tags. It is left out when the snippet is inserted.
+- "Insert snippet" (Command Palette and Tools menu) searches by name, tag and text. "Save selection as snippet" is in the right-click menu and the palette.
+- Fill-in fields such as `{{host}}` are asked for before inserting. `{{date}}` and `{{time}}` fill in by themselves.
+- Limit: snippets belong to one workspace, like every other note.
+
+### Step 4 — Daily log and tasks
+**Daily log**
+- "Today's Daily Note" creates a Markdown note with **Done**, **Next** and **Blocked**, and opens it ready to type.
+- Unfinished `- [ ]` lines from the latest earlier log are copied into the new one. The old log is not changed.
+- "Copy standup summary" copies Done from the previous log, plus Next and Blocked from today.
+- Existing `.txt` daily notes stay as they are. If today already has one, that one opens.
+
+**Tasks**
+- A new "Open tasks" tab in Calendar & Goals lists every `- [ ]` line from all unlocked notes, with this week's goals above them.
+- Clicking a task opens its note at that line. Ticking it changes that line in the note, but only if the line is still the same as when it was read.
+- Older daily logs are left out, because their open tasks were copied forward.
+
+### Not in this phase
+- Everything in Phase 3
+- Smart Paste on phones, which use a different editor
+- Usage counting. The plan measures success with it, but the app has none. It needs a separate decision about what to count, where to store it, and what the security page must say.
+- Merging the AI tools, system theme and a single search box
+
+### Not changed
+- Database, sign-in, API routes, how notes are saved, and the existing notes themselves
+
+### Done when (each step)
+- Types, lint, all tests and the build pass. New tests cover detection (including text that must not trigger it), secret formats, snippet fields, task lines and carrying tasks forward.
+- Checked in the browser as a guest and with a simulated sign-in: normal and error cases, desktop and phone width, no console errors
+- Each step gets its own commit on a new branch, `feature/phase-2-habit`
+
+---
+
+## 23. Previous task — Improvement plan, Phase 1: fix trust first (approved 2026-12-29; Steps A, B and C built; installed-app and signed-in check by user pending)
 
 **What the user asked (2026-12-29):** the improvement plan "NextNotePad: improvement plan". It has three phases. This section covers **Phase 1 only** (its weeks 1 to 3). Phases 2 and 3 get their own section and approval later.
 
