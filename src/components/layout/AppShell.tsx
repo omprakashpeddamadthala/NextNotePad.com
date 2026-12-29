@@ -92,6 +92,10 @@ const DevToolsDialog = dynamic(
     ssr: false,
   },
 );
+const SnippetsDialog = dynamic(
+  () => import("@/components/snippets/SnippetsDialog").then((m) => m.SnippetsDialog),
+  { ssr: false },
+);
 const ExportImportDialog = dynamic(
   () =>
     import("@/components/dialogs/ExportImportDialog").then(
@@ -348,6 +352,7 @@ export function AppShell() {
       <ExportImportDialog />
       <WorkspaceStatsDialog />
       <TemplatesDialog />
+      <SnippetsDialog />
       <VersionHistoryDialog />
       <SyncOfflineFilesDialog />
       <LockUnlockDialog />

@@ -1,4 +1,5 @@
 import {
+  Braces,
   Palette,
   Trash2,
   Download,
@@ -336,6 +337,20 @@ function buildCommands(): PaletteCommand[] {
       category: "Tools",
       icon: IndentDecrease,
       run: () => runAction("tools.whitespace.spacesToTabs"),
+    },
+    {
+      id: "tools-insert-snippet",
+      label: "Insert Snippet…",
+      category: "Tools",
+      icon: Braces,
+      run: () => runAction("tools.snippets.insert"),
+    },
+    {
+      id: "tools-save-snippet",
+      label: "Save Selection as Snippet…",
+      category: "Tools",
+      icon: Braces,
+      run: () => runAction("tools.snippets.save"),
     },
     {
       id: "tools-text-stats",

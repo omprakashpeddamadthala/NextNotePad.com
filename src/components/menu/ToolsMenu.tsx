@@ -2,6 +2,7 @@
 
 import {
   BarChart3,
+  Braces,
   Command as CommandIcon,
   FileCode,
   FileDiff,
@@ -26,6 +27,9 @@ export function ToolsMenu() {
     <TopMenu label="Tools">
       <DropdownMenuItem onSelect={() => useDevToolsStore.getState().openHub(null)}>
         <Wrench /> Developer Tools ({DEV_TOOL_COUNT})
+      </DropdownMenuItem>
+      <DropdownMenuItem onSelect={() => runAction("tools.snippets.insert")}>
+        <Braces /> Insert Snippet…
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => runAction("tools.diffChecker")}>
         <FileDiff /> Diff Checker

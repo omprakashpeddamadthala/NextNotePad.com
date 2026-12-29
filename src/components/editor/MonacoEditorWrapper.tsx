@@ -475,6 +475,26 @@ export function MonacoEditorWrapper({
       }
     });
 
+    editor.addAction({
+      id: "tools.snippets.save.contextMenu",
+      label: "Save Selection as Snippet…",
+      contextMenuGroupId: "8_snippets",
+      contextMenuOrder: 1,
+      precondition: "editorHasSelection",
+      run: () => {
+        runAction("tools.snippets.save");
+      },
+    });
+    editor.addAction({
+      id: "tools.snippets.insert.contextMenu",
+      label: "Insert Snippet…",
+      contextMenuGroupId: "8_snippets",
+      contextMenuOrder: 2,
+      run: () => {
+        runAction("tools.snippets.insert");
+      },
+    });
+
     const AI_CONTEXT_MENU_ACTIONS: {
       id: string;
       label: string;

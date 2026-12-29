@@ -179,6 +179,12 @@ export default function FeaturesPage() {
         The full list is on the <Link href="/developers">developer page</Link>.
       </p>
       <p>
+        <strong>Snippets</strong> keep commands and code you use again and again.
+        They are normal notes in a Snippets folder, with optional tags. Write a
+        field such as <code>{"{{host}}"}</code> and you are asked for its value
+        each time you insert the snippet.
+      </p>
+      <p>
         <strong>Smart Paste</strong> notices when you paste JSON, SQL, a JWT, a
         cURL command, a timestamp, a cron schedule or Base64, and offers the
         matching action. It also warns you when a paste looks like a private key
