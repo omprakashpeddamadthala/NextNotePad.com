@@ -20,7 +20,7 @@ export async function getEffectiveAiConfig(): Promise<EffectiveAiConfig> {
   };
 }
 
-export interface AiConfigStatus {
+interface AiConfigStatus {
   gemini: { apiKeyConfigured: boolean; model: string | null };
 }
 

@@ -24,12 +24,12 @@ import {
   type GoalScope,
 } from "./goalModel";
 
-export interface SavedGoalPeriod {
+interface SavedGoalPeriod {
   file: FileNode;
   descriptor: GoalPeriodDescriptor;
 }
 
-export function findInternalGoalsFolder(nodes: NodeMap): FolderNode | undefined {
+function findInternalGoalsFolder(nodes: NodeMap): FolderNode | undefined {
   return Object.values(nodes).find(
     (n): n is FolderNode =>
       !n.deleted &&
@@ -39,7 +39,7 @@ export function findInternalGoalsFolder(nodes: NodeMap): FolderNode | undefined 
   );
 }
 
-export function findGoalStorageFile(
+function findGoalStorageFile(
   nodes: NodeMap,
   fileName: string,
 ): FileNode | undefined {

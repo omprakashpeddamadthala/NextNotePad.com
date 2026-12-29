@@ -72,7 +72,7 @@ export function formatMonthLabel(monthKey: string): string {
   return `${MONTH_NAMES[parsed.monthIndex]} ${parsed.year}`;
 }
 
-export interface ISOWeekInfo {
+interface ISOWeekInfo {
   weekYear: number;
   week: number;
   weekKey: string;
@@ -93,7 +93,7 @@ export function getISOWeekInfo(date: Date): ISOWeekInfo {
   };
 }
 
-export function parseWeekKey(weekKey: string): { weekYear: number; week: number } | null {
+function parseWeekKey(weekKey: string): { weekYear: number; week: number } | null {
   const match = /^(\d{4})-W(\d{2})$/i.exec(weekKey.trim());
   if (!match) return null;
   const weekYear = Number(match[1]);
@@ -136,7 +136,7 @@ export function goalStorageFileName(scope: GoalScope, periodKey: string): string
   return `weekly-${periodKey}.json`;
 }
 
-export function defaultGoalTitle(scope: GoalScope, periodKey: string): string {
+function defaultGoalTitle(scope: GoalScope, periodKey: string): string {
   if (scope === "monthly") return `${formatMonthLabel(periodKey)} Goals`;
   const parsed = parseWeekKey(periodKey);
   return parsed ? `Week ${parsed.week} Goals (${parsed.weekYear})` : `Weekly Goals`;

@@ -10,8 +10,7 @@ export function ServiceWorkerRegistration() {
     if (typeof window === "undefined" || !("serviceWorker" in navigator)) return;
     const isProduction = process.env.NODE_ENV === "production";
     const url = isProduction ? "/sw.js" : "/sw.js?dev=1";
-    navigator.serviceWorker.register(url).catch(() => {
-    });
+    navigator.serviceWorker.register(url).catch(() => {});
     if (!isProduction) return;
 
     // Files loaded on the very first visit came from the network before the

@@ -108,7 +108,7 @@ export function entryToNodeDto(
 }
 type NodeDto = ReturnType<typeof entryToNodeDto>;
 
-export function fileProps(input: {
+function fileProps(input: {
   language?: string;
   encoding?: string;
   hidden?: boolean;
@@ -126,7 +126,7 @@ export function fileProps(input: {
   return props;
 }
 
-export function folderProps(input: {
+function folderProps(input: {
   collapsed?: boolean;
   hidden?: boolean;
 }): Record<string, string> {
@@ -602,5 +602,3 @@ export async function listAllFiles(ds: DriveService) {
       updatedAt: new Date(e.modifiedTime).toISOString(),
     }));
 }
-
-export { stripNulls };

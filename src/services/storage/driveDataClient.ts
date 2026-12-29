@@ -244,11 +244,6 @@ export function getCachedDriveFileIndexSync(): SearchableDriveFile[] | undefined
   )?.value?.files;
 }
 
-export function hasCachedWorkspaceTreeSync(workspaceId: string): boolean {
-  if (!activeUserId) return false;
-  return memory.has(userKey(`tree:${workspaceId}`));
-}
-
 export async function cacheWorkspaceList(
   value: WorkspaceListResponse,
 ): Promise<void> {

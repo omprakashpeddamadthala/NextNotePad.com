@@ -196,7 +196,7 @@ export function visualizeWhitespace(text: string): string {
     .replace(/\n/g, "↵\n");
 }
 
-export interface RegexMatchResult {
+interface RegexMatchResult {
   index: number;
   match: string;
   groups: string[];
@@ -237,23 +237,4 @@ export function runRegexTest(
       error: err instanceof Error ? err.message : "Invalid regular expression",
     };
   }
-}
-
-export function inspectUnicodeCharacters(text: string): Array<{
-  char: string;
-  codePoint: string;
-  decimal: number;
-  utf8Hex: string;
-}> {
-  const enc = new TextEncoder();
-  return Array.from(text)
-    .slice(0, 120)
-    .map((ch) => ({
-      char: ch === " " ? "SPACE" : ch === "\n" ? "\\n" : ch === "\t" ? "\\t" : ch,
-      codePoint: `U+${ch.codePointAt(0)!.toString(16).toUpperCase().padStart(4, "0")}`,
-      decimal: ch.codePointAt(0)!,
-      utf8Hex: Array.from(enc.encode(ch))
-        .map((b) => b.toString(16).padStart(2, "0").toUpperCase())
-        .join(" "),
-    }));
 }

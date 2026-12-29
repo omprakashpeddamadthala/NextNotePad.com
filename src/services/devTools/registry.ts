@@ -72,7 +72,7 @@ export type DevToolCategory =
   | "css-design"
   | "references";
 
-export interface DevToolCategoryMeta {
+interface DevToolCategoryMeta {
   id: DevToolCategory;
   label: string;
   shortLabel: string;

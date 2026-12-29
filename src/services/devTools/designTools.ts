@@ -1,4 +1,4 @@
-export interface ColorFormats {
+interface ColorFormats {
   hex: string;
   rgb: string;
   hsl: string;

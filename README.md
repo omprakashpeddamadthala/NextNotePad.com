@@ -1,192 +1,145 @@
 # NextNotePad.com
 
-A fast, modern browser-based text editor built with Next.js. It runs entirely client-side out of the box (offline-first "Guest Mode"), with an optional Google account sign-in that stores your workspaces, files and settings directly in your own Google Drive.
+A fast, Notepad++-style text editor that runs in the browser, built with Next.js. Anyone can write as a guest, with notes kept in their own browser. Signing in with Google stores notes, folders and settings in the user's own Google Drive.
 
-The UI deliberately avoids the "modern SaaS code editor" look — square corners, flat instant menus, a classic segmented status bar, and Notepad++'s color themes — instead of the rounded/animated defaults you'd get from shadcn/VS Code out of the box.
+![How NextNotePad saves notes: guests save to browser storage, signed-in users save to Google Drive after a session check](docs/architecture.svg)
+
+Guest notes are saved only in the browser. Signed-in notes go to Google Drive, and the database holds only accounts and AI settings. The AI tools send the selected text to Google Gemini.
 
 ## Features
 
-- **Guest Mode (offline-first, no account needed)** — full file explorer, tabs, and editing entirely in the browser (IndexedDB/localStorage). Nothing leaves your machine unless you sign in.
-- **Monaco-powered editor** — the same editor that powers VS Code, loaded via `@monaco-editor/react`, with syntax highlighting, minimap (off by default), and language-aware formatting for JSON, XML, HTML, CSS, JS/TS.
-- **9 built-in themes**, including an authentic **Notepad++** theme plus Notepad Light/Dark, Dracula, Monokai, Nord, One Dark, Solarized, and VS Code.
-- **File explorer & tabs** — nested folders, drag/drop-friendly tree, multi-tab editing.
-- **Global search & replace**, Quick Open, and a Command Palette (`cmdk`).
-- **Recycle bin** — soft-deleted files/folders can be restored.
-- **Export/import** — zip a workspace up or restore from one (`jszip`, `file-saver`).
-- **Developer text utilities & code formatters** — case conversion, sorting, deduplication, line operations, hashing, and language-aware formatters.
-- **Diff viewer & split editor** — side-by-side or inline comparison between tabs or versions, plus multi-pane split editing.
-- **AI-powered text tools** — Fix Grammar & Spelling, Markdown conversion, and AI Prompt assistant powered by Google Gemini, with live streaming and runtime configuration in the Admin Panel.
-- **Voice dictation** — browser SpeechRecognition integration for hands-free drafting.
-- **Workspace stats**, responsive layout for mobile/tablet, resizable panels.
-- **Admin Panel** — user management (block/unblock, promote admins) and deployment-wide AI key rotation gated by `ADMIN_EMAIL`.
-- **Google Sign-In** — JWT-based session (`jose`). The database holds only account identity (`User`: Google id, email, OAuth tokens, admin/blocked flags) plus the deployment-wide `AppConfig`. On first login your local guest workspace is imported into your Drive automatically.
-- **Google Drive is the source of truth** — every workspace is a real folder under `NextNotePad.com/Workspaces/` in your Drive (with a `.workspace.json`), files and folders are real Drive items (language/encoding/hidden/lock metadata in Drive `appProperties`), and theme, editor settings, recent files, favorites and the active workspace live in `NextNotePad.com/.appConfig.json`. Content is fetched lazily when a file is opened; saves go straight to Drive, with a toolbar badge for Saving / Offline / Sync failed.
-- **PWA-ready** — installable manifest + service worker (`public/sw.js`).
+- **Editor**: Monaco (the VS Code editor) with tabs, split view, a diff viewer and 9 themes
+- **Files**: nested folders, multiple workspaces, search and replace, Quick Open, Command Palette, recycle bin, ZIP import and export
+- **Google Drive**: every note is a real file in the user's Drive, with version history and an optional copy in a local folder
+- **Writing tools**: Markdown preview, templates, daily notes, calendar and goals, spell check, voice typing
+- **Developer tools**: formatters, JSON/XML/YAML tree view, regex tester, JWT, cURL and more at `/dev-tools`
+- **AI tools**: grammar fixes, Markdown conversion and a prompt assistant, using Google Gemini
+- **Privacy**: passphrase encryption for files and folders, plus an app password lock for signed-in users
+- **Admin Panel**: manage users and the site-wide Gemini key
+- **Installable**: works as a PWA, and offline after the first visit
 
 ## Tech stack
 
-| Layer | Choice |
-|---|---|
-| Framework | [Next.js 15](https://nextjs.org) (App Router), React 19, TypeScript |
-| Styling | Tailwind CSS 4, shadcn/ui (`radix-ui`), custom Notepad++ styles |
-| Editor | Monaco Editor (`@monaco-editor/react` + `monaco-editor`) |
-| State | Zustand, TanStack React Query, TanStack React Virtual |
-| Forms | React Hook Form + Zod |
-| Database | PostgreSQL via Prisma 7 (`@prisma/client` + `@prisma/adapter-pg` driver adapter) — auth identity and deployment config only; workspace data lives in Google Drive |
-| Auth | Google OAuth 2.0 (`googleapis`) + JWT sessions (`jose`) |
-| Cloud sync | Google Drive API v3 |
-| AI Text Engine | Google Gemini (`@google/genai`) |
-| Import/export | JSZip, FileSaver, DOMPurify, `marked` (Markdown) |
-
-> ⚠️ This project pins **Next.js 15 / Prisma 7**, both recent major versions with breaking changes from their older, more widely-known APIs. Before making changes, read the matching guide under `node_modules/next/dist/docs/`.
+| Part                | Choice                                                             |
+| ------------------- | ------------------------------------------------------------------ |
+| Framework           | Next.js 15 (App Router), React 19, TypeScript                      |
+| Styling             | Tailwind CSS 4, shadcn/ui (Radix)                                  |
+| Editor              | Monaco Editor                                                      |
+| State               | Zustand, TanStack React Query                                      |
+| Database            | PostgreSQL with Prisma 7                                           |
+| Sign-in and storage | Google OAuth 2.0, JWT session cookie (`jose`), Google Drive API v3 |
+| AI                  | Google Gemini (`@google/genai`)                                    |
+| Hosting             | Docker image built by GitHub Actions                               |
 
 ## Getting started
 
-### Prerequisites
+You need Node.js 22 and a PostgreSQL database.
 
-- Node.js 20+
-- npm
+1. Install the packages. This also generates the Prisma client.
 
-### 1. Install dependencies
+   ```bash
+   npm install
+   ```
 
-```bash
-npm install
-```
+2. Create your settings file and fill it in.
 
-`postinstall` runs `prisma generate` automatically.
+   ```bash
+   cp .env.example .env.local
+   ```
 
-### 2. Configure environment variables
+   | Variable                                   | What it is                                                                                                                                                 |
+   | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `DATABASE_URL`                             | PostgreSQL address, e.g. `postgresql://user:password@localhost:5432/nextnotepad`. Put this one in `.env`, because the Prisma commands read only that file. |
+   | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID (Web application)                                                               |
+   | `GOOGLE_REDIRECT_URI`                      | Must match an authorized redirect URI on that client. Locally: `http://localhost:3000/api/auth/google/callback`                                            |
+   | `JWT_SECRET`                               | Required. Signs session cookies; without it, logins are signed with a guessable key. Generate one with `openssl rand -base64 32`                           |
+   | `ADMIN_EMAIL`                              | The Google account that is always an admin                                                                                                                 |
+   | `GEMINI_API_KEY`, `GEMINI_MODEL`           | Optional. Can also be set in the Admin Panel                                                                                                               |
 
-Copy the example file and fill in real values:
+   Guest Mode works without the Google and Gemini values.
 
-```bash
-cp .env.example .env.local
-```
+3. Create the tables in a new, empty database. Don't run this on a database that already has data, because it can offer to delete tables.
 
-| Variable | Description |
-|---|---|
-| `DATABASE_URL` | PostgreSQL connection string, e.g. `postgresql://user:password@localhost:5432/nextnotepad`. `JDBC_DATABASE_URL` + `DATABASE_USERNAME` / `DATABASE_PASSWORD` are accepted as an alternative. |
-| `GOOGLE_CLIENT_ID` / `GOOGLE_CLIENT_SECRET` | From Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID (Web application). Only required for sign-in/cloud sync — Guest Mode works without them. |
-| `GOOGLE_REDIRECT_URI` | Must exactly match an "Authorized redirect URI" on that OAuth client. Defaults to `http://localhost:3000/api/auth/google/callback`. |
-| `JWT_SECRET` | Signs session JWTs. Generate with `openssl rand -base64 32`. |
-| `GEMINI_API_KEY` | Google Gemini API key for AI text utilities. Free tier at Google AI Studio. |
-| `GEMINI_MODEL` | Optional Gemini model ID (e.g. `gemini-2.5-flash`). |
-| `ADMIN_EMAIL` | Account email granted deployment admin privileges (Admin panel + runtime AI config). |
+   ```bash
+   npx prisma db push
+   ```
 
-### 3. Set up the database
+   The files in `prisma/migrations` were made for SQLite, so `prisma migrate` doesn't work with PostgreSQL here.
 
-```bash
-npx prisma migrate dev
-```
+4. Start the app and open [http://localhost:3000](http://localhost:3000).
 
-### 4. Run the dev server
+   ```bash
+   npm run dev
+   ```
 
-```bash
-npm run dev
-```
+Never commit `.env` or `.env.local`.
 
-Open [http://localhost:3000](http://localhost:3000).
+## Commands
 
-## Scripts
+| Command                  | What it does                            |
+| ------------------------ | --------------------------------------- |
+| `npm run dev`            | Start the development server            |
+| `npm run build`          | Production build                        |
+| `npm start`              | Run the production build                |
+| `npm run lint`           | Check the code with ESLint              |
+| `npx tsc --noEmit`       | Check types                             |
+| `npm run test:<name>`    | Run one test suite (names below)        |
+| `npm run seo:audit`      | Check the public pages for SEO problems |
+| `npm run generate:icons` | Rebuild the app icons                   |
 
-| Command | Description |
-|---|---|
-| `npm run dev` | Start the Next.js dev server |
-| `npm run build` | Production build |
-| `npm start` | Start the production server (after `build`) |
-| `npm run lint` | ESLint |
-| `npm run format` | Format files with Prettier |
-| `npm run format:check` | Check code formatting |
-| `npm run test:text-tools` | Run text utilities unit tests |
-| `npm run test:drive` | Run Google Drive migration & service test suite |
-| `npm run test:drive-cache` | Run Drive caching benchmarks & tests |
-| `npx tsc --noEmit` | Type-check TypeScript files |
-| `npx prisma studio` | Browse the database UI |
+Test suites: `contrast`, `dictation`, `drive`, `drive-cache`, `goals`, `local-mirror`, `lock`, `note-export`, `seo`, `spellcheck`, `templates`, `text-tools`, `tree-view`. The Drive suites use a fake Drive, so they never touch real files.
 
 ## Project structure
 
-```
+```text
 src/
-  app/
-    api/
-      admin/          Admin user management & deployment-wide AI config
-      ai/             Streaming AI endpoints (correct grammar, markdown, prompt)
-      auth/           Google OAuth login/callback, session (/me), logout
-      files/          File CRUD in Google Drive
-      folders/        Folder CRUD in Google Drive
-      workspaces/     Workspace tree listing, switching, CRUD
-      settings/       Settings sync
-    layout.tsx        Root layout, SEO metadata, JSON-LD schema
-    page.tsx          App shell with client-side bootstrap
-  components/
-    admin/            Admin panel & AI configuration UI
-    editor/           Monaco wrapper, tabs, split editor, diff viewer, markdown preview
-    explorer/         File/folder tree & context menus
-    layout/           AppShell, Notepad++ MenuBar, StatusBar, ResizablePanels, ToolsNavRail
-    menu/             Top menus (File, Edit, Search, View, Language, Encoding, Tools, Window, Help)
-    panels/           BottomPanel (Find in Files results, Recycle Bin)
-    search/           Find & replace, Quick Open, Command Palette
-    settings/         Settings dialog (General, Themes, Editor, AI Config)
-    trash/            Recycle bin UI
-    dialogs/ auth/    Workspace stats, Export/Import, Lock/Unlock, Auth dialogs
-    ui/               shadcn/ui and Radix UI primitives
-  services/
-    storage/          Active repository abstraction (guest IndexedDB vs. cloud Drive)
-    textTools/        Text processing utilities (dedupe, sort, case, hashing)
-    formatting/       JSON/XML/HTML/CSS/JS formatters
-    exportImport/     Zip export/import
-    search/           Search/replace engine
-    shortcuts/        Keyboard shortcut registry
-  lib/
-    ai/               Gemini text streaming provider
-    drive/            DriveService, AppConfigService (.appConfig.json), tree cache, legacy migration
-    auth/             Google OAuth & JWT session helpers
-    monaco/themes/    9 editor color themes (including authentic Notepad++)
-    db/               Prisma client singleton with pg.Pool
-  store/              Zustand stores (workspace, tabs, auth, settings, ui, trash)
-  generated/prisma/   Generated Prisma client (do not edit)
-prisma/
-  schema.prisma       User (auth identity) and AppConfig (AI configuration)
+  app/            Pages and API routes
+    (app)/        The editor
+    (site)/       Public pages: features, FAQ, guides, security
+    dev-tools/    Developer tools page
+    api/          admin, ai, auth, files, folders, lock, settings, workspace(s)
+  components/     UI, one folder per area; shared pieces in ui/
+  hooks/          React hooks
+  lib/            Shared code: Drive, auth, lock, AI, database, Monaco themes, SEO
+  providers/      App-wide React providers
+  services/       Features: storage, search, text and developer tools, goals, templates
+  store/          Zustand stores
+  styles/         Theme colors
+  types/          Shared types
+prisma/           Database schema and migrations
+public/           Icons, spell-check dictionary, service worker
+scripts/          Build helpers, Drive tests, SEO tools
+docs/             Architecture diagram and SEO research
+project_specs.md  Project blueprint and task history
 ```
 
-## Data model
+Start with [`src/services/storage/activeRepository.ts`](src/services/storage/activeRepository.ts). It decides whether a note is saved in the browser or in Google Drive.
 
-Database (Prisma): `User` (authentication / account identity only) and `AppConfig` (deployment-wide Gemini key and model). Everything else lives in the user's Google Drive:
+## Where data is stored
+
+**PostgreSQL**: `User` (account, Google tokens, admin and lock settings) and `AppConfig` (Gemini key and model).
+
+**Google Drive** holds everything else for signed-in users:
 
 ```text
 NextNotePad.com/
-├── .appConfig.json        versioned: settings, recentFiles, favorites, activeWorkspaceId, migrations
+├── .appConfig.json        settings, recent files, favorites, active workspace
 └── Workspaces/
     └── <Workspace name>/
         ├── .workspace.json
-        └── …folders and files
+        └── folders and files
 ```
 
-The legacy `Workspace` / `Folder` / `File` / `SyncFailure` / `UserSettings` tables are no longer in the Prisma schema but are intentionally **not dropped** yet — the one-time Drive migration reads them. Drop them only after verifying migrated data. `npm run test:drive` runs the Drive service + migration tests against an in-memory Drive (needs `DATABASE_URL` pointing at a Postgres with the legacy tables).
-
-## Docker
-
-A multi-stage `Dockerfile` builds a Debian-based production image.
+## Docker and CI
 
 ```bash
 docker compose up --build
 ```
 
-This builds `omprakashornold/nextnotepad:local`, serves on port `3000`. Set `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI`, and `JWT_SECRET` in your shell or an `.env` file before running — `docker-compose.yml` reads them from the environment.
+This builds the image and serves the app on port 3000. Set `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` and `JWT_SECRET` in your shell or `.env` first.
 
-CI (`.github/workflows/ci-cd.yml`) type-checks, lints, and builds on every push/PR to `main`, then builds and pushes the Docker image to Docker Hub on pushes to `main`.
-
-## Project status
-
-Development has proceeded in phases:
-
-- ✅ **Phase 1** — Guest Mode (fully client-side editor, no backend)
-- ✅ **Phase 2a** — Google OAuth + JWT sessions + cloud-backed workspace
-- ✅ **Phase 2b** — One-way push sync to Google Drive
-- ✅ **Phase 2c** — Google Drive as the single source of truth (DB keeps auth identity only)
-- ⏳ **Phase 3** — Offline/service-worker hardening, security hardening
-- ⏳ **Phase 4** — Postgres option, deploy hardening, large-workspace (10k+ file) perf validation
+GitHub Actions checks types, lint and the build on every pull request and push to `main`. Pushes to `main` also publish the Docker image to Docker Hub.
 
 ## License
 
-No license file is currently present in this repository.
+This repository has no license file yet.

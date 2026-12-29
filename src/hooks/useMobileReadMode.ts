@@ -2,7 +2,7 @@ import { useActiveFile } from "@/hooks/useActiveFile";
 import { useUIStore } from "@/store/uiStore";
 import type { FileNode } from "@/types/file";
 
-export function isMarkdownNode(node: FileNode): boolean {
+function isMarkdownNode(node: FileNode): boolean {
   const name = node.name.toLowerCase();
   return (
     node.language === "markdown" ||

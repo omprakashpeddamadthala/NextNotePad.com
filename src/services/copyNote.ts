@@ -2,7 +2,7 @@ import { toast } from "sonner";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 
-export type ClipboardReadResult =
+type ClipboardReadResult =
   | { ok: true; text: string }
   | { ok: false; reason: "empty" | "denied" | "unsupported" };
 

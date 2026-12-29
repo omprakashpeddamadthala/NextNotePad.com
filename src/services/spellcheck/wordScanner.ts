@@ -1,4 +1,4 @@
-export interface ScannedWord {
+interface ScannedWord {
   /** The word to look up, with curly apostrophes made straight. */
   word: string;
   /** Offsets into the original text (end is exclusive). */

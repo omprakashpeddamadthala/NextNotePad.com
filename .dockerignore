@@ -12,11 +12,8 @@ src/generated
 # VCS / editor / assistant tooling — irrelevant to the runtime image
 .git
 .github
-.agents
 .claude
 .kilo
-.windsurf
-_bmad-output
 .vscode
 
 # Misc
