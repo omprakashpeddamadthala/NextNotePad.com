@@ -58,8 +58,8 @@ export default function GuidesPage() {
         </li>
         <li>
           <strong>Want to work faster?</strong> Learn a handful of{" "}
-          <Link href="/keyboard-shortcuts">keyboard shortcuts</Link>: Quick
-          Open, Find in Files and the Command Palette cover most of what you
+          <Link href="/keyboard-shortcuts">keyboard shortcuts</Link>: the
+          search box, Find in Files and the Command Palette cover most of what you
           need.
         </li>
       </ul>

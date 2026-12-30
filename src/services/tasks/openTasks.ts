@@ -1,3 +1,4 @@
+import { mapConcurrent } from "@/lib/utils/mapConcurrent";
 import { collectSubtree, isInternalGoalsNode } from "@/lib/utils/treeUtils";
 import { readNoteContent } from "@/services/copyNote";
 import { listDailyNotes } from "@/services/dailyNotes";
@@ -15,6 +16,8 @@ export interface NoteTasks {
   name: string;
   path: string;
   tasks: TaskLine[];
+  /** Position in the list: the most recently changed note first. */
+  order: number;
 }
 
 /** Notes read at the same time; more would slow down Google Drive answers. */
@@ -37,25 +40,23 @@ function notesToRead(): FileNode[] {
     .sort((a, b) => b.updatedAt - a.updatedAt);
 }
 
-/** Every open task in the workspace, grouped by note, most recently changed note first. */
-export async function loadOpenTasks(): Promise<{ notes: NoteTasks[]; failed: number }> {
+/**
+ * Reads every note and reports each one as soon as it is read: its open tasks,
+ * null when it has none, or "failed". Returns how many notes there are to read.
+ */
+export function loadOpenTasks(onRead: (result: NoteTasks | null | "failed") => void): number {
   const files = notesToRead();
-  const notes: NoteTasks[] = [];
-  let failed = 0;
-  for (let i = 0; i < files.length; i += PARALLEL_READS) {
-    const batch = files.slice(i, i + PARALLEL_READS);
-    const texts = await Promise.allSettled(batch.map((file) => readNoteContent(file.id)));
-    texts.forEach((result, j) => {
-      if (result.status === "rejected") {
-        failed += 1;
-        return;
-      }
-      const tasks = findOpenTasks(result.value);
-      const { id, name, path } = batch[j];
-      if (tasks.length > 0) notes.push({ fileId: id, name, path, tasks });
-    });
-  }
-  return { notes, failed };
+  void mapConcurrent(files, PARALLEL_READS, async ({ id, name, path }, order) => {
+    let result: NoteTasks | null | "failed" = null;
+    try {
+      const tasks = findOpenTasks(await readNoteContent(id));
+      if (tasks.length > 0) result = { fileId: id, name, path, tasks, order };
+    } catch {
+      result = "failed";
+    }
+    onRead(result);
+  });
+  return files.length;
 }
 
 /** Writes the tick into the note. Returns the new line, or null when the note changed since it was read. */

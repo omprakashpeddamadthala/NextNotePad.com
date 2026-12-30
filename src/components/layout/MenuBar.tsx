@@ -1,10 +1,8 @@
 "use client";
 
 import {
-  Settings2,
   Search,
   PanelLeft,
-  Target,
   Wrench,
 } from "lucide-react";
 import { FileMenu } from "@/components/menu/FileMenu";
@@ -17,13 +15,11 @@ import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
 import { useUIStore } from "@/store/uiStore";
 import { AccountMenu } from "@/components/auth/AccountMenu";
 import { SyncStatusBadge } from "@/components/auth/SyncStatusBadge";
-import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { AppLogo } from "@/components/ui/AppLogo";
+import { TodayButton } from "./TodayButton";
 import { ToolbarButton } from "./ToolbarButton";
-import { VoiceDictationButton } from "@/components/editor/VoiceDictationButton";
+import { useDevToolsStore } from "@/store/devToolsStore";
 import { useDialogStore } from "@/store/dialogStore";
-import { useGoalsViewStore } from "@/store/goalsViewStore";
-import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import {
   Tooltip,
   TooltipContent,
@@ -34,12 +30,15 @@ import { cn } from "@/lib/utils";
 
 export function MenuBar() {
   const openDialog = useDialogStore((s) => s.openDialog);
+  const openSearch = useDialogStore((s) => s.openSearch);
 
   const sidebarVisible = useUIStore((s) => s.sidebarVisible);
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
   const toolsRailVisible = useUIStore((s) => s.toolsRailVisible);
   const toggleToolsRail = useUIStore((s) => s.toggleToolsRail);
-  const goalsViewOpen = useGoalsViewStore((s) => s.isOpen);
+  const toolsExpanded = useDevToolsStore((s) => s.expanded);
+  const setToolsExpanded = useDevToolsStore((s) => s.setExpanded);
+  const toolsVisible = toolsRailVisible || toolsExpanded;
 
   return (
     <TooltipProvider>
@@ -84,14 +83,14 @@ export function MenuBar() {
         <div className="mx-2 hidden min-w-28 flex-1 items-center justify-center md:flex">
           <button
             type="button"
-            onClick={() => openDialog("quickOpen")}
-            title="Search files across all workspaces (Ctrl+P)"
-            aria-label="Search files across all workspaces"
+            onClick={() => openSearch()}
+            title="Search files, commands, tools and snippets (Ctrl+P)"
+            aria-label="Search files, commands, tools and snippets"
             className="np-search-pill group flex h-7.5 w-full max-w-md min-w-28 cursor-pointer items-center justify-between gap-2 px-3 text-[12px] text-muted-foreground"
           >
             <span className="flex min-w-0 items-center gap-2 truncate">
               <Search className="size-3.5 shrink-0 opacity-65 transition-opacity group-hover:opacity-100" />
-              <span className="truncate font-normal">Search files…</span>
+              <span className="truncate font-normal">Search everything…</span>
             </span>
             <kbd className="border-border/60 bg-muted/60 text-muted-foreground hidden shrink-0 items-center gap-0.5 rounded border px-1.5 py-0.5 font-mono text-[10px] lg:inline-flex">
               Ctrl P
@@ -104,8 +103,8 @@ export function MenuBar() {
           <div className="md:hidden">
             <ToolbarButton
               icon={Search}
-              label="Search files (Ctrl+P)"
-              onClick={() => openDialog("quickOpen")}
+              label="Search everything (Ctrl+P)"
+              onClick={() => openSearch()}
             />
           </div>
 
@@ -131,39 +130,18 @@ export function MenuBar() {
             </TooltipContent>
           </Tooltip>
 
-          <Tooltip delayDuration={300}>
-            <TooltipTrigger asChild>
-              <button
-                type="button"
-                aria-label="Open Calendar & Goals"
-                aria-pressed={goalsViewOpen}
-                onClick={() => openGoalsCalendarView()}
-                className={cn(
-                  "flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
-                  goalsViewOpen
-                    ? "bg-primary text-primary-foreground border-primary shadow-key"
-                    : "border-border/70 bg-background/70 text-foreground shadow-raised active:translate-y-px active:shadow-sunken hover:border-primary/40 hover:bg-primary/10 hover:text-primary",
-                )}
-              >
-                <Target className="size-3.5" />
-                <span>Goals</span>
-              </button>
-            </TooltipTrigger>
-            <TooltipContent side="bottom" className="text-xs">
-              Calendar &amp; Goals (Monthly &amp; Weekly)
-            </TooltipContent>
-          </Tooltip>
+          <TodayButton />
 
           <Tooltip delayDuration={300}>
             <TooltipTrigger asChild>
               <button
                 type="button"
                 aria-label="Toggle Developer Tools"
-                aria-pressed={toolsRailVisible}
-                onClick={() => toggleToolsRail()}
+                aria-pressed={toolsVisible}
+                onClick={() => (toolsExpanded ? setToolsExpanded(false) : toggleToolsRail())}
                 className={cn(
                   "flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
-                  toolsRailVisible
+                  toolsVisible
                     ? "bg-primary/12 text-primary border-primary/30 shadow-sunken"
                     : "border-border/70 bg-background/70 text-foreground shadow-raised active:translate-y-px active:shadow-sunken hover:border-primary/40 hover:bg-primary/10 hover:text-primary",
                 )}
@@ -176,16 +154,6 @@ export function MenuBar() {
               Developer Tools ({DEV_TOOL_COUNT} tools)
             </TooltipContent>
           </Tooltip>
-
-          <div className="bg-border/60 mx-0.5 h-4 w-px shrink-0" />
-
-          <VoiceDictationButton />
-          <ToolbarButton
-            icon={Settings2}
-            label="Settings (Ctrl+,)"
-            onClick={() => openDialog("settings")}
-          />
-          <InstallAppButton />
 
           <div className="bg-border/60 mx-0.5 h-4 w-px shrink-0" />
 

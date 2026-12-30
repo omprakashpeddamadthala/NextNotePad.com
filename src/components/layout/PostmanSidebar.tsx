@@ -5,28 +5,20 @@ import {
   Layers,
   FilePlus,
   FolderPlus,
-  FolderOpen,
   Search,
-  CalendarDays,
-  Target,
   ChevronsDownUp,
   Trash2,
   X,
-  Settings2,
-  FileDiff,
-  BarChart3,
-  Command as CommandIcon,
   PanelLeftClose,
   type LucideIcon,
 } from "lucide-react";
-import { toast } from "sonner";
+import { DiskFolderPanel } from "@/components/disk/DiskFolderPanel";
 import { FileTree } from "@/components/explorer/FileTree";
 import { RecycleBinPanel } from "@/components/trash/RecycleBinPanel";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { isInternalGoalsNode } from "@/lib/utils/treeUtils";
 import { useUIStore } from "@/store/uiStore";
 import { useTrashStore } from "@/store/trashStore";
-import { useDialogStore } from "@/store/dialogStore";
 import { useCreateAndRename } from "@/hooks/useCreateAndRename";
 import { useNewNodeTargetParentId } from "@/hooks/useNewNodeTargetParentId";
 import {
@@ -35,9 +27,6 @@ import {
 } from "@/services/fileOperations";
 import { ToolbarButton } from "@/components/layout/ToolbarButton";
 import { withShortcut } from "@/lib/constants/shortcuts";
-import { runAction } from "@/services/shortcuts/actionRegistry";
-import { openTodayDailyNote } from "@/services/dailyNotes";
-import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import { Input } from "@/components/ui/input";
 import {
   Tooltip,
@@ -103,7 +92,6 @@ export function CollectionsSidebar() {
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
   const setBottomPanelVisible = useUIStore((s) => s.setBottomPanelVisible);
   const setActiveBottomTab = useUIStore((s) => s.setActiveBottomTab);
-  const openDialog = useDialogStore((s) => s.openDialog);
 
   const hasNodes = Object.values(nodes).some(
     (n) => !n.deleted && !isInternalGoalsNode(nodes, n),
@@ -170,22 +158,6 @@ export function CollectionsSidebar() {
                   label="New Folder"
                   size="compact"
                   onClick={() => createFolderAndRename(targetParentId)}
-                />
-                <ToolbarButton
-                  icon={CalendarDays}
-                  label="Today's Daily Note"
-                  size="compact"
-                  onClick={() =>
-                    void openTodayDailyNote().catch(() =>
-                      toast.error("Couldn't open today's daily note."),
-                    )
-                  }
-                />
-                <ToolbarButton
-                  icon={Target}
-                  label="Calendar & Goal Notes"
-                  size="compact"
-                  onClick={() => openGoalsCalendarView()}
                 />
                 <ToolbarButton
                   icon={Search}
@@ -262,46 +234,7 @@ export function CollectionsSidebar() {
             <EmptyWorkspace />
           )}
         </div>
-
-        <div
-          className="flex h-8 shrink-0 items-center justify-between border-t px-2 text-muted-foreground"
-          style={{ borderTopColor: "var(--np-sidebar-border)" }}
-        >
-          <div className="flex items-center gap-0.5">
-            <ToolbarButton
-              icon={FolderOpen}
-              label="Import Files (Ctrl+O)"
-              size="compact"
-              onClick={() => runAction("file.open")}
-            />
-            <ToolbarButton
-              icon={FileDiff}
-              label="Diff Checker"
-              size="compact"
-              onClick={() => runAction("tools.diffChecker")}
-            />
-            <ToolbarButton
-              icon={BarChart3}
-              label="Text Stats"
-              size="compact"
-              onClick={() => runAction("tools.textStats")}
-            />
-          </div>
-          <div className="flex items-center gap-0.5">
-            <ToolbarButton
-              icon={CommandIcon}
-              label="Command Palette (Ctrl+Shift+P)"
-              size="compact"
-              onClick={() => openDialog("commandPalette")}
-            />
-            <ToolbarButton
-              icon={Settings2}
-              label="Settings (Ctrl+,)"
-              size="compact"
-              onClick={() => openDialog("settings")}
-            />
-          </div>
-        </div>
+        {!showTrash && <DiskFolderPanel />}
       </div>
     </TooltipProvider>
   );

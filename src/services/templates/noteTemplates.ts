@@ -4,6 +4,7 @@ import { readNoteContent } from "@/services/copyNote";
 import { createFile } from "@/services/fileOperations";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useTabsStore } from "@/store/tabsStore";
+import { findNode } from "@/store/diskFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import {
   MAX_TEMPLATE_LENGTH,
@@ -40,7 +41,7 @@ export async function createNoteFromTemplate(
 
 /** Saves the note's current text as one of your templates. Returns false if it wasn't saved. */
 export async function saveNoteAsTemplate(fileId: string, templateName: string): Promise<boolean> {
-  const node = useWorkspaceStore.getState().nodes[fileId];
+  const node = findNode(fileId);
   const name = templateName.trim();
   if (!node || node.type !== "file" || !name) return false;
   if (node.locked) {

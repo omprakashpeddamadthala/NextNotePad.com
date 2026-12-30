@@ -1,9 +1,9 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { SHORTCUTS, findShortcut } from "./shortcuts";
+import { SHORTCUTS, findShortcut, shortcutKeys } from "./shortcuts";
 
 test("no two actions share a key, in either set", () => {
-  const all = SHORTCUTS.flatMap((s) => [s.keys, s.browserKeys ?? []].flat());
+  const all = SHORTCUTS.flatMap((s) => [s.keys, s.browserKeys ?? [], s.vsCodeKeys ?? []].flat());
   assert.equal(new Set(all).size, all.length);
 });
 
@@ -20,4 +20,11 @@ test("both sets run the same action", () => {
   assert.equal(findShortcut("Alt+]")?.action, "tabs.next");
   assert.equal(findShortcut("Ctrl+,")?.action, "view.openSettings");
   assert.equal(findShortcut("Alt+W"), undefined);
+});
+
+test("VS Code keys change only the two actions that clash", () => {
+  assert.equal(shortcutKeys("edit.duplicateLine"), "Ctrl+D");
+  assert.equal(shortcutKeys("edit.duplicateLine", true), "Alt+Shift+Down");
+  assert.equal(shortcutKeys("edit.deleteLine", true), "Ctrl+Shift+K");
+  assert.equal(shortcutKeys("file.save", true), "Ctrl+S");
 });

@@ -2,18 +2,18 @@
 
 import {
   AppWindow,
-  BarChart3,
   BookOpen,
   CircleHelp,
   Code2,
   Coffee,
+  Download,
   Ellipsis,
   FileCode2,
   Heart,
   Info,
-  Keyboard,
   Lock,
   Send,
+  Settings2,
   ShieldCheck,
 } from "lucide-react";
 import {
@@ -30,6 +30,7 @@ import {
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
+import { useInstallApp } from "@/components/pwa/InstallAppButton";
 import { useActiveFile } from "@/hooks/useActiveFile";
 import { LANGUAGES } from "@/lib/constants/languages";
 import { SUPPORT_LINKS } from "@/lib/constants/branding";
@@ -37,6 +38,7 @@ import { setFileLanguage } from "@/services/fileOperations";
 import { useDialogStore } from "@/store/dialogStore";
 import { useLockStore } from "@/store/lockStore";
 import { useTabsStore } from "@/store/tabsStore";
+import { useTabNodes } from "@/store/diskFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import type { EncodingName } from "@/types/settings";
 
@@ -61,14 +63,16 @@ export function MoreMenu() {
   const tabs = useTabsStore((s) => s.tabs);
   const activeTabId = useTabsStore((s) => s.activeTabId);
   const setActiveTab = useTabsStore((s) => s.setActiveTab);
-  const nodes = useWorkspaceStore((s) => s.nodes);
+  const nodes = useTabNodes();
   const openDialog = useDialogStore((s) => s.openDialog);
+  // Here and not in the item, because the browser offers the install prompt before the menu is opened.
+  const { installed, install } = useInstallApp();
 
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="More menus (Language, Encoding, Window, Help)"
-        title="More (Language, Encoding, Window, Help)"
+        aria-label="More menus (Settings, Language, Encoding, Window, Help)"
+        title="More (Settings, Language, Encoding, Window, Help)"
         className="text-foreground hover:bg-accent/80 hover:text-foreground focus-visible:ring-ring/30 data-[state=open]:bg-accent data-[state=open]:text-foreground flex h-7 shrink-0 cursor-pointer items-center gap-1 rounded-md px-1.5 text-xs font-medium transition-[color,background-color] duration-100 ease-out outline-none focus-visible:ring-1"
       >
         <Ellipsis className="size-3.5" />
@@ -173,13 +177,15 @@ export function MoreMenu() {
 
         <DropdownMenuSeparator />
 
-        <DropdownMenuItem onSelect={() => openDialog("commandPalette")}>
-          <Keyboard /> Command Palette
-          <DropdownMenuShortcut>Ctrl+Shift+P</DropdownMenuShortcut>
+        <DropdownMenuItem onSelect={() => openDialog("settings")}>
+          <Settings2 /> Settings
+          <DropdownMenuShortcut>Ctrl+,</DropdownMenuShortcut>
         </DropdownMenuItem>
-        <DropdownMenuItem onSelect={() => openDialog("workspaceStats")}>
-          <BarChart3 /> Workspace Statistics
-        </DropdownMenuItem>
+        {!installed && (
+          <DropdownMenuItem onSelect={() => void install()}>
+            <Download /> Install App
+          </DropdownMenuItem>
+        )}
         <DropdownMenuItem onSelect={() => openDialog("about")}>
           <Info /> About NextNotePad.com
         </DropdownMenuItem>

@@ -30,7 +30,7 @@ export function HelpMenu() {
 
   return (
     <TopMenu label="Help">
-      <DropdownMenuItem onSelect={() => openDialog("commandPalette")}>
+      <DropdownMenuItem onSelect={() => useDialogStore.getState().openSearch(">")}>
         <Keyboard /> Keyboard Shortcuts &amp; Commands
       </DropdownMenuItem>
       <DropdownMenuItem onSelect={() => openDialog("workspaceStats")}>

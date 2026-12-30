@@ -1,6 +1,9 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
+import { SaveStatusDot } from "@/components/auth/SaveStatusDot";
+import { FLUSH_SYNC_EVENT } from "@/hooks/useAutoSyncNotes";
+import { useSaveStatus } from "@/hooks/useSaveStatus";
 import { useEditorStatusStore } from "@/store/editorStatusStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useActiveFile } from "@/hooks/useActiveFile";
@@ -49,6 +52,21 @@ function ApiActivitySegment() {
   );
 }
 
+const RETRY = () => window.dispatchEvent(new Event(FLUSH_SYNC_EVENT));
+
+function SaveSegment() {
+  const { phase, label } = useSaveStatus();
+  const failed = phase === "failed";
+  return (
+    <Segment onClick={failed ? RETRY : undefined} title={failed ? "Try saving again" : label} className="whitespace-nowrap">
+      <span className="flex items-center gap-1.5">
+        <SaveStatusDot phase={phase} />
+        {failed ? `${label} — Retry` : label}
+      </span>
+    </Segment>
+  );
+}
+
 export function StatusBar() {
   const {
     line,
@@ -61,7 +79,9 @@ export function StatusBar() {
     characters,
     selectionWords,
   } = useEditorStatusStore();
-  const zoomLevel = useSettingsStore((s) => s.settings.zoomLevel);
+  const zoomPercent = useSettingsStore(({ settings: { fontSize, zoomLevel } }) =>
+    Math.round(((fontSize + zoomLevel) / fontSize) * 100),
+  );
   const { file } = useActiveFile();
   const nodes = useWorkspaceStore((s) => s.nodes);
   const openDialog = useDialogStore((s) => s.openDialog);
@@ -76,11 +96,12 @@ export function StatusBar() {
       <Segment
         onClick={() => openDialog("workspaceStats")}
         title="Workspace statistics"
-        className="font-semibold border-l-0"
+        className="font-semibold border-l-0 whitespace-nowrap"
       >
         {stats.files} file{stats.files === 1 ? "" : "s"},{" "}
         {stats.folders} folder{stats.folders === 1 ? "" : "s"}
       </Segment>
+      <SaveSegment />
 
       <div className="flex h-full min-w-0 flex-1 items-center justify-end overflow-hidden">
         <ApiActivitySegment />
@@ -128,7 +149,7 @@ export function StatusBar() {
           onClick={() => runAction("view.resetZoom")}
           title="Zoom level (Click to reset · Ctrl+0)"
         >
-          Zoom {zoomLevel >= 0 ? `+${zoomLevel}` : zoomLevel}
+          {zoomPercent}%
         </Segment>
       </div>
     </div>

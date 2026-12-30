@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
-import { generateMockData, queryJsonPath } from "@/services/devTools/jsonTools";
+import { generateMockData } from "@/services/devTools/jsonTools";
 import {
   buildGitignore,
   GITIGNORE_TEMPLATES,
@@ -24,47 +24,6 @@ import {
 import { caseConverters } from "@/services/textTools/textTools";
 import { copyToClipboard, openOutputAsNewTab } from "./editorBridge";
 import { useKeptState } from "./useKeptState";
-
-export function JsonPathPanel() {
-  const [jsonInput, setJsonInput] = useKeptState("jsonpath.jsonInput", 
-    '{\n  "store": {\n    "books": [\n      { "title": "Clean Code", "price": 32 },\n      { "title": "Pragmatic Programmer", "price": 40 }\n    ]\n  }\n}',
-  );
-  const [expr, setExpr] = useKeptState("jsonpath.expr", "$.store.books[*].title");
-
-  const result = useMemo(() => {
-    try {
-      return { ok: true as const, value: queryJsonPath(jsonInput, expr) };
-    } catch (err) {
-      return { ok: false as const, error: err instanceof Error ? err.message : "Query error" };
-    }
-  }, [jsonInput, expr]);
-
-  return (
-    <div className="space-y-4">
-      <div className="space-y-1 max-w-md">
-        <Label className="text-xs">JSONPath Expression</Label>
-        <Input value={expr} onChange={(e) => setExpr(e.target.value)} className="font-mono text-xs" />
-      </div>
-      <div className="grid grid-cols-1 @2xl:grid-cols-2 gap-4">
-        <div className="space-y-1">
-          <Label className="text-xs">JSON Input</Label>
-          <Textarea value={jsonInput} onChange={(e) => setJsonInput(e.target.value)} className="min-h-56 font-mono text-xs" />
-        </div>
-        <div className="space-y-1">
-          <div className="flex items-center justify-between">
-            <Label className="text-xs">Matched Result</Label>
-            {result.ok && (
-              <Button type="button" size="sm" variant="ghost" onClick={() => void copyToClipboard(result.value, "Result")} className="h-6 gap-1 text-[11px] cursor-pointer">
-                <Copy className="size-3" /> Copy
-              </Button>
-            )}
-          </div>
-          <Textarea readOnly value={result.ok ? result.value : result.error} className="min-h-56 font-mono text-xs bg-muted/35" />
-        </div>
-      </div>
-    </div>
-  );
-}
 
 export function MockDataPanel() {
   const [count, setCount] = useState(5);
@@ -235,32 +194,6 @@ export function UrlInspectorPanel() {
       ) : (
         <p className="text-xs text-destructive">{info.error}</p>
       )}
-    </div>
-  );
-}
-
-export function BrowserUaInspectorPanel() {
-  const [info] = useState(() => {
-    if (typeof window === "undefined") return [];
-    return [
-      ["User-Agent", navigator.userAgent],
-      ["Language(s)", navigator.languages?.join(", ") || navigator.language],
-      ["Platform", navigator.platform || "Unknown"],
-      ["Viewport", `${window.innerWidth} × ${window.innerHeight}`],
-      ["Screen", `${window.screen.width} × ${window.screen.height} (${window.devicePixelRatio}x DPR)`],
-      ["Timezone", Intl.DateTimeFormat().resolvedOptions().timeZone],
-      ["Online / WebCrypto", `${navigator.onLine ? "Online" : "Offline"} · ${Boolean(window.crypto?.subtle) ? "WebCrypto Ready" : "No WebCrypto"}`],
-    ];
-  });
-
-  return (
-    <div className="grid grid-cols-1 @xl:grid-cols-2 gap-2.5 text-xs">
-      {info.map(([k, v]) => (
-        <div key={k} className="rounded-lg border bg-muted/25 p-3 space-y-1">
-          <div className="text-[10px] text-muted-foreground uppercase tracking-wider">{k}</div>
-          <div className="font-mono break-all">{v}</div>
-        </div>
-      ))}
     </div>
   );
 }
@@ -548,6 +481,14 @@ export function WebSandboxPanel() {
   );
 }
 
+function ListHeading({ children }: { children: string }) {
+  return (
+    <h3 className="sticky top-0 z-10 bg-muted px-3 py-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+      {children}
+    </h3>
+  );
+}
+
 export function ReferenceDirectoryPanel({ toolId }: { toolId: string }) {
   const [query, setQuery] = useState("");
   const [lastKey, setLastKey] = useState<{ key: string; code: string; keyCode: number; mods: string } | null>(null);
@@ -626,14 +567,26 @@ export function ReferenceDirectoryPanel({ toolId }: { toolId: string }) {
     );
   }
 
+  const statusCodes = HTTP_STATUS_CODES.filter(
+    (s) => !q || String(s.code).includes(q) || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q),
+  );
+  const headers = HTTP_HEADERS_REF.filter(
+    (h) => !q || h.header.toLowerCase().includes(q) || h.description.toLowerCase().includes(q),
+  );
+  const mimeTypes = MIME_TYPES.filter(
+    (m) => !q || m.ext.toLowerCase().includes(q) || m.mime.toLowerCase().includes(q) || m.note.toLowerCase().includes(q),
+  );
+
   return (
     <div className="space-y-3">
       <Input value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Filter directory…" className="max-w-sm text-xs" />
       <div className="max-h-80 overflow-y-auto rounded-lg border divide-y np-scrollbar">
-        {toolId === "http-status-codes" &&
-          HTTP_STATUS_CODES.filter(
-            (s) => !q || String(s.code).includes(q) || s.name.toLowerCase().includes(q) || s.description.toLowerCase().includes(q),
-          ).map((s) => (
+        {toolId === "http-reference" && statusCodes.length + headers.length + mimeTypes.length === 0 && (
+          <p className="px-3 py-4 text-xs text-muted-foreground">Nothing matches &ldquo;{query}&rdquo;.</p>
+        )}
+        {toolId === "http-reference" && statusCodes.length > 0 && <ListHeading>Status codes</ListHeading>}
+        {toolId === "http-reference" &&
+          statusCodes.map((s) => (
             <div key={s.code} className="flex items-start justify-between gap-3 px-3 py-2 text-xs">
               <div>
                 <span className="font-mono font-bold text-primary mr-2">{s.code}</span>
@@ -643,10 +596,9 @@ export function ReferenceDirectoryPanel({ toolId }: { toolId: string }) {
               <span className="rounded bg-muted px-1.5 py-0.5 font-mono text-[10px] shrink-0">{s.category}</span>
             </div>
           ))}
-        {toolId === "http-headers-ref" &&
-          HTTP_HEADERS_REF.filter(
-            (h) => !q || h.header.toLowerCase().includes(q) || h.description.toLowerCase().includes(q),
-          ).map((h) => (
+        {toolId === "http-reference" && headers.length > 0 && <ListHeading>Headers</ListHeading>}
+        {toolId === "http-reference" &&
+          headers.map((h) => (
             <div key={h.header} className="flex items-start justify-between gap-3 px-3 py-2 text-xs">
               <div>
                 <span className="font-mono font-semibold text-primary">{h.header}</span>
@@ -655,10 +607,9 @@ export function ReferenceDirectoryPanel({ toolId }: { toolId: string }) {
               <span className="rounded bg-muted px-1.5 py-0.5 text-[10px] shrink-0">{h.side}</span>
             </div>
           ))}
-        {toolId === "mime-types-lookup" &&
-          MIME_TYPES.filter(
-            (m) => !q || m.ext.toLowerCase().includes(q) || m.mime.toLowerCase().includes(q) || m.note.toLowerCase().includes(q),
-          ).map((m) => (
+        {toolId === "http-reference" && mimeTypes.length > 0 && <ListHeading>MIME types</ListHeading>}
+        {toolId === "http-reference" &&
+          mimeTypes.map((m) => (
             <div key={m.mime} className="flex items-center justify-between gap-3 px-3 py-2 text-xs">
               <div>
                 <span className="font-mono font-semibold text-primary mr-2">{m.ext}</span>

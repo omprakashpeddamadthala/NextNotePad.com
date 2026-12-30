@@ -1,4 +1,6 @@
-export type PasteKind = "json" | "jwt" | "curl" | "timestamp" | "base64" | "cron" | "sql";
+import { shortLinkLabel } from "@/services/tickets/ticketLinks";
+
+export type PasteKind = "link" | "json" | "jwt" | "curl" | "timestamp" | "base64" | "cron" | "sql";
 
 /** Larger pastes are skipped so typing never waits for detection. */
 const MAX_LENGTH = 1_000_000;
@@ -71,6 +73,7 @@ export function detectPaste(raw: string): PasteKind | null {
   if (raw.length > MAX_LENGTH) return null;
   const text = raw.trim();
   if (!text) return null;
+  if (shortLinkLabel(text)) return "link";
   if (isJwt(text)) return "jwt";
   if (isJson(text)) return "json";
   if (/^(\$\s+)?curl\s+[\s\S]*(https?:\/\/|\s-)/i.test(text)) return "curl";
@@ -81,7 +84,7 @@ export function detectPaste(raw: string): PasteKind | null {
   return null;
 }
 
-const SECRET_PATTERNS: [label: string, pattern: RegExp][] = [
+export const SECRET_PATTERNS: [label: string, pattern: RegExp][] = [
   ["a private key", /-----BEGIN (?:[A-Z0-9]+ )*PRIVATE KEY(?: BLOCK)?-----/],
   ["an AWS access key", /\b(?:AKIA|ASIA)[0-9A-Z]{16}\b/],
   ["a GitHub token", /\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{50,})/],
@@ -93,4 +96,41 @@ const SECRET_PATTERNS: [label: string, pattern: RegExp][] = [
 /** Names the first known secret format in the text. Runs only in the browser. */
 export function detectSecret(text: string): string | null {
   return SECRET_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
+}
+
+/** Enough to recognize a language without slowing down a large note. */
+const LANGUAGE_SAMPLE = 20_000;
+
+function isYaml(lines: string[]): boolean {
+  if (!lines.every((line) => /^\s*(---|\.\.\.|- .*|-|["']?[\w./-]+["']?:(\s.*)?)$/.test(line))) return false;
+  const keys = lines.filter((line) => /^\s*(- )?["']?[\w./-]+["']?:(\s|$)/.test(line)).length;
+  // "Note: call Sam" is also key and value, so it needs nesting or a document marker too.
+  const nested = lines.some((line, i) => /:\s*$/.test(line) && /^(\s+\S|- )/.test(lines[i + 1] ?? ""));
+  return keys >= 2 && (nested || lines[0] === "---");
+}
+
+const SHELL_COMMAND =
+  /^\s*(\$ )?(sudo\s+)?(apt|apt-get|aws|brew|cat|cd|chmod|chown|cp|curl|docker|echo|export|find|git|grep|helm|kubectl|ls|make|mkdir|mv|node|npm|npx|pip3?|pnpm|python3?|rm|scp|sed|source|ssh|systemctl|tail|tar|terraform|wget|yarn)\s+\S/;
+
+function isShell(lines: string[]): boolean {
+  if (/^#!.*\b(ba|z|k)?sh\b/.test(lines[0] ?? "")) return true;
+  const commands = lines.filter((line, i) => !/^\s*#/.test(line) && !/\\$/.test(lines[i - 1] ?? ""));
+  // "make dinner" and "find keys" read like commands, so one line must have shell punctuation.
+  return (
+    commands.length > 0 &&
+    commands.every((line) => SHELL_COMMAND.test(line)) &&
+    commands.some((line) => /\s--?[a-zA-Z]|[|$~]|&&|\w\/\w|^\s*(sudo |git |docker |kubectl |npm )/.test(line))
+  );
+}
+
+/** The language of a note whose name doesn't tell, or null when it isn't clear. */
+export function detectLanguage(raw: string): "sql" | "yaml" | "shell" | null {
+  // Cut at a line end, so the last line is never half a statement.
+  const text = (raw.length > LANGUAGE_SAMPLE ? raw.slice(0, raw.lastIndexOf("\n", LANGUAGE_SAMPLE)) : raw).trim();
+  const lines = text.split(/\r?\n/).filter((line) => line.trim());
+  if (lines.length === 0) return null;
+  if (isShell(lines)) return "shell";
+  if (isSql(lines.filter((line) => !/^\s*--/.test(line)).join("\n"))) return "sql";
+  if (isYaml(lines.filter((line) => !/^\s*#/.test(line)))) return "yaml";
+  return null;
 }

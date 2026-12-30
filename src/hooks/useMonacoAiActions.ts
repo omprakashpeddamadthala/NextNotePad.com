@@ -10,6 +10,7 @@ import {
 } from "@/services/ai/aiText";
 import { detectSecret } from "@/services/smartPaste/detect";
 import { ApiError } from "@/lib/api/fetchJson";
+import { useSettingsStore } from "@/store/settingsStore";
 
 interface UseMonacoAiActionsParams {
   registerGlobalActions: boolean | undefined;
@@ -66,6 +67,24 @@ function runStreamingAiAction(
   const original = model.getValueInRange(range);
   if (!original.trim()) {
     toast.error(config.emptyMessage);
+    return;
+  }
+
+  if (!useSettingsStore.getState().settings.aiAllowed) {
+    toast.warning("AI tools send your text to Google Gemini", {
+      id: "ai-consent",
+      description: "Nothing has been sent yet. You can turn AI off again in Settings, under Editor.",
+      duration: Infinity,
+      action: {
+        label: "Allow",
+        onClick: () => {
+          useSettingsStore.getState().updateSettings({ aiAllowed: true });
+          // Another note may be open by now, and this answer was about the first one.
+          if (editor.getModel() === model) runStreamingAiAction(editor, config);
+        },
+      },
+      cancel: { label: "Not now", onClick: () => {} },
+    });
     return;
   }
 

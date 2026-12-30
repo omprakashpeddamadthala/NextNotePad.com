@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { detectPaste, detectSecret, type PasteKind } from "./detect";
+import { detectLanguage, detectPaste, detectSecret, type PasteKind } from "./detect";
 
 const JWT =
   "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0In0.dozjgNryP4J3jVmNHl0w5N_XgL0n3I9PlFUP0THsR8U";
@@ -66,5 +66,33 @@ test("spots known secret formats and nothing else", () => {
   for (const [text, label] of secrets) assert.equal(detectSecret(text), label);
   for (const text of ["-----BEGIN PUBLIC KEY-----", `${"sk"}_test_${fake}`, "AKIA is a prefix", JWT]) {
     assert.equal(detectSecret(text), null, text);
+  }
+});
+
+test("recognizes SQL, YAML and shell in a note without an extension", () => {
+  assert.equal(detectLanguage("-- users\nSELECT id FROM users;"), "sql");
+  assert.equal(detectLanguage("# app\nservices:\n  web:\n    image: nginx\n    ports:\n      - 80:80"), "yaml");
+  assert.equal(detectLanguage("---\nname: x\nport: 3000"), "yaml");
+  assert.equal(detectLanguage("#!/bin/bash\necho hi"), "shell");
+  assert.equal(detectLanguage("# deploy\ngit pull\nnpm ci && npm run build"), "shell");
+  assert.equal(detectLanguage("kubectl get pods \\\n  -n staging"), "shell");
+});
+
+test("recognizes ticket and pull request addresses, but no other link", () => {
+  assert.equal(detectPaste("https://github.com/acme/app/pull/12"), "link");
+  assert.equal(detectPaste("https://example.com/page"), null);
+});
+
+test("ordinary notes get no language suggestion", () => {
+  for (const text of [
+    "",
+    "Note: call Sam\nTodo: buy milk",
+    "make dinner\nfind keys",
+    "select a file from the list",
+    "- milk\n- eggs",
+    "Meeting notes\n\nservices:\n  - web",
+    "git is a version control tool.\nIt was made in 2005.",
+  ]) {
+    assert.equal(detectLanguage(text), null, text);
   }
 });

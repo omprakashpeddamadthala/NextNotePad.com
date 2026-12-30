@@ -2,6 +2,7 @@
 
 import type { LucideIcon } from "lucide-react";
 import {
+  CalendarDays,
   ChevronRight,
   ClipboardPaste,
   Code2,
@@ -67,6 +68,8 @@ import { runAction } from "@/services/shortcuts/actionRegistry";
 import { copyNote } from "@/services/copyNote";
 import { treeFormatFor } from "@/services/treeView/parseNote";
 import { SUPPORT_LINKS } from "@/lib/constants/branding";
+import { toast } from "sonner";
+import { openTodayDailyNote } from "@/services/dailyNotes";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 
 interface MenuRowProps {
@@ -310,6 +313,14 @@ export function MobileMenuSheet() {
 
           <MenuGroup title="Workspace">
             <MenuRow
+              icon={CalendarDays}
+              label="Today's daily note"
+              hint="Done, next and blocked"
+              onClick={() =>
+                run(() => void openTodayDailyNote().catch(() => toast.error("Couldn't open today's daily note.")))
+              }
+            />
+            <MenuRow
               icon={Target}
               label="Calendar & Goals"
               hint="Monthly & Weekly goals"
@@ -359,7 +370,7 @@ export function MobileMenuSheet() {
               icon={Command}
               label="All commands"
               hint="Search every action and tool"
-              onClick={() => run(() => openDialog("commandPalette"))}
+              onClick={() => run(() => useDialogStore.getState().openSearch(">"))}
             />
             <MenuRow icon={Lock} label="Lock app" onClick={() => run(lockApp)} />
             <MenuRow

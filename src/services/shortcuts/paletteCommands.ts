@@ -1,6 +1,10 @@
 import {
   Braces,
+  CalendarDays,
   ClipboardCopy,
+  FolderCog,
+  Laptop,
+  Mic,
   ListTodo,
   Palette,
   Trash2,
@@ -48,8 +52,11 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { rank, type Ranked } from "@/services/search/rank";
+import { toast } from "sonner";
 import { useDialogStore } from "@/store/dialogStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
+import { keepState } from "@/components/devTools/useKeptState";
 import { DEV_TOOLS } from "@/services/devTools/registry";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useLockStore } from "@/store/lockStore";
@@ -58,8 +65,10 @@ import { SUPPORT_LINKS } from "@/lib/constants/branding";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { THEME_ORDER } from "@/lib/constants/themes";
 import { THEME_MODULES } from "@/lib/monaco/themes";
+import { canEditDiskFiles, pickDiskFiles, pickDiskFolder } from "@/services/disk/diskFiles";
 import { emptyTrash } from "@/services/fileOperations";
-import { copyStandupSummary } from "@/services/dailyNotes";
+import { copyStandupSummary, openTodayDailyNote } from "@/services/dailyNotes";
+import { toggleDictation } from "@/services/dictation/dictationController";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import {
   CASE_CONVERTER_OPTIONS,
@@ -72,6 +81,8 @@ export interface PaletteCommand {
   category: string;
   shortcut?: string;
   icon?: LucideIcon;
+  /** Extra words that find this command, such as "epoch" for the timestamp tool. */
+  keywords?: string[];
   run: () => void;
 }
 
@@ -165,6 +176,57 @@ function buildCommands(): PaletteCommand[] {
       category: "File",
       icon: ListTodo,
       run: () => openGoalsCalendarView({ tasks: true }),
+    },
+    ...(canEditDiskFiles()
+      ? [
+          {
+            id: "disk-file",
+            label: "Edit File on This Computer…",
+            keywords: ["open local file", "disk"],
+            category: "File",
+            icon: Laptop,
+            run: () => void pickDiskFiles(),
+          },
+          {
+            id: "disk-folder",
+            label: "Edit Folder on This Computer…",
+            keywords: ["open local folder", "disk", "project"],
+            category: "File",
+            icon: FolderCog,
+            run: () => void pickDiskFolder(),
+          },
+        ]
+      : []),
+    {
+      id: "daily-note",
+      label: "Today's Daily Note",
+      keywords: ["daily log", "journal"],
+      category: "File",
+      icon: CalendarDays,
+      run: () => void openTodayDailyNote().catch(() => toast.error("Couldn't open today's daily note.")),
+    },
+    {
+      id: "workspace-stats",
+      label: "Workspace Statistics",
+      category: "View",
+      icon: BarChart3,
+      run: () => useDialogStore.getState().openDialog("workspaceStats"),
+    },
+    {
+      id: "runbook-values",
+      label: "Runbook Values (dev, staging, production)",
+      keywords: ["environment", "variables"],
+      category: "Tools",
+      icon: Braces,
+      run: () => useDialogStore.getState().openDialog("runbookValues"),
+    },
+    {
+      id: "voice-typing",
+      label: "Voice Typing",
+      keywords: ["dictation", "microphone"],
+      category: "Tools",
+      icon: Mic,
+      run: () => toggleDictation(),
     },
     {
       id: "copy-standup",
@@ -551,16 +613,33 @@ function buildCommands(): PaletteCommand[] {
       icon: Wrench,
       run: () => useDevToolsStore.getState().openHub(null),
     },
-    ...DEV_TOOLS.map((tool) => ({
-      id: `devtool-${tool.id}`,
-      label: `Dev Tool: ${tool.title}`,
-      category: "Developer",
-      icon: Wrench,
-      run: () => useDevToolsStore.getState().openHub(tool.id),
-    })),
+    ...DEV_TOOLS.flatMap((tool): PaletteCommand[] => {
+      const command = { category: "Developer", icon: Wrench };
+      const open = () => useDevToolsStore.getState().openHub(tool.id);
+      if (!tool.modes) {
+        return [{ ...command, id: `devtool-${tool.id}`, label: `Dev Tool: ${tool.title}`, keywords: tool.keywords, run: open }];
+      }
+      return tool.modes.map((mode) => ({
+        ...command,
+        id: `devtool-${tool.id}-${mode.label}`,
+        label: `Dev Tool: ${tool.title} — ${mode.label}`,
+        keywords: mode.keywords,
+        run: () => {
+          keepState(`${tool.id}.action`, mode.transforms[0].label);
+          open();
+        },
+      }));
+    }),
   ];
 
   return [...shortcutCommands, ...extraCommands];
 }
 
 export const PALETTE_COMMAND_GROUPS: [string, PaletteCommand[]][] = groupByCategory(buildCommands());
+
+const ALL_COMMANDS = PALETTE_COMMAND_GROUPS.flatMap(([, commands]) => commands);
+
+/** Matching commands, best first. */
+export function searchCommands(query: string): Ranked<PaletteCommand>[] {
+  return rank(ALL_COMMANDS, query, (cmd) => [cmd.label, [cmd.category, ...(cmd.keywords ?? [])]]);
+}

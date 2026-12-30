@@ -1,3 +1,6 @@
+import type { Environment } from "@/services/runbooks/environments";
+import type { TicketRule } from "@/services/tickets/ticketLinks";
+
 export type CursorStyle =
   | "line"
   | "block"
@@ -42,11 +45,19 @@ export interface EditorSettings {
   zoomLevel: number;
   /** Auto-correct voice typing (grammar, fillers, spoken punctuation). */
   dictationAutoCorrect: boolean;
+  /** The user agreed that AI actions send text to Google Gemini. */
+  aiAllowed: boolean;
   /** Offer matching actions after a paste. */
   smartPaste: boolean;
+  /** Ctrl+D and Ctrl+L select, as in VS Code, instead of duplicating and deleting a line. */
+  vsCodeKeys: boolean;
   /** Underline misspelled words in plain-text and Markdown notes. */
   spellCheck: boolean;
   /** Words added to the personal spell-check dictionary. */
   spellCheckWords: string[];
   userTemplates: UserTemplate[];
+  /** Turn names such as ABC-123 into links. */
+  ticketRules: TicketRule[];
+  /** "host = web1" lines for each environment, used to fill {{host}} in runbooks and snippets. */
+  runbookValues: Record<Environment, string>;
 }

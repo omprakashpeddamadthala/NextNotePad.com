@@ -6,22 +6,8 @@ import { useAuthStore } from "@/store/authStore";
 import { shortcutKeys } from "@/lib/constants/shortcuts";
 import { reopenLastNote } from "@/services/lastNote";
 import { createFile } from "@/services/fileOperations";
-
-const welcomeContent = () => `Welcome to NextNotePad.com
-===========================
-
-This is a modern browser-based text editor. Everything you do
-here is stored locally in this browser (Guest Mode) — no account required.
-
-Try it out:
-  - ${(shortcutKeys("file.new") || "File menu").padEnd(18)}New file
-  - Ctrl+P            Quick Open
-  - Ctrl+Shift+P       Command Palette
-  - Ctrl+F / Ctrl+H    Find / Replace
-  - Right-click        Explorer context menu
-
-Delete this file whenever you like — it won't come back.
-`;
+import { SAMPLE_NOTE_NAME, sampleNote, takeFirstVisit } from "@/services/onboarding/firstVisit";
+import { useDialogStore } from "@/store/dialogStore";
 
 export function useAppBootstrap(): void {
   const status = useAuthStore((s) => s.status);
@@ -34,7 +20,8 @@ export function useAppBootstrap(): void {
 
     const nodes = useWorkspaceStore.getState().nodes;
     if (Object.keys(nodes).length === 0) {
-      void createFile(null, "Welcome.txt", welcomeContent()).then((id) => {
+      if (takeFirstVisit()) useDialogStore.getState().openDialog("firstVisit");
+      void createFile(null, SAMPLE_NOTE_NAME, sampleNote(shortcutKeys("file.new"))).then((id) => {
         useTabsStore.getState().openTab(id);
       });
       return;

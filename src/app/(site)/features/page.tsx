@@ -83,6 +83,10 @@ export default function FeaturesPage() {
           log, and one click copies a summary for your standup.
         </li>
         <li>
+          <strong>A start-of-day screen.</strong> With no note open, you see
+          today&apos;s log, open tasks, favorites and recent files.
+        </li>
+        <li>
           <strong>Open tasks.</strong> Lines that start with{" "}
           <code>- [ ]</code> in any note appear together in one list. Tick them
           there and the note is updated.
@@ -111,17 +115,26 @@ export default function FeaturesPage() {
           <strong>Find in Files</strong> across the whole workspace.
         </li>
         <li>
-          <strong>Quick Open</strong> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) to jump to
-          any file by name.
+          <strong>One search box</strong> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) for
+          files, commands, tools and snippets.
         </li>
         <li>
           <strong>Command Palette</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+
-          <kbd>P</kbd>) to run any command without hunting through menus.
+          <kbd>P</kbd>), the same box limited to commands. Typing{" "}
+          <kbd>&gt;</kbd> first does the same.
         </li>
         <li>
           <strong>Go to line</strong> (<kbd>Ctrl</kbd>+<kbd>G</kbd>).
         </li>
       </ul>
+
+      <h2>Files on your computer</h2>
+      <p>
+        In Chrome and Edge you can open a file or a whole folder from your
+        computer and save changes in place with <kbd>Ctrl</kbd>+<kbd>S</kbd>. If
+        another program changed the file in the meantime, you are asked before
+        anything is overwritten. These files are never copied to Google Drive.
+      </p>
 
       <h2>Saving and storage</h2>
       <p>
@@ -196,9 +209,26 @@ export default function FeaturesPage() {
         or an access token. Both checks run in your browser.
       </p>
       <p>
+        <strong>Runbooks</strong> are normal Markdown notes. Every code block has
+        a copy button, and fields such as <code>{"{{host}}"}</code> are filled
+        with the values you saved for dev, staging or production.
+      </p>
+      <p>
+        <strong>Links between notes.</strong> Write <code>[[note name]]</code> in
+        a Markdown note to link to another one, and see which notes link back.
+        Click a <code>#tag</code> to list every note that uses it.
+      </p>
+      <p>
+        <strong>Ticket links</strong> make names such as <code>ABC-123</code>{" "}
+        open the ticket, once you add your tracker&apos;s address in Settings.
+        Paste a pull request or ticket address and it can be shortened to a
+        labelled link.
+      </p>
+      <p>
         There are also optional AI tools that fix grammar and spelling or turn
-        text into Markdown. These send the selected text to Google Gemini to
-        process it, so avoid using them on anything confidential.
+        text into Markdown. They are off until you allow them. They send the
+        selected text to Google Gemini to process it, so avoid using them on
+        anything confidential.
       </p>
 
       <h2>Privacy and protection</h2>
@@ -226,7 +256,8 @@ export default function FeaturesPage() {
       <h2>Install it like an app</h2>
       <p>
         NextNotePad is a progressive web app. In browsers that support it you
-        can install it from the address bar or the in-app install button. It
+        can install it from the address bar or with Install App in the app&apos;s
+        More menu. It
         then opens in its own window and has its own icon.
       </p>
     </ContentPage>

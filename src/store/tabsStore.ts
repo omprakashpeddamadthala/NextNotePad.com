@@ -2,6 +2,7 @@ import { create } from "zustand";
 import { persist, createJSONStorage } from "zustand/middleware";
 import type { Tab, EditorViewState } from "@/types/file";
 import { generateId } from "@/lib/id";
+import { isDiskFile } from "@/services/disk/diskText";
 import { guestOnlyLocalStorage } from "@/services/storage/localStorageService";
 
 const MAX_CLOSED_STACK = 10;
@@ -196,7 +197,7 @@ export const useTabsStore = create<TabsState & TabsActions>()(
 
       closeMissing: (exists) =>
         set((state) => {
-          const tabs = state.tabs.filter((t) => exists(t.fileId));
+          const tabs = state.tabs.filter((t) => isDiskFile(t.fileId) || exists(t.fileId));
           const isOpen = (tabId: string) => tabs.some((t) => t.id === tabId);
           const { activeTabId, splitView } = state;
           return {
@@ -217,7 +218,8 @@ export const useTabsStore = create<TabsState & TabsActions>()(
       name: "np-tabs",
       storage: createJSONStorage(() => guestOnlyLocalStorage),
       partialize: (state) => ({
-        tabs: state.tabs,
+        // Files on the computer can't be reopened without asking the user, so they are not remembered.
+        tabs: state.tabs.filter((t) => !isDiskFile(t.fileId)),
         activeTabId: state.activeTabId,
         splitView: state.splitView,
       }),

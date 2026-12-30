@@ -4,6 +4,7 @@ import { X, Pin, FileDiff, FileDown, Printer, FileClock } from "lucide-react";
 import { createElement } from "react";
 import { getFileIcon } from "@/lib/fileIcons";
 import { cn } from "@/lib/utils";
+import { isDiskFile } from "@/services/disk/diskText";
 import {
   ContextMenu,
   ContextMenuTrigger,
@@ -122,9 +123,11 @@ export function TabItem({
           {tab.pinned ? "Unpin Tab" : "Pin Tab"}
         </ContextMenuItem>
         <ContextMenuSeparator />
-        <ContextMenuItem onSelect={() => useVersionHistoryStore.getState().openFor(tab.fileId)}>
-          <FileClock /> Version History…
-        </ContextMenuItem>
+        {!isDiskFile(tab.fileId) && (
+          <ContextMenuItem onSelect={() => useVersionHistoryStore.getState().openFor(tab.fileId)}>
+            <FileClock /> Version History…
+          </ContextMenuItem>
+        )}
         <ContextMenuItem onSelect={() => void downloadNote(tab.fileId)}>
           <FileDown /> Download
         </ContextMenuItem>

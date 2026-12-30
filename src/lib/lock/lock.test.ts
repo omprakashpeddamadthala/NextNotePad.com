@@ -10,6 +10,7 @@ import {
   LOCK_POLICIES,
   isLockPolicy,
   isSessionOnlyPolicy,
+  newLockPasswordProblem,
   sanitizeLockOptions,
 } from "./lockPolicy";
 import { resolveJwtSecret } from "../auth/jwtSecret";
@@ -28,7 +29,14 @@ test("hashLockPassword accepts standard ASCII characters", async () => {
   assert.equal(invalid, false);
 });
 
-test("hashLockPassword accepts single-character passwords (no artificial minimum length)", async () => {
+test("new lock passwords need at least 8 characters", () => {
+  assert.ok(newLockPasswordProblem("1234567"));
+  assert.ok(newLockPasswordProblem("🔒🔒🔒🔒"));
+  assert.ok(newLockPasswordProblem(12345678));
+  assert.equal(newLockPasswordProblem("12345678"), null);
+});
+
+test("short passwords chosen before the 8 character rule still unlock", async () => {
   const result = await hashLockPassword("x");
   const valid = await verifyLockPassword("x", result.hash, result.salt);
   assert.equal(valid, true);

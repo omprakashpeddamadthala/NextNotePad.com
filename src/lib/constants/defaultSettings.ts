@@ -18,10 +18,14 @@ export const DEFAULT_SETTINGS: EditorSettings = {
   autoClosingBrackets: true,
   zoomLevel: 0,
   dictationAutoCorrect: true,
+  aiAllowed: false,
   smartPaste: true,
+  vsCodeKeys: false,
   spellCheck: false,
   spellCheckWords: [],
   userTemplates: [],
+  ticketRules: [],
+  runbookValues: { dev: "", staging: "", production: "" },
 };
 
 export const AUTO_SAVE_INTERVALS_MS: Record<string, number> = {

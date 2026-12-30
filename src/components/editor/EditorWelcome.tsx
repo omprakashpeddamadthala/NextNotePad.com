@@ -3,19 +3,16 @@
 import {
   FilePlus,
   FolderOpen,
-  CalendarDays,
   Target,
   Command as CommandIcon,
   Clock,
   ChevronRight,
-  GitCompare,
   Wrench,
   Search,
+  Star,
   LayoutTemplate,
-  Settings2,
   Trash2,
 } from "lucide-react";
-import { toast } from "sonner";
 import { getFileIcon } from "@/lib/fileIcons";
 import { SaveStatusDot } from "@/components/auth/SaveStatusDot";
 import { usePasteToNewNote } from "@/hooks/usePasteToNewNote";
@@ -24,13 +21,14 @@ import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
 import { shortcutKeys, withShortcut } from "@/lib/constants/shortcuts";
 import { recentNotes } from "@/services/lastNote";
 import { runAction } from "@/services/shortcuts/actionRegistry";
-import { openTodayDailyNote } from "@/services/dailyNotes";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useDialogStore } from "@/store/dialogStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { openFileForUser } from "@/services/openFile";
+import type { FileNode } from "@/types/file";
+import { HomeTasks } from "./HomeTasks";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { APP_VERSION } from "@/lib/constants/version";
@@ -105,15 +103,45 @@ function ToolRow({ icon: Icon, label, description, shortcut, onClick }: ToolRowP
   );
 }
 
+function FileList({ files }: { files: FileNode[] }) {
+  return (
+    <ul className="divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-raised">
+      {files.map((node) => {
+        const Icon = getFileIcon(node.name);
+        return (
+          <li key={node.id}>
+            <button
+              type="button"
+              onClick={() => openFileForUser(node.id)}
+              className="group flex w-full items-center gap-3 px-4 py-3 text-left text-xs transition-colors hover:bg-accent/50 focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none cursor-pointer"
+            >
+              <Icon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
+              <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
+                {node.name}
+              </span>
+              <span className="hidden max-w-[260px] truncate text-[11px] text-muted-foreground sm:block">
+                {node.path}
+              </span>
+              <ChevronRight className="size-4 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
+            </button>
+          </li>
+        );
+      })}
+    </ul>
+  );
+}
+
 export function EditorWelcome() {
   const recent = useRecentFilesStore((s) => s.recent);
+  const favorites = useRecentFilesStore((s) => s.favorites);
   const nodes = useWorkspaceStore((s) => s.nodes);
   const openDialog = useDialogStore((s) => s.openDialog);
   const saveStatus = useSaveStatus();
   usePasteToNewNote();
   const newFileKeys = shortcutKeys("file.new");
 
-  const recentFiles = recentNotes(recent, nodes).slice(0, 8);
+  const recentFiles = recentNotes(recent, nodes).slice(0, 6);
+  const favoriteFiles = recentNotes(favorites.map((fileId) => ({ fileId, openedAt: 0 })), nodes);
 
   return (
     <div className="socratix-bg np-scrollbar @container h-full w-full overflow-y-auto px-5 py-5 select-none sm:px-7 sm:py-6">
@@ -156,14 +184,10 @@ export function EditorWelcome() {
             onClick={() => runAction("file.open")}
           />
           <StartCard
-            icon={CalendarDays}
-            title="Daily Note"
-            hint="Open today's daily log"
-            onClick={() =>
-              void openTodayDailyNote().catch(() =>
-                toast.error("Couldn't open today's daily note."),
-              )
-            }
+            icon={LayoutTemplate}
+            title="From Template"
+            hint="Meeting, checklist or bug report"
+            onClick={() => openDialog("templates")}
           />
           <StartCard
             icon={Target}
@@ -175,58 +199,48 @@ export function EditorWelcome() {
 
         {/* Full-Height Split Columns */}
         <div className="grid flex-1 grid-cols-1 gap-5 @4xl:grid-cols-12">
-          <section className="flex flex-col @4xl:col-span-7">
-            <h2 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
-              <Clock className="size-3.5" />
-              Recent Files
-            </h2>
+          <div className="flex flex-col gap-5 @4xl:col-span-7">
+            <HomeTasks />
+            <section className="flex flex-col">
+              <h2 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                <Clock className="size-3.5" />
+                Recent Files
+              </h2>
+              {recentFiles.length > 0 ? (
+                <FileList files={recentFiles} />
+              ) : (
+                <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/70 bg-card/45 shadow-sunken px-6 py-12 text-center">
+                  <p className="text-sm font-medium text-foreground">
+                    No recent files yet
+                  </p>
+                  <p className="mt-1 text-xs text-muted-foreground">
+                    Create a new note
+                    {newFileKeys && (
+                      <>
+                        {" "}or press{" "}
+                        <kbd className="rounded border border-border/70 bg-muted px-1.5 py-0.5 font-mono text-[10.5px]">
+                          {newFileKeys}
+                        </kbd>
+                      </>
+                    )}{" "}
+                    to get started.
+                  </p>
+                </div>
+              )}
+            </section>
+          </div>
 
-            {recentFiles.length > 0 ? (
-              <ul className="flex-1 divide-y divide-border/50 overflow-hidden rounded-2xl border border-border/70 bg-card shadow-raised">
-                {recentFiles.map((node) => {
-                  const Icon = getFileIcon(node.name);
-                  return (
-                    <li key={node.id}>
-                      <button
-                        type="button"
-                        onClick={() => openFileForUser(node.id)}
-                        className="group flex w-full items-center gap-3 px-4 py-3 text-left text-xs transition-colors hover:bg-accent/50 focus-visible:ring-1 focus-visible:ring-primary focus-visible:outline-none cursor-pointer"
-                      >
-                        <Icon className="size-4 shrink-0 text-muted-foreground transition-colors group-hover:text-primary" />
-                        <span className="min-w-0 flex-1 truncate text-[13px] font-medium text-foreground">
-                          {node.name}
-                        </span>
-                        <span className="hidden max-w-[260px] truncate text-[11px] text-muted-foreground sm:block">
-                          {node.path}
-                        </span>
-                        <ChevronRight className="size-4 shrink-0 text-muted-foreground/40 transition-transform group-hover:translate-x-0.5 group-hover:text-muted-foreground" />
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-            ) : (
-              <div className="flex flex-1 flex-col items-center justify-center rounded-2xl border border-dashed border-border/70 bg-card/45 shadow-sunken px-6 py-12 text-center">
-                <p className="text-sm font-medium text-foreground">
-                  No recent files yet
-                </p>
-                <p className="mt-1 text-xs text-muted-foreground">
-                  Create a new note
-                  {newFileKeys && (
-                    <>
-                      {" "}or press{" "}
-                      <kbd className="rounded border border-border/70 bg-muted px-1.5 py-0.5 font-mono text-[10.5px]">
-                        {newFileKeys}
-                      </kbd>
-                    </>
-                  )}{" "}
-                  to get started.
-                </p>
-              </div>
+          <div className="flex flex-col gap-5 @4xl:col-span-5">
+            {favoriteFiles.length > 0 && (
+              <section>
+                <h2 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
+                  <Star className="size-3.5" />
+                  Favorites
+                </h2>
+                <FileList files={favoriteFiles} />
+              </section>
             )}
-          </section>
-
-          <section className="flex flex-col @4xl:col-span-5">
+            <section className="flex flex-col">
             <h2 className="mb-2.5 flex items-center gap-1.5 text-[11px] font-semibold tracking-wider text-muted-foreground uppercase">
               <Wrench className="size-3.5" />
               Tools &amp; Shortcuts
@@ -240,12 +254,6 @@ export function EditorWelcome() {
                 onClick={() => useDevToolsStore.getState().openHub(null)}
               />
               <ToolRow
-                icon={LayoutTemplate}
-                label="New from Template"
-                description="Start from meeting, checklist, or project layouts"
-                onClick={() => openDialog("templates")}
-              />
-              <ToolRow
                 icon={Search}
                 label="Find in Files"
                 description="Search and replace across your workspace"
@@ -253,20 +261,15 @@ export function EditorWelcome() {
                 onClick={() => runAction("search.findInFiles")}
               />
               <ToolRow
-                icon={GitCompare}
-                label="Diff Checker"
-                description="Compare two notes side by side"
-                onClick={() => runAction("tools.diffChecker")}
-              />
-              <ToolRow
                 icon={CommandIcon}
-                label="Command Palette"
-                description="Run any action or switch theme quickly"
-                shortcut="Ctrl+Shift+P"
-                onClick={() => openDialog("commandPalette")}
+                label="Search Everything"
+                description="Files, commands, tools and snippets"
+                shortcut="Ctrl+P"
+                onClick={() => runAction("search.quickOpen")}
               />
             </div>
-          </section>
+            </section>
+          </div>
         </div>
 
         {/* Full-Width Footer */}
@@ -274,14 +277,6 @@ export function EditorWelcome() {
           <div className="flex items-center gap-3">
             <span>NextNotePad.com v{APP_VERSION.version}</span>
             <span>•</span>
-            <button
-              type="button"
-              onClick={() => openDialog("settings")}
-              className="inline-flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
-            >
-              <Settings2 className="size-3" />
-              Settings
-            </button>
             <button
               type="button"
               onClick={() => runAction("view.toggleRecycleBin")}
@@ -305,7 +300,7 @@ export function EditorWelcome() {
               <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                 Ctrl+P
               </kbd>{" "}
-              Quick Open
+              Search
             </span>
             <span>
               <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">

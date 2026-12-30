@@ -5,7 +5,8 @@ import { Check, Copy, FileText, Pencil, Printer, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarkdownRenderPane } from "./MarkdownRenderPane";
 import { MobileSelectionBar } from "./MobileSelectionBar";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { isDiskFile } from "@/services/disk/diskText";
+import { useNode } from "@/store/diskFilesStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useMarkdownFullPageViewStore } from "@/store/markdownFullPageViewStore";
@@ -13,7 +14,9 @@ import { useUIStore } from "@/store/uiStore";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
-import { renderMarkdown } from "@/lib/markdown/renderMarkdown";
+import { useRenderedMarkdown } from "@/hooks/useRenderedMarkdown";
+import { Backlinks } from "./Backlinks";
+import { RunbookBar } from "./RunbookBar";
 import { copyText } from "@/services/copyNote";
 import { countWords } from "@/services/textTools/textTools";
 
@@ -38,7 +41,7 @@ export function MarkdownFullPageView({
   const openTab = useTabsStore((s) => s.openTab);
   const addRecent = useRecentFilesStore((s) => s.addRecent);
   const setMarkdownEditing = useUIStore((s) => s.setMarkdownEditing);
-  const node = useWorkspaceStore((s) => s.nodes[fileId]);
+  const node = useNode(fileId);
   const isMobile = useIsMobile();
   const paneRef = useRef<HTMLDivElement>(null);
 
@@ -101,7 +104,7 @@ export function MarkdownFullPageView({
     };
   }, [fileId, reloadNonce]);
 
-  const html = useMemo(() => renderMarkdown(content ?? ""), [content]);
+  const { html, fields, missing } = useRenderedMarkdown(content);
 
   const words = useMemo(() => {
     if (!content) return 0;
@@ -133,15 +136,15 @@ export function MarkdownFullPageView({
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-background select-text">
+    <div className="@container relative flex h-full w-full flex-col overflow-hidden bg-background select-text">
       <div className="flex h-11 shrink-0 items-center justify-between border-b bg-[var(--np-toolbar-bg)] px-3 text-xs sm:h-9">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="size-3.5 shrink-0 text-primary" />
           <span className="truncate font-semibold text-foreground">{node.name}</span>
-          <span className="hidden sm:inline-flex rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-medium text-primary">
+          <span className="hidden @xl:inline-flex shrink-0 whitespace-nowrap rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-medium text-primary">
             MD Viewer
           </span>
-          <span className="hidden md:inline text-muted-foreground text-[11px]">
+          <span className="hidden @2xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-[11px]">
             {words} words • {readTimeMin} min read
           </span>
         </div>
@@ -155,7 +158,7 @@ export function MarkdownFullPageView({
             title="Edit Markdown Source (Raw)"
           >
             <Pencil className="size-3 text-primary" />
-            <span>Edit<span className="hidden sm:inline"> Source</span></span>
+            <span>Edit<span className="hidden @lg:inline"> Source</span></span>
           </Button>
 
           <Button
@@ -171,7 +174,7 @@ export function MarkdownFullPageView({
             ) : (
               <Copy className="size-3 text-primary" />
             )}
-            <span>{copied ? "Copied" : "Copy"}<span className="hidden sm:inline">{copied ? "" : " MD"}</span></span>
+            <span>{copied ? "Copied" : "Copy"}<span className="hidden @lg:inline">{copied ? "" : " MD"}</span></span>
           </Button>
 
           <Button
@@ -183,7 +186,7 @@ export function MarkdownFullPageView({
             title="Download PDF / Print"
           >
             <Printer className="size-3" />
-            <span className="hidden sm:inline">PDF</span>
+            <span className="hidden @lg:inline">PDF</span>
           </Button>
 
           {showClose && (
@@ -200,6 +203,7 @@ export function MarkdownFullPageView({
         </div>
       </div>
 
+      <RunbookBar fields={fields} missing={missing} />
       <div
         ref={paneRef}
         className="np-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 pb-24 w-full sm:p-6"
@@ -208,6 +212,7 @@ export function MarkdownFullPageView({
           state={error ? "error" : content === null ? "loading" : "ready"}
           error={error}
           html={html}
+          fileId={fileId}
           skeletonBodyLines={8}
           centered={false}
           className="w-full max-w-none"
@@ -216,6 +221,7 @@ export function MarkdownFullPageView({
             setReloadNonce((n) => n + 1);
           }}
         />
+        {content !== null && !isDiskFile(fileId) && <Backlinks key={fileId} fileId={fileId} />}
       </div>
 
       {isMobile && (

@@ -1,5 +1,5 @@
 import { useTabsStore } from "@/store/tabsStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useTabNodes } from "@/store/diskFilesStore";
 import type { FileNode, Tab } from "@/types/file";
 
 interface ActiveFileInfo {
@@ -10,7 +10,7 @@ interface ActiveFileInfo {
 export function useActiveFile(): ActiveFileInfo {
   const activeTabId = useTabsStore((s) => s.activeTabId);
   const tabs = useTabsStore((s) => s.tabs);
-  const nodes = useWorkspaceStore((s) => s.nodes);
+  const nodes = useTabNodes();
 
   const tab = tabs.find((t) => t.id === activeTabId) ?? null;
   const node = tab ? nodes[tab.fileId] : undefined;

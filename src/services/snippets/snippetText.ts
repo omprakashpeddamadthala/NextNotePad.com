@@ -27,7 +27,12 @@ export function snippetFields(body: string): string[] {
 
 /** Fields left empty stay as they are, so code that really uses {{ }} is not damaged. */
 export function fillSnippet(body: string, values: Record<string, string>, now: Date): string {
-  return fillPlaceholders(body, now).replace(FIELD, (whole, name: string) => values[name] || whole);
+  return fillFields(fillPlaceholders(body, now), values);
+}
+
+/** Replaces {{host}} with its value. Fields without one stay visible. */
+export function fillFields(text: string, values: Record<string, string>): string {
+  return text.replace(FIELD, (whole, name: string) => values[name] || whole);
 }
 
 export interface Snippet {

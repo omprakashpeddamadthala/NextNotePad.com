@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import type { PasteHint } from "@/lib/monaco/smartPaste";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
 import { PASTE_LABELS, pasteActionsFor, type PasteAction } from "@/services/smartPaste/pasteActions";
+import { isDiskFile } from "@/services/disk/diskText";
 import { isCloudMode } from "@/services/storage/activeRepository";
 import { useLockDialogStore } from "@/store/lockDialogStore";
 import { useSettingsStore } from "@/store/settingsStore";
@@ -84,9 +85,11 @@ export function PasteBar({ hint, fileId, canShowTree, runFirstRef, onHide }: Pas
             <Button type="button" size="sm" className="h-7 text-xs" onClick={undoPaste}>
               Undo paste
             </Button>
-            <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={lockNote}>
-              Lock this note
-            </Button>
+            {!isDiskFile(fileId) && (
+              <Button type="button" size="sm" variant="outline" className="h-7 text-xs" onClick={lockNote}>
+                Lock this note
+              </Button>
+            )}
           </>
         ) : (
           actions.map((action, i) => (

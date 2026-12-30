@@ -24,50 +24,6 @@ export function hexDecode(input: string): string {
   return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
 }
 
-export function textToBinary(text: string): string {
-  return Array.from(new TextEncoder().encode(text))
-    .map((b) => b.toString(2).padStart(8, "0"))
-    .join(" ");
-}
-
-export function binaryToText(input: string): string {
-  const chunks = input.trim().split(/\s+/).filter(Boolean);
-  const bytes = Uint8Array.from(chunks, (c) => {
-    if (!/^[01]{1,8}$/.test(c)) throw new Error(`Invalid binary byte: ${c}`);
-    return parseInt(c, 2);
-  });
-  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-}
-
-export function textToAsciiCodes(text: string): string {
-  return Array.from(new TextEncoder().encode(text)).join(" ");
-}
-
-export function asciiCodesToText(input: string): string {
-  const nums = input.trim().split(/[\s,]+/).filter(Boolean);
-  const bytes = Uint8Array.from(nums, (n) => {
-    const val = Number(n);
-    if (!Number.isInteger(val) || val < 0 || val > 255) throw new Error(`Invalid byte: ${n}`);
-    return val;
-  });
-  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-}
-
-export function textToOctal(text: string): string {
-  return Array.from(new TextEncoder().encode(text))
-    .map((b) => b.toString(8).padStart(3, "0"))
-    .join(" ");
-}
-
-export function octalToText(input: string): string {
-  const parts = input.trim().split(/\s+/).filter(Boolean);
-  const bytes = Uint8Array.from(parts, (p) => {
-    if (!/^[0-7]{1,3}$/.test(p)) throw new Error(`Invalid octal byte: ${p}`);
-    return parseInt(p, 8);
-  });
-  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
-}
-
 export function unicodeEscape(text: string): string {
   return Array.from(text)
     .map((ch) => {
@@ -143,44 +99,6 @@ export function base32Decode(input: string): string {
     }
   }
   return new TextDecoder("utf-8", { fatal: false }).decode(Uint8Array.from(bytes));
-}
-
-const MORSE_MAP: Record<string, string> = {
-  A: ".-", B: "-...", C: "-.-.", D: "-..", E: ".", F: "..-.", G: "--.", H: "....",
-  I: "..", J: ".---", K: "-.-", L: ".-..", M: "--", N: "-.", O: "---", P: ".--.",
-  Q: "--.-", R: ".-.", S: "...", T: "-", U: "..-", V: "...-", W: ".--", X: "-..-",
-  Y: "-.--", Z: "--..",
-  0: "-----", 1: ".----", 2: "..---", 3: "...--", 4: "....-",
-  5: ".....", 6: "-....", 7: "--...", 8: "---..", 9: "----.",
-  ".": ".-.-.-", ",": "--..--", "?": "..--..", "/": "-..-.", "-": "-....-",
-};
-const MORSE_REVERSE = Object.fromEntries(Object.entries(MORSE_MAP).map(([k, v]) => [v, k]));
-
-export function textToMorse(text: string): string {
-  return text
-    .toUpperCase()
-    .split(/\s+/)
-    .filter(Boolean)
-    .map((word) =>
-      Array.from(word)
-        .map((ch) => MORSE_MAP[ch] ?? ch)
-        .join(" "),
-    )
-    .join(" / ");
-}
-
-export function morseToText(input: string): string {
-  return input
-    .trim()
-    .split(/\s*\/\s*/)
-    .map((word) =>
-      word
-        .trim()
-        .split(/\s+/)
-        .map((code) => MORSE_REVERSE[code] ?? code)
-        .join(""),
-    )
-    .join(" ");
 }
 
 export function escapeRegex(text: string): string {

@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { useTabsStore } from "@/store/tabsStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useTabNodes } from "@/store/diskFilesStore";
 import { useLockStore } from "@/store/lockStore";
 import { APP_BRAND } from "@/lib/constants/branding";
 
@@ -11,7 +11,7 @@ export function useDocumentTitle(): void {
   const tabs = useTabsStore((s) => s.tabs);
   const activeTabId = useTabsStore((s) => s.activeTabId);
   const dirtyTabIds = useTabsStore((s) => s.dirtyTabIds);
-  const nodes = useWorkspaceStore((s) => s.nodes);
+  const nodes = useTabNodes();
 
   useEffect(() => {
     if (typeof document === "undefined") return;

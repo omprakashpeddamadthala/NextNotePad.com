@@ -48,6 +48,9 @@ import { THEME_MODULES } from "@/lib/monaco/themes";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import { useSettingsStore } from "@/store/settingsStore";
+import { DiskConflictError } from "@/services/disk/diskFiles";
+import { isDiskFile } from "@/services/disk/diskText";
+import { findNode, useNode } from "@/store/diskFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useEditorStatusStore } from "@/store/editorStatusStore";
@@ -56,6 +59,8 @@ import { useExplorerSelectionStore } from "@/store/explorerSelectionStore";
 import { formatActiveEditor } from "@/services/formatting/formatActiveEditor";
 import { toggleBookmark, nextBookmarkLine } from "@/lib/monaco/bookmarks";
 import { closeFindWidget, toggleFindWidget } from "@/lib/monaco/findWidget";
+import { detectLanguage } from "@/services/smartPaste/detect";
+import { LanguageHint } from "./LanguageHint";
 import { attachSmartPaste, takeNoteFromPaste, type PasteHint, type SmartPaste } from "@/lib/monaco/smartPaste";
 import { attachSpellCheck } from "@/lib/monaco/spellcheck";
 import { loadMonacoReact } from "@/lib/monaco/loadMonacoReact";
@@ -113,6 +118,9 @@ function MonacoActionRegistrar({
   return null;
 }
 
+/** Notes where the language suggestion was closed, until the page reloads. */
+const dismissedLanguageHints = new Set<string>();
+
 export function MonacoEditorWrapper({
   fileId,
   tabId,
@@ -127,12 +135,13 @@ export function MonacoEditorWrapper({
   const [reloadNonce, setReloadNonce] = useState(0);
   const [pasteHint, setPasteHint] = useState<PasteHint | null>(null);
   const smartPasteRef = useRef<SmartPaste | null>(null);
+  const [languageHint, setLanguageHint] = useState<{ fileId: string; language: string } | null>(null);
+  const aiAllowedKeyRef = useRef<MonacoEditorNS.IContextKey<boolean> | null>(null);
   const runFirstPasteActionRef = useRef<(() => void) | null>(null);
   const isMobile = useIsMobile();
 
   const theme = useSettingsStore((s) => s.theme);
   const settings = useSettingsStore((s) => s.settings);
-  const nodes = useWorkspaceStore((s) => s.nodes);
   const updateNode = useWorkspaceStore((s) => s.updateNode);
   const setDirty = useTabsStore((s) => s.setDirty);
   const updateViewState = useTabsStore((s) => s.updateViewState);
@@ -141,7 +150,7 @@ export function MonacoEditorWrapper({
     (s) => s.setSelectedNodeId,
   );
 
-  const file = nodes[fileId];
+  const file = useNode(fileId);
   const language = file?.type === "file" ? file.language : "plaintext";
   const isLocked = file?.type === "file" && file.locked;
   const readOnly = useTabsStore(
@@ -150,6 +159,13 @@ export function MonacoEditorWrapper({
 
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  function suggestLanguage(id: string | null, text: string) {
+    const node = id ? findNode(id) : undefined;
+    const unclear = node?.type === "file" && node.language === "plaintext" && !node.name.includes(".");
+    const language = unclear && !dismissedLanguageHints.has(node.id) ? detectLanguage(text) : null;
+    setLanguageHint(language && node ? { fileId: node.id, language } : null);
+  }
 
   // Debounced so counting a large note never slows down typing.
   function scheduleWordCount() {
@@ -168,6 +184,7 @@ export function MonacoEditorWrapper({
         characters: model.getValueLength(),
         selectionWords,
       });
+      suggestLanguage(currentFileIdRef.current, model.getValue());
     }, 250);
   }
 
@@ -179,6 +196,7 @@ export function MonacoEditorWrapper({
   );
 
   function scheduleAutoSave(id: string, tid: string) {
+    if (isDiskFile(id)) return;
     const autoSave = useSettingsStore.getState().settings.autoSave;
     if (autoSave === "off" || autoSave === "manual") return;
     const delay = AUTO_SAVE_INTERVALS_MS[autoSave] ?? 5000;
@@ -202,8 +220,9 @@ export function MonacoEditorWrapper({
       setDirty(tid, false);
       updateNode(id, { size: value.length });
     } catch (err) {
+      if (err instanceof DiskConflictError) return;
       const detail = err instanceof Error ? err.message : "Unknown error.";
-      toast.error(`Couldn't save "${nodes[id]?.name ?? "file"}".`, {
+      toast.error(`Couldn't save "${findNode(id)?.name ?? "file"}".`, {
         id: `save-failed-${id}`,
         description: opts?.silent
           ? `${detail} Your changes are still here — retry with Ctrl+S.`
@@ -241,7 +260,7 @@ export function MonacoEditorWrapper({
     model: modelRegistry.NoteTextModel,
   ) {
     if (!registerGlobalActions) return;
-    const node = useWorkspaceStore.getState().nodes[id];
+    const node = findNode(id);
     if (
       node?.type === "file" &&
       (node.language === "markdown" ||
@@ -272,7 +291,7 @@ export function MonacoEditorWrapper({
 
     persistViewState(currentTabIdRef.current);
 
-    const node = useWorkspaceStore.getState().nodes[id];
+    const node = findNode(id);
     if (node?.type === "file" && node.locked) {
       setLoading(false);
       currentFileIdRef.current = id;
@@ -292,7 +311,7 @@ export function MonacoEditorWrapper({
         setLoading(false);
         return;
       }
-      const loadedNode = useWorkspaceStore.getState().nodes[id];
+      const loadedNode = findNode(id);
       model = modelRegistry.getOrCreateModel(
         monaco,
         id,
@@ -345,6 +364,10 @@ export function MonacoEditorWrapper({
       modelRegistry.setModelLanguage(monaco, fileId, language);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
+
+  useEffect(() => {
+    aiAllowedKeyRef.current?.set(settings.aiAllowed);
+  }, [settings.aiAllowed]);
 
   const pendingGoto = usePendingGotoStore((s) => s.pending);
   useEffect(() => {
@@ -436,11 +459,20 @@ export function MonacoEditorWrapper({
     }
 
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyD, () => {
-      editor.getAction("editor.action.copyLinesDownAction")?.run();
+      const vsCodeKeys = useSettingsStore.getState().settings.vsCodeKeys;
+      editor
+        .getAction(
+          vsCodeKeys
+            ? "editor.action.addSelectionToNextFindMatch"
+            : "editor.action.copyLinesDownAction",
+        )
+        ?.run();
     });
 
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyL, () => {
-      editor.getAction("editor.action.deleteLines")?.run();
+      if (useSettingsStore.getState().settings.vsCodeKeys)
+        editor.trigger("keyboard", "expandLineSelection", null);
+      else editor.getAction("editor.action.deleteLines")?.run();
     });
 
     editor.addCommand(
@@ -477,6 +509,8 @@ export function MonacoEditorWrapper({
         editor.revealLineInCenter(nextLine);
       }
     });
+
+    aiAllowedKeyRef.current = editor.createContextKey("nnpAiAllowed", useSettingsStore.getState().settings.aiAllowed);
 
     editor.addAction({
       id: "tools.snippets.save.contextMenu",
@@ -530,7 +564,8 @@ export function MonacoEditorWrapper({
         label,
         contextMenuGroupId: "9_ai",
         contextMenuOrder: order,
-        precondition: "editorHasSelection",
+        // Right-clicking shows AI only to people who use it. The Tools menu always has it.
+        precondition: "editorHasSelection && nnpAiAllowed",
         run: () => {
           runAction(actionId);
         },
@@ -574,7 +609,7 @@ export function MonacoEditorWrapper({
       if (!editorRef.current?.hasTextFocus()) return;
 
       const node =
-        useWorkspaceStore.getState().nodes[currentFileIdRef.current ?? ""];
+        findNode(currentFileIdRef.current ?? "");
       if (node?.type !== "file" || node.language !== "markdown") return;
 
       const imgItem = Array.from(e.clipboardData?.items ?? []).find(
@@ -647,6 +682,16 @@ export function MonacoEditorWrapper({
           canShowTree={file?.type === "file" && treeFormatFor(file.language, file.name) === "json"}
           runFirstRef={runFirstPasteActionRef}
           onHide={() => smartPasteRef.current?.hide()}
+        />
+      )}
+      {languageHint?.fileId === fileId && language === "plaintext" && !pasteHint && !isLocked && (
+        <LanguageHint
+          fileId={fileId}
+          language={languageHint.language}
+          onDismiss={() => {
+            dismissedLanguageHints.add(fileId);
+            setLanguageHint(null);
+          }}
         />
       )}
       {isLocked && <LockedFileOverlay key={fileId} fileId={fileId} />}

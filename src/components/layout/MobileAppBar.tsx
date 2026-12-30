@@ -6,9 +6,8 @@ import { ToolbarButton } from "./ToolbarButton";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { getFileIcon } from "@/lib/fileIcons";
 import { useUIStore } from "@/store/uiStore";
-import { useAuthStore } from "@/store/authStore";
 import { useTabsStore } from "@/store/tabsStore";
-import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
+import { useWorkspaceName } from "@/hooks/useWorkspaceName";
 import { useActiveFile } from "@/hooks/useActiveFile";
 import { useMobileReadMode } from "@/hooks/useMobileReadMode";
 import { useGoalsViewStore } from "@/store/goalsViewStore";
@@ -22,19 +21,11 @@ export function MobileAppBar() {
   const setMobileWorkspaceSheetOpen = useUIStore(
     (s) => s.setMobileWorkspaceSheetOpen,
   );
-  const authStatus = useAuthStore((s) => s.status);
-  const workspaceName = useMultiWorkspaceStore(
-    (s) => s.workspaces.find((w) => w.id === s.activeWorkspaceId)?.name,
-  );
+  const subtitle = useWorkspaceName();
   const { file, tab } = useActiveFile();
   const isDirty = useTabsStore((s) => (tab ? Boolean(s.dirtyTabIds[tab.id]) : false));
   const { canToggle, reading, toggle } = useMobileReadMode();
   const goalsViewOpen = useGoalsViewStore((s) => s.isOpen);
-
-  const subtitle =
-    authStatus === "guest"
-      ? "Guest workspace"
-      : (workspaceName ?? "My Workspace");
 
   return (
     <div

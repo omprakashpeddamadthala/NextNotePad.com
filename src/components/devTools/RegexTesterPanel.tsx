@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { REGEX_LIBRARY } from "@/services/devTools/referenceData";
-import { runRegexTest } from "@/services/devTools/regexTextTools";
+import { escapeRegex, runRegexTest } from "@/services/devTools/regexTextTools";
 import { copyToClipboard } from "./editorBridge";
 import { useKeptState } from "./useKeptState";
 
@@ -43,7 +43,19 @@ export function RegexTesterPanel() {
 
       <div className="grid grid-cols-1 @xl:grid-cols-4 gap-2">
         <div className="@xl:col-span-3 space-y-1">
-          <Label className="text-xs">Regular Expression</Label>
+          <div className="flex items-center justify-between gap-2">
+            <Label className="text-xs">Regular Expression</Label>
+            <Button
+              type="button"
+              size="sm"
+              variant="ghost"
+              onClick={() => setPattern(escapeRegex(pattern))}
+              title="Makes the text above match literally, for example . becomes \\."
+              className="h-5 px-1.5 text-[11px] cursor-pointer"
+            >
+              Escape special characters
+            </Button>
+          </div>
           <Input
             value={pattern}
             onChange={(e) => setPattern(e.target.value)}

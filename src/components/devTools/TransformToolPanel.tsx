@@ -3,17 +3,19 @@
 import { useDeferredValue, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeftRight, Copy, FileInput, FilePlus2, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { JsonInputError } from "@/services/devTools/jsonTools";
-import type { DevToolDef } from "@/services/devTools/registry";
+import type { DevToolDef, DevToolMode, DevToolTransformAction } from "@/services/devTools/registry";
 import {
   copyToClipboard,
-  getActiveNoteContent,
   insertIntoActiveOrNewNote,
+  loadFromNote,
   openOutputAsNewTab,
 } from "./editorBridge";
 import { useKeptState } from "./useKeptState";
-import { toast } from "sonner";
+import { cn } from "@/lib/utils";
 
 interface TransformResult {
   output: string;
@@ -23,14 +25,14 @@ interface TransformResult {
 const EMPTY_RESULT: TransformResult = { output: "", error: null };
 
 /** Runs the chosen conversion on every change, so old output never sits beside new input. */
-function useTransformResult(run: (input: string) => string | Promise<string>, input: string): TransformResult {
+function useTransformResult(run: DevToolTransformAction["run"], input: string, query: string): TransformResult {
   const attempt = useMemo(() => {
     try {
-      return { value: run(input), error: null };
+      return { value: run(input, query), error: null };
     } catch (error) {
       return { value: "", error };
     }
-  }, [run, input]);
+  }, [run, input, query]);
   const [settled, setSettled] = useState<(TransformResult & { attempt: unknown }) | null>(null);
 
   useEffect(() => {
@@ -50,18 +52,28 @@ function useTransformResult(run: (input: string) => string | Promise<string>, in
 }
 
 export function TransformToolPanel({ tool }: { tool: DevToolDef }) {
-  const transforms = tool.transforms ?? [];
-  const [input, setInput] = useKeptState(`${tool.id}.input`, tool.sampleInput ?? "");
-  const [activeAction, setActiveAction] = useKeptState(`${tool.id}.action`, transforms[0]?.label ?? "");
+  const modes: DevToolMode[] = tool.modes ?? [
+    { label: tool.title, keywords: [], sampleInput: tool.sampleInput ?? "", transforms: tool.transforms ?? [] },
+  ];
+  const [input, setInput] = useKeptState(`${tool.id}.input`, modes[0].sampleInput);
+  const [activeAction, setActiveAction] = useKeptState(`${tool.id}.action`, modes[0].transforms[0].label);
+  const mode = modes.find((m) => m.transforms.some((t) => t.label === activeAction)) ?? modes[0];
+  const [query, setQuery] = useKeptState(`${tool.id}.query`, modes.find((m) => m.query)?.query?.initial ?? "");
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // Lets typing stay ahead of the conversion when the input is large.
   const deferredInput = useDeferredValue(input);
-  const active = transforms.find((t) => t.label === activeAction) ?? transforms[0];
-  const result = useTransformResult(active.run, deferredInput);
+  const active = mode.transforms.find((t) => t.label === activeAction) ?? mode.transforms[0];
+  const result = useTransformResult(active.run, deferredInput, query);
   const output = result.output;
   const error = input.trim() ? result.error : null;
   const canUseOutput = Boolean(output) && deferredInput === input;
+
+  function openMode(next: DevToolMode) {
+    // An untouched example is swapped for one that suits the new mode. Your own text stays.
+    if (modes.some((m) => m.sampleInput === input)) setInput(next.sampleInput);
+    setActiveAction(next.transforms[0].label);
+  }
 
   function goToError(offset: number) {
     const el = inputRef.current;
@@ -74,20 +86,43 @@ export function TransformToolPanel({ tool }: { tool: DevToolDef }) {
     el.focus();
   }
 
-  async function loadFromNote() {
-    const active = await getActiveNoteContent();
-    if (!active) {
-      toast.info("Open an unlocked note first to load its text.");
-      return;
-    }
-    setInput(active.content);
-    toast.success(`Loaded ${active.name}`);
-  }
-
   return (
     <div className="space-y-4">
+      {modes.length > 1 && (
+        <div role="group" aria-label="Mode" className="flex flex-wrap gap-1 rounded-lg bg-muted/50 p-1 shadow-sunken">
+          {modes.map((m) => (
+            <button
+              key={m.label}
+              type="button"
+              aria-pressed={m === mode}
+              onClick={() => openMode(m)}
+              className={cn(
+                "cursor-pointer rounded-md px-2.5 py-1 text-xs font-medium transition-colors max-md:min-h-9 focus-visible:ring-2 focus-visible:ring-ring focus-visible:outline-none",
+                m === mode ? "bg-primary/12 text-primary" : "text-muted-foreground hover:text-foreground",
+              )}
+            >
+              {m.label}
+            </button>
+          ))}
+        </div>
+      )}
+
+      {mode.query && (
+        <div className="max-w-md space-y-1">
+          <Label htmlFor={`${tool.id}-query`} className="text-xs">
+            {mode.query.label}
+          </Label>
+          <Input
+            id={`${tool.id}-query`}
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="font-mono text-xs"
+          />
+        </div>
+      )}
+
       <div className="flex flex-wrap items-center gap-1.5">
-        {transforms.map((t) => (
+        {mode.transforms.map((t) => (
           <Button
             key={t.label}
             type="button"
@@ -112,20 +147,20 @@ export function TransformToolPanel({ tool }: { tool: DevToolDef }) {
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={() => void loadFromNote()}
+                onClick={() => void loadFromNote(setInput)}
                 className="in-data-standalone:hidden h-6 gap-1 px-2 text-[11px] cursor-pointer"
                 title="Load text from the currently open note"
               >
                 <FileInput className="size-3" />
                 From Note
               </Button>
-              {tool.sampleInput && (
+              {mode.sampleInput && (
                 <Button
                   type="button"
                   size="sm"
                   variant="ghost"
                   onClick={() => {
-                    setInput(tool.sampleInput ?? "");
+                    setInput(mode.sampleInput);
                   }}
                   className="h-6 gap-1 px-2 text-[11px] cursor-pointer"
                 >
@@ -213,7 +248,7 @@ export function TransformToolPanel({ tool }: { tool: DevToolDef }) {
                 variant="ghost"
                 disabled={!canUseOutput}
                 onClick={() => void insertIntoActiveOrNewNote(output, `${tool.id}.txt`)}
-                className="in-data-standalone:hidden h-6 gap-1 px-2 text-[11px] cursor-pointer"
+                className="in-data-expanded:hidden in-data-standalone:hidden h-6 gap-1 px-2 text-[11px] cursor-pointer"
               >
                 <FileInput className="size-3" />
                 Insert

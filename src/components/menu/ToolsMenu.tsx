@@ -1,22 +1,26 @@
 "use client";
 
 import {
-  BarChart3,
   Braces,
   Command as CommandIcon,
   FileCode,
   FileDiff,
   Sparkles,
+  SpellCheck,
   Wand2,
   Wrench,
 } from "lucide-react";
 import { TopMenu } from "./TopMenu";
 import {
   DropdownMenuItem,
+  DropdownMenuLabel,
   DropdownMenuSeparator,
   DropdownMenuShortcut,
+  DropdownMenuSub,
+  DropdownMenuSubContent,
+  DropdownMenuSubTrigger,
 } from "@/components/ui/dropdown-menu";
-import { VoiceDictationButton } from "@/components/editor/VoiceDictationButton";
+import { VoiceDictationItem } from "@/components/editor/VoiceDictationItem";
 import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
 import { SHORTCUT_BY_ACTION } from "@/lib/constants/shortcuts";
 import { runAction } from "@/services/shortcuts/actionRegistry";
@@ -34,20 +38,27 @@ export function ToolsMenu() {
       <DropdownMenuItem onSelect={() => runAction("tools.diffChecker")}>
         <FileDiff /> Diff Checker
       </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => runAction("tools.textStats")}>
-        <BarChart3 /> Word / Character Count
-      </DropdownMenuItem>
       <DropdownMenuSeparator />
-      <DropdownMenuItem onSelect={() => runAction("tools.ai.fixGrammar")}>
-        <Sparkles /> Fix Grammar &amp; Spelling (AI)
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => runAction("tools.ai.generateMdSyntax")}>
-        <FileCode /> Generate MD Syntax (AI)
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => runAction("tools.ai.generatePrompt")}>
-        <Wand2 /> Generate Prompt (AI)
-      </DropdownMenuItem>
-      <VoiceDictationButton variant="menu" />
+      <DropdownMenuSub>
+        <DropdownMenuSubTrigger>
+          <Sparkles /> AI
+        </DropdownMenuSubTrigger>
+        <DropdownMenuSubContent className="w-60">
+          <DropdownMenuLabel className="text-xs font-normal text-muted-foreground">
+            Sends your text to Google Gemini
+          </DropdownMenuLabel>
+          <DropdownMenuItem onSelect={() => runAction("tools.ai.fixGrammar")}>
+            <SpellCheck /> Fix Grammar &amp; Spelling
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => runAction("tools.ai.generateMdSyntax")}>
+            <FileCode /> Turn into Markdown
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => runAction("tools.ai.generatePrompt")}>
+            <Wand2 /> Generate Prompt
+          </DropdownMenuItem>
+        </DropdownMenuSubContent>
+      </DropdownMenuSub>
+      <VoiceDictationItem />
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => runAction("view.commandPalette")}>
         <CommandIcon /> Change Note Text…

@@ -8,7 +8,7 @@ import { SkeletonText } from "@/components/ui/skeleton";
 import { LoadFailure } from "@/components/ui/load-failure";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { useTabsStore } from "@/store/tabsStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useTabNodes } from "@/store/diskFilesStore";
 import { useDiffViewStore, type DiffView } from "@/store/diffViewStore";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
@@ -21,7 +21,7 @@ async function readTabContent(fileId: string): Promise<string> {
 
 export function DiffTabView({ diff }: { diff: DiffView }) {
   const tabs = useTabsStore((s) => s.tabs);
-  const nodes = useWorkspaceStore((s) => s.nodes);
+  const nodes = useTabNodes();
   const closeDiff = useDiffViewStore((s) => s.closeDiff);
   const swapDiff = useDiffViewStore((s) => s.swapDiff);
   const isMobile = useIsMobile();

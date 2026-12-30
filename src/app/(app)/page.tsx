@@ -1,11 +1,12 @@
 import { HomeContent } from "@/components/site/HomeContent";
 import { SiteFooter } from "@/components/site/SiteFooter";
 import { HomeEditor } from "./HomeEditor";
+import { SignedOutOnly } from "./SignedOutOnly";
 
 /**
  * The editor fills the first screen. The root <body> is overflow-hidden, so
  * this div scrolls to reveal the server-rendered description below it.
- * In the installed app only the editor shows: no description, no scrolling.
+ * In the installed app and for signed-in users only the editor shows.
  */
 export default function Home() {
   return (
@@ -13,10 +14,12 @@ export default function Home() {
       <div className="flex h-full flex-col">
         <HomeEditor />
       </div>
-      <div className="[@media(display-mode:standalone)]:hidden [@media(display-mode:window-controls-overlay)]:hidden">
-        <HomeContent />
-        <SiteFooter />
-      </div>
+      <SignedOutOnly>
+        <div className="[@media(display-mode:standalone)]:hidden [@media(display-mode:window-controls-overlay)]:hidden">
+          <HomeContent />
+          <SiteFooter />
+        </div>
+      </SignedOutOnly>
     </div>
   );
 }

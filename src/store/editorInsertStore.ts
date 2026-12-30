@@ -27,18 +27,23 @@ type BeginLiveInsert = () => LiveInsert | null;
 /** Puts text at the cursor exactly as given, replacing any selection. Returns false when it can't. */
 type InsertText = (text: string) => boolean;
 
+/** The text selected in the open note, or an empty string. */
+type GetSelection = () => string;
+
 interface EditorInsertState {
   insertText: InsertText | null;
+  getSelection: GetSelection | null;
   beginLiveInsert: BeginLiveInsert | null;
-  register: (fn: BeginLiveInsert, insertText: InsertText) => void;
+  register: (fn: BeginLiveInsert, insertText: InsertText, getSelection: GetSelection) => void;
   unregister: (fn: BeginLiveInsert) => void;
 }
 
 export const useEditorInsertStore = create<EditorInsertState>()((set, get) => ({
   beginLiveInsert: null,
   insertText: null,
-  register: (fn, insertText) => set({ beginLiveInsert: fn, insertText }),
+  getSelection: null,
+  register: (fn, insertText, getSelection) => set({ beginLiveInsert: fn, insertText, getSelection }),
   unregister: (fn) => {
-    if (get().beginLiveInsert === fn) set({ beginLiveInsert: null, insertText: null });
+    if (get().beginLiveInsert === fn) set({ beginLiveInsert: null, insertText: null, getSelection: null });
   },
 }));

@@ -21,6 +21,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
 import { useAuthStore } from "@/store/authStore";
+import { useWorkspaceName } from "@/hooks/useWorkspaceName";
 import { switchToWorkspace } from "@/services/workspaceSwitch";
 import { cn } from "@/lib/utils";
 
@@ -52,7 +53,7 @@ export function WorkspaceDropdown({
     (s) => s.setDeleteModalOpen,
   );
 
-  const activeWorkspace = workspaces.find((w) => w.id === activeWorkspaceId);
+  const displayName = useWorkspaceName();
 
   useEffect(() => {
     if (
@@ -119,8 +120,6 @@ export function WorkspaceDropdown({
     );
   }
 
-  const displayName =
-    activeWorkspace?.name ?? (loadingWorkspaces ? "Loading…" : "My Workspace");
 
   const triggerClasses = cn(
     "flex h-8 items-center gap-1.5 rounded-lg border border-border/70 bg-background/70 px-2.5 text-xs font-semibold outline-none shadow-raised transition-[color,background-color,border-color,box-shadow] duration-150 hover:border-primary/25 hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50",

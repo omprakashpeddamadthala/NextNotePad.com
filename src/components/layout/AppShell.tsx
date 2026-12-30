@@ -20,6 +20,9 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { SkeletonText } from "@/components/ui/skeleton";
+import { useDevToolsStore } from "@/store/devToolsStore";
+import { useAdminViewStore } from "@/store/adminViewStore";
+import { closeAllSpecialViews } from "@/services/specialViews";
 import { useUIStore } from "@/store/uiStore";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useIsMobile } from "@/hooks/useMediaQuery";
@@ -51,21 +54,9 @@ const SettingsDialog = dynamic(
     ssr: false,
   },
 );
-const QuickOpenDialog = dynamic(
-  () =>
-    import("@/components/search/QuickOpenDialog").then(
-      (m) => m.QuickOpenDialog,
-    ),
-  {
-    ssr: false,
-  },
-);
-const CommandPalette = dynamic(
-  () =>
-    import("@/components/search/CommandPalette").then((m) => m.CommandPalette),
-  {
-    ssr: false,
-  },
+const SearchBox = dynamic(
+  () => import("@/components/search/SearchBox").then((m) => m.SearchBox),
+  { ssr: false },
 );
 const AboutDialog = dynamic(
   () => import("@/components/dialogs/AboutDialog").then((m) => m.AboutDialog),
@@ -91,6 +82,14 @@ const DevToolsDialog = dynamic(
   {
     ssr: false,
   },
+);
+const FirstVisitCard = dynamic(
+  () => import("@/components/onboarding/FirstVisitCard").then((m) => m.FirstVisitCard),
+  { ssr: false },
+);
+const RunbookValuesDialog = dynamic(
+  () => import("@/components/dialogs/RunbookValuesDialog").then((m) => m.RunbookValuesDialog),
+  { ssr: false },
 );
 const SnippetsDialog = dynamic(
   () => import("@/components/snippets/SnippetsDialog").then((m) => m.SnippetsDialog),
@@ -164,6 +163,12 @@ const DeleteWorkspaceModal = dynamic(
 // shadows. Each raised panel clips its own content instead (.np-panel).
 const RAISED_PANEL_STYLE = { overflow: "visible" } as const;
 
+function expandTools(): void {
+  useAdminViewStore.getState().close();
+  closeAllSpecialViews();
+  useDevToolsStore.getState().setExpanded(true);
+}
+
 export function AppShell() {
   useKeyboardShortcuts();
   useAuthBootstrap();
@@ -177,6 +182,7 @@ export function AppShell() {
   const bottomPanelVisible = useUIStore((s) => s.bottomPanelVisible);
   const toolsRailVisible = useUIStore((s) => s.toolsRailVisible);
   const setToolsRailVisible = useUIStore((s) => s.setToolsRailVisible);
+  const toolsExpanded = useDevToolsStore((s) => s.expanded);
   const mobileSidebarOpen = useUIStore((s) => s.mobileSidebarOpen);
   const setMobileSidebarOpen = useUIStore((s) => s.setMobileSidebarOpen);
   const mobileEditorFocused = useUIStore((s) => s.mobileEditorFocused);
@@ -187,7 +193,7 @@ export function AppShell() {
   // Focus mode hides the surroundings instead of re-rendering the editor, so
   // the open note, cursor and undo history stay exactly as they were.
   const showSidebar = sidebarVisible && !focusMode;
-  const showToolsRail = toolsRailVisible && !focusMode;
+  const showToolsRail = toolsRailVisible && !toolsExpanded && !focusMode;
   const showBottomPanel = bottomPanelVisible && !focusMode;
   const editorFrameClass = focusMode
     ? "animate-in fade-in mx-auto h-full w-full max-w-4xl pt-6 duration-300"
@@ -326,7 +332,7 @@ export function AppShell() {
                   style={RAISED_PANEL_STYLE}
                 >
                   <aside aria-label="Developer tools" className="np-panel h-full w-full min-w-0">
-                    <DevToolsHubView docked onClose={() => setToolsRailVisible(false)} />
+                    <DevToolsHubView docked onExpandedChange={expandTools} onClose={() => setToolsRailVisible(false)} />
                   </aside>
                 </ResizablePanel>
               </>
@@ -344,8 +350,7 @@ export function AppShell() {
       {focusMode && <FocusModeExit />}
 
       <SettingsDialog />
-      <QuickOpenDialog />
-      <CommandPalette />
+      <SearchBox />
       <AboutDialog />
       <SupportDialog />
       {isMobile && <DevToolsDialog />}
@@ -353,6 +358,8 @@ export function AppShell() {
       <WorkspaceStatsDialog />
       <TemplatesDialog />
       <SnippetsDialog />
+      <RunbookValuesDialog />
+      <FirstVisitCard />
       <VersionHistoryDialog />
       <SyncOfflineFilesDialog />
       <LockUnlockDialog />

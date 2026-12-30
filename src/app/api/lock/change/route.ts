@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getSessionUser } from "@/lib/auth/session";
 import { changeUserLockPassword } from "@/lib/lock/lockService";
-import { sanitizeLockOptions } from "@/lib/lock/lockPolicy";
+import { newLockPasswordProblem, sanitizeLockOptions } from "@/lib/lock/lockPolicy";
 import {
   lockFailure,
   lockServerError,
@@ -31,6 +31,8 @@ export async function POST(request: NextRequest) {
     if (typeof newPassword !== "string" || newPassword.length === 0) {
       return badRequest("New lock password is required");
     }
+    const problem = newLockPasswordProblem(newPassword);
+    if (problem) return badRequest(problem);
 
     const options = sanitizeLockOptions(body);
     const result = await changeUserLockPassword(
