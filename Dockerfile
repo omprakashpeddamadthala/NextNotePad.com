@@ -21,8 +21,8 @@ FROM ${NODE_IMAGE} AS builder
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-# PostgreSQL connection string for Prisma schema generation during build
-ENV DATABASE_URL="postgresql://kamyaabi:Kam9507%40%40%23%23@103.99.36.194:5432/om_test?schema=public"
+# A placeholder: generating the client and building never connect to a database.
+ENV DATABASE_URL="postgresql://build:build@localhost:5432/build"
 RUN npx prisma generate
 RUN NODE_OPTIONS="--max-old-space-size=4096" npm run build
 
@@ -38,11 +38,8 @@ RUN apt-get update && apt-get install -y --no-install-recommends openssl \
 
 ENV NODE_ENV=production
 ENV PORT=3000
-# External Database (PostgreSQL)
-ENV DATABASE_URL="postgresql://kamyaabi:Kam9507%40%40%23%23@103.99.36.194:5432/om_test?schema=public"
-ENV DATABASE_USERNAME="kamyaabi"
-ENV DATABASE_PASSWORD="Kam9507@@##"
-ENV JDBC_DATABASE_URL="jdbc:postgresql://103.99.36.194:5432/om_test"
+# No database address or secret here: this image is public. The server passes in DATABASE_URL,
+# JWT_SECRET and the Google values, and the app stops at start when a required one is missing.
 
 # Full node_modules, including the `prisma` CLI.
 COPY --from=builder /app/node_modules ./node_modules
