@@ -83,6 +83,10 @@ const DevToolsDialog = dynamic(
     ssr: false,
   },
 );
+const RunbookValuesDialog = dynamic(
+  () => import("@/components/dialogs/RunbookValuesDialog").then((m) => m.RunbookValuesDialog),
+  { ssr: false },
+);
 const SnippetsDialog = dynamic(
   () => import("@/components/snippets/SnippetsDialog").then((m) => m.SnippetsDialog),
   { ssr: false },
@@ -350,6 +354,7 @@ export function AppShell() {
       <WorkspaceStatsDialog />
       <TemplatesDialog />
       <SnippetsDialog />
+      <RunbookValuesDialog />
       <VersionHistoryDialog />
       <SyncOfflineFilesDialog />
       <LockUnlockDialog />

@@ -9,12 +9,12 @@ import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useMarkdownFullPageViewStore } from "@/store/markdownFullPageViewStore";
-import { useSettingsStore } from "@/store/settingsStore";
 import { useUIStore } from "@/store/uiStore";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
-import { renderMarkdown } from "@/lib/markdown/renderMarkdown";
+import { useRenderedMarkdown } from "@/hooks/useRenderedMarkdown";
+import { RunbookBar } from "./RunbookBar";
 import { copyText } from "@/services/copyNote";
 import { countWords } from "@/services/textTools/textTools";
 
@@ -102,8 +102,7 @@ export function MarkdownFullPageView({
     };
   }, [fileId, reloadNonce]);
 
-  const ticketRules = useSettingsStore((s) => s.settings.ticketRules);
-  const html = useMemo(() => renderMarkdown(content ?? "", ticketRules), [content, ticketRules]);
+  const { html, fields, missing } = useRenderedMarkdown(content);
 
   const words = useMemo(() => {
     if (!content) return 0;
@@ -202,6 +201,7 @@ export function MarkdownFullPageView({
         </div>
       </div>
 
+      <RunbookBar fields={fields} missing={missing} />
       <div
         ref={paneRef}
         className="np-scrollbar min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-4 pb-24 w-full sm:p-6"

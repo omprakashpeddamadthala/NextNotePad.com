@@ -30,7 +30,27 @@ function linkTickets(root: DocumentFragment, rules: TicketRule[]): void {
   }
 }
 
-export function renderMarkdown(source: string, ticketRules: TicketRule[] = []): string {
+function addCopyButtons(root: DocumentFragment): void {
+  for (const block of root.querySelectorAll("pre")) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "np-copy-code";
+    button.textContent = "Copy";
+    // The wrapper keeps the button in place while a long line scrolls.
+    const wrapper = document.createElement("div");
+    wrapper.className = "np-code-block";
+    block.replaceWith(wrapper);
+    wrapper.append(block, button);
+  }
+}
+
+interface RenderOptions {
+  ticketRules?: TicketRule[];
+  /** For the screen only; a printed note has no use for buttons. */
+  copyButtons?: boolean;
+}
+
+export function renderMarkdown(source: string, { ticketRules = [], copyButtons = false }: RenderOptions = {}): string {
   const rawHtml = marked.parse(source, { async: false }) as string;
   const root = DOMPurify.sanitize(rawHtml, {
     ADD_ATTR: ["src"],
@@ -40,6 +60,7 @@ export function renderMarkdown(source: string, ticketRules: TicketRule[] = []): 
     RETURN_DOM_FRAGMENT: true,
   });
   linkTickets(root, ticketRules);
+  if (copyButtons) addCopyButtons(root);
   const holder = document.createElement("div");
   holder.append(root);
   return holder.innerHTML;

@@ -25,6 +25,7 @@ export const DEFAULT_SETTINGS: EditorSettings = {
   spellCheckWords: [],
   userTemplates: [],
   ticketRules: [],
+  runbookValues: { dev: "", staging: "", production: "" },
 };
 
 export const AUTO_SAVE_INTERVALS_MS: Record<string, number> = {

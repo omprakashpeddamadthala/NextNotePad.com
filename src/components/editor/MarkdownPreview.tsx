@@ -1,13 +1,13 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Maximize2, Printer } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarkdownRenderPane } from "./MarkdownRenderPane";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import { useMarkdownPreviewContentStore } from "@/store/markdownPreviewContentStore";
-import { useSettingsStore } from "@/store/settingsStore";
-import { renderMarkdown } from "@/lib/markdown/renderMarkdown";
+import { useRenderedMarkdown } from "@/hooks/useRenderedMarkdown";
+import { RunbookBar } from "./RunbookBar";
 import { openMarkdownFullPage } from "@/services/markdownFullPageView";
 
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
@@ -55,8 +55,7 @@ export function MarkdownPreview({ fileId }: MarkdownPreviewProps) {
 
   const isLive = liveFileId === fileId;
   const content = isLive ? liveContent : initialContent;
-  const ticketRules = useSettingsStore((s) => s.settings.ticketRules);
-  const html = useMemo(() => renderMarkdown(content ?? "", ticketRules), [content, ticketRules]);
+  const { html, fields, missing } = useRenderedMarkdown(content);
 
   if (error && !isLive) {
     return <MarkdownRenderPane state="error" error={error} onRetry={retry} />;
@@ -95,6 +94,7 @@ export function MarkdownPreview({ fileId }: MarkdownPreviewProps) {
           <span className="hidden sm:inline">View Full Page</span>
         </Button>
       </div>
+      <RunbookBar fields={fields} missing={missing} />
       <div className="np-scrollbar bg-background min-h-0 flex-1 overflow-auto p-4 sm:p-5 w-full">
         <MarkdownRenderPane
           state="ready"

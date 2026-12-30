@@ -9,6 +9,8 @@ import { Label } from "@/components/ui/label";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { fillSnippet, matchesSnippet, snippetFields, type Snippet } from "@/services/snippets/snippetText";
 import { loadSnippets } from "@/services/snippets/snippets";
+import { ENVIRONMENTS, parseValues } from "@/services/runbooks/environments";
+import { useSettingsStore } from "@/store/settingsStore";
 import { useSnippetsStore } from "@/store/snippetsStore";
 
 export function InsertSnippet({ onDone }: { onDone: () => void }) {
@@ -16,6 +18,7 @@ export function InsertSnippet({ onDone }: { onDone: () => void }) {
   const [query, setQuery] = useState("");
   const [picked, setPicked] = useState<Snippet | null>(() => useSnippetsStore.getState().picked);
   const [values, setValues] = useState<Record<string, string>>({});
+  const runbookValues = useSettingsStore((s) => s.settings.runbookValues);
 
   useEffect(() => {
     let cancelled = false;
@@ -36,6 +39,9 @@ export function InsertSnippet({ onDone }: { onDone: () => void }) {
   }
 
   if (picked) {
+    const saved = ENVIRONMENTS.map((name) => ({ name, values: parseValues(runbookValues[name]) })).filter(({ values }) =>
+      snippetFields(picked.body).some((field) => values[field]),
+    );
     return (
       <form
         className="space-y-4"
@@ -44,6 +50,23 @@ export function InsertSnippet({ onDone }: { onDone: () => void }) {
           insert(picked);
         }}
       >
+        {saved.length > 0 && (
+          <div className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground">
+            Fill in values for
+            {saved.map(({ name, values: savedValues }) => (
+              <Button
+                key={name}
+                type="button"
+                size="sm"
+                variant="outline"
+                className="h-7 text-xs capitalize"
+                onClick={() => setValues((prev) => ({ ...prev, ...savedValues }))}
+              >
+                {name}
+              </Button>
+            ))}
+          </div>
+        )}
         <div className="grid gap-3 sm:grid-cols-2">
           {snippetFields(picked.body).map((field, i) => (
             <div key={field} className="space-y-1">

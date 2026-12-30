@@ -1,3 +1,4 @@
+import type { Environment } from "@/services/runbooks/environments";
 import type { TicketRule } from "@/services/tickets/ticketLinks";
 
 export type CursorStyle =
@@ -57,4 +58,6 @@ export interface EditorSettings {
   userTemplates: UserTemplate[];
   /** Turn names such as ABC-123 into links. */
   ticketRules: TicketRule[];
+  /** "host = web1" lines for each environment, used to fill {{host}} in runbooks and snippets. */
+  runbookValues: Record<Environment, string>;
 }

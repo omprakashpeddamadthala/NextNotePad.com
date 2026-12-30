@@ -201,6 +201,11 @@ export default function FeaturesPage() {
         or an access token. Both checks run in your browser.
       </p>
       <p>
+        <strong>Runbooks</strong> are normal Markdown notes. Every code block has
+        a copy button, and fields such as <code>{"{{host}}"}</code> are filled
+        with the values you saved for dev, staging or production.
+      </p>
+      <p>
         <strong>Ticket links</strong> make names such as <code>ABC-123</code>{" "}
         open the ticket, once you add your tracker&apos;s address in Settings.
         Paste a pull request or ticket address and it can be shortened to a

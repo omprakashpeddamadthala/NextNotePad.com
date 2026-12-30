@@ -190,6 +190,14 @@ function buildCommands(): PaletteCommand[] {
       run: () => useDialogStore.getState().openDialog("workspaceStats"),
     },
     {
+      id: "runbook-values",
+      label: "Runbook Values (dev, staging, production)",
+      keywords: ["environment", "variables"],
+      category: "Tools",
+      icon: Braces,
+      run: () => useDialogStore.getState().openDialog("runbookValues"),
+    },
+    {
       id: "voice-typing",
       label: "Voice Typing",
       keywords: ["dictation", "microphone"],

@@ -3,6 +3,7 @@
 import { SkeletonText } from "@/components/ui/skeleton";
 import { LoadFailure } from "@/components/ui/load-failure";
 import { cn } from "@/lib/utils";
+import { copyText } from "@/services/copyNote";
 
 interface MarkdownRenderPaneProps {
   state: "loading" | "error" | "ready";
@@ -52,7 +53,15 @@ export function MarkdownRenderPane({
         className,
       )}
       onClick={(e) => {
-        const link = (e.target as Element).closest("a");
+        const target = e.target as Element;
+        const copyButton = target.closest(".np-copy-code");
+        if (copyButton) {
+          const code = copyButton.parentElement?.querySelector("pre")?.textContent ?? "";
+          // Without the last line break, so pasting into a terminal does not run it yet.
+          void copyText(code.replace(/\n$/, ""), "Code copied");
+          return;
+        }
+        const link = target.closest("a");
         if (!link || link.getAttribute("href")?.startsWith("#")) return;
         // In a new tab, so the editor and any unsaved work stay put.
         e.preventDefault();
