@@ -6,6 +6,7 @@ import { createDailyLog, firstEmptyTaskLine, parseDailyNoteName, standupSummary 
 import { formatDateKey } from "@/services/goals/goalModel";
 import { ensureRootFolder, findRootFolder } from "@/services/rootFolder";
 import { closeAllSpecialViews } from "@/services/specialViews";
+import { isCloudMode } from "@/services/storage/activeRepository";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useUIStore } from "@/store/uiStore";
@@ -46,12 +47,18 @@ export async function openTodayDailyNote(): Promise<void> {
     return;
   }
 
-  const { previous } = await readRecentLogs();
-  const content = createDailyLog(date, previous);
-  const folderId = await ensureRootFolder(DAILY_NOTES_FOLDER_NAME);
-  const fileId = await createFile(folderId, `${date}.md`, content);
-  useUIStore.getState().setMarkdownEditing(fileId, true);
-  openFileAtLocation(fileId, firstEmptyTaskLine(content), "- [ ] ".length + 1);
+  // Google Drive can take several seconds, and without a sign of life people click again.
+  const progress = isCloudMode() ? toast.loading("Creating today's log…", { id: "daily-log" }) : undefined;
+  try {
+    const { previous } = await readRecentLogs();
+    const content = createDailyLog(date, previous);
+    const folderId = await ensureRootFolder(DAILY_NOTES_FOLDER_NAME);
+    const fileId = await createFile(folderId, `${date}.md`, content);
+    useUIStore.getState().setMarkdownEditing(fileId, true);
+    openFileAtLocation(fileId, firstEmptyTaskLine(content), "- [ ] ".length + 1);
+  } finally {
+    if (progress) toast.dismiss(progress);
+  }
 }
 
 export async function copyStandupSummary(): Promise<void> {

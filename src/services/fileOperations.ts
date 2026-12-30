@@ -1,5 +1,6 @@
 import { toast } from "sonner";
 import { useDiskFilesStore } from "@/store/diskFilesStore";
+import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useTrashStore } from "@/store/trashStore";
@@ -63,6 +64,23 @@ export function openFileAtLocation(fileId: string, line: number, column = 1): vo
   usePendingGotoStore.getState().requestGoto(fileId, line, column);
 }
 
+/** Notes and folders being created in Drive. They are not in the workspace yet, so a second click can't see them. */
+const creating = new Map<string, { content: string; id: Promise<string> }>();
+
+/** Creates something once: the same request again, while the first still runs, gets the same result. */
+function createOnce(type: "file" | "folder", parentId: string | null, name: string, content: string, create: () => Promise<string>): Promise<string> {
+  const key = [useMultiWorkspaceStore.getState().activeWorkspaceId, type, parentId, name.toLowerCase()].join("/");
+  const running = creating.get(key);
+  if (running?.content === content) return running.id;
+  if (running) {
+    toast.error(`"${name}" already exists here.`);
+    return Promise.reject(new Error("duplicate-name"));
+  }
+  const id = create().finally(() => creating.delete(key));
+  creating.set(key, { content, id });
+  return id;
+}
+
 export async function createFile(parentId: string | null, name: string, content = ""): Promise<string> {
   const workspace = useWorkspaceStore.getState();
   if (siblingNameExists(workspace.nodes, parentId, name)) {
@@ -71,9 +89,11 @@ export async function createFile(parentId: string | null, name: string, content 
   }
 
   if (isCloudMode()) {
-    const node = (await cloudRepo.createCloudFile(parentId, name, content)) as FileNode;
-    useWorkspaceStore.getState().addNode(node);
-    return node.id;
+    return createOnce("file", parentId, name, content, async () => {
+      const node = (await cloudRepo.createCloudFile(parentId, name, content)) as FileNode;
+      useWorkspaceStore.getState().addNode(node);
+      return node.id;
+    });
   }
 
   const parent = parentId ? (workspace.nodes[parentId] as FolderNode | undefined) : null;
@@ -114,9 +134,11 @@ export async function createFolder(parentId: string | null, name: string): Promi
   }
 
   if (isCloudMode()) {
-    const node = (await cloudRepo.createCloudFolder(parentId, name)) as FolderNode;
-    useWorkspaceStore.getState().addNode(node);
-    return node.id;
+    return createOnce("folder", parentId, name, "", async () => {
+      const node = (await cloudRepo.createCloudFolder(parentId, name)) as FolderNode;
+      useWorkspaceStore.getState().addNode(node);
+      return node.id;
+    });
   }
 
   const parent = parentId ? (workspace.nodes[parentId] as FolderNode | undefined) : null;
