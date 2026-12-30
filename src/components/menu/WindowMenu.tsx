@@ -9,7 +9,7 @@ import {
   DropdownMenuShortcut,
 } from "@/components/ui/dropdown-menu";
 import { useTabsStore } from "@/store/tabsStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useTabNodes } from "@/store/diskFilesStore";
 import { useLockStore } from "@/store/lockStore";
 import { useDialogStore } from "@/store/dialogStore";
 
@@ -17,7 +17,7 @@ export function WindowMenu() {
   const tabs = useTabsStore((s) => s.tabs);
   const activeTabId = useTabsStore((s) => s.activeTabId);
   const setActiveTab = useTabsStore((s) => s.setActiveTab);
-  const nodes = useWorkspaceStore((s) => s.nodes);
+  const nodes = useTabNodes();
 
   return (
     <TopMenu label="Window">

@@ -2,6 +2,8 @@ import {
   Braces,
   CalendarDays,
   ClipboardCopy,
+  FolderCog,
+  Laptop,
   Mic,
   ListTodo,
   Palette,
@@ -63,6 +65,7 @@ import { SUPPORT_LINKS } from "@/lib/constants/branding";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { THEME_ORDER } from "@/lib/constants/themes";
 import { THEME_MODULES } from "@/lib/monaco/themes";
+import { canEditDiskFiles, pickDiskFiles, pickDiskFolder } from "@/services/disk/diskFiles";
 import { emptyTrash } from "@/services/fileOperations";
 import { copyStandupSummary, openTodayDailyNote } from "@/services/dailyNotes";
 import { toggleDictation } from "@/services/dictation/dictationController";
@@ -174,6 +177,26 @@ function buildCommands(): PaletteCommand[] {
       icon: ListTodo,
       run: () => openGoalsCalendarView({ tasks: true }),
     },
+    ...(canEditDiskFiles()
+      ? [
+          {
+            id: "disk-file",
+            label: "Edit File on This Computer…",
+            keywords: ["open local file", "disk"],
+            category: "File",
+            icon: Laptop,
+            run: () => void pickDiskFiles(),
+          },
+          {
+            id: "disk-folder",
+            label: "Edit Folder on This Computer…",
+            keywords: ["open local folder", "disk", "project"],
+            category: "File",
+            icon: FolderCog,
+            run: () => void pickDiskFolder(),
+          },
+        ]
+      : []),
     {
       id: "daily-note",
       label: "Today's Daily Note",

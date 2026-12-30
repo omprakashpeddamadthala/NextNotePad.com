@@ -1,4 +1,5 @@
 import { toast } from "sonner";
+import { useDiskFilesStore } from "@/store/diskFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useTrashStore } from "@/store/trashStore";
@@ -166,6 +167,9 @@ export function renameNode(id: string, newName: string): void {
 }
 
 export function setFileLanguage(id: string, language: string): void {
+  const diskFile = useDiskFilesStore.getState().files[id];
+  if (diskFile) useDiskFilesStore.getState().putFile({ ...diskFile, language });
+
   const workspace = useWorkspaceStore.getState();
   const node = workspace.nodes[id];
   if (!node || node.type !== "file") return;

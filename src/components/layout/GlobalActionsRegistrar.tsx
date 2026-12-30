@@ -14,7 +14,8 @@ import { openDiffCheckerForActiveTab } from "@/services/diffChecker";
 import { downloadNote } from "@/services/noteExport/downloadNote";
 import { printNote } from "@/services/noteExport/printNote";
 import { useVersionHistoryStore } from "@/store/versionHistoryStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { isDiskFile } from "@/services/disk/diskText";
+import { findNode } from "@/store/diskFilesStore";
 import { treeFormatFor } from "@/services/treeView/parseNote";
 import { toast } from "sonner";
 
@@ -63,7 +64,8 @@ export function GlobalActionsRegistrar() {
     "file.versionHistory",
     () => {
       const id = activeFileId();
-      if (id) useVersionHistoryStore.getState().openFor(id);
+      if (id && isDiskFile(id)) toast.info("Version history works with your notes, not with files on your computer.");
+      else if (id) useVersionHistoryStore.getState().openFor(id);
     },
     [],
   );
@@ -72,7 +74,7 @@ export function GlobalActionsRegistrar() {
     () => {
       const ui = useUIStore.getState();
       const id = activeFileId();
-      const node = id ? useWorkspaceStore.getState().nodes[id] : undefined;
+      const node = id ? findNode(id) : undefined;
       const supported = node?.type === "file" && treeFormatFor(node.language, node.name);
       if (!supported && !ui.treeViewVisible) {
         toast.info("Tree view works with JSON, XML and YAML notes.");

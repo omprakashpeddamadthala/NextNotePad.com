@@ -3,7 +3,9 @@
 import {
   FilePlus,
   FolderPlus,
+  FolderCog,
   FolderOpen,
+  Laptop,
   Save,
   SaveAll,
   X,
@@ -27,6 +29,7 @@ import {
   DropdownMenuLabel,
 } from "@/components/ui/dropdown-menu";
 import { shortcutKeys } from "@/lib/constants/shortcuts";
+import { canEditDiskFiles, pickDiskFiles, pickDiskFolder } from "@/services/disk/diskFiles";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { useDialogStore } from "@/store/dialogStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
@@ -67,6 +70,16 @@ export function FileMenu() {
           {shortcutKeys("file.open")}
         </DropdownMenuShortcut>
       </DropdownMenuItem>
+      {canEditDiskFiles() && (
+        <>
+          <DropdownMenuItem onSelect={() => void pickDiskFiles()}>
+            <Laptop /> Edit File on This Computer…
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => void pickDiskFolder()}>
+            <FolderCog /> Edit Folder on This Computer…
+          </DropdownMenuItem>
+        </>
+      )}
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => runAction("file.save")}>
         <Save /> Save

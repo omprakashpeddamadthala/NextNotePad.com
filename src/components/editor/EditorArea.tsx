@@ -22,7 +22,7 @@ import { useAdminViewStore } from "@/store/adminViewStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { useGoalsViewStore } from "@/store/goalsViewStore";
 import { useAuthStore } from "@/store/authStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useNode } from "@/store/diskFilesStore";
 import { useEditorStatusStore } from "@/store/editorStatusStore";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { treeFormatFor } from "@/services/treeView/parseNote";
@@ -152,7 +152,7 @@ export function EditorArea({ keyboardOpen = false }: EditorAreaProps) {
   const characters = useEditorStatusStore((s) => s.characters);
 
   const activeTab = tabs.find((t) => t.id === activeTabId);
-  const activeNode = useWorkspaceStore((s) => (activeTab ? s.nodes[activeTab.fileId] : undefined));
+  const activeNode = useNode(activeTab?.fileId);
   const isMarkdown =
     activeNode?.type === "file" &&
     (activeNode.language === "markdown" ||

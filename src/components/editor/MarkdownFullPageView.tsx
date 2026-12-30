@@ -5,7 +5,8 @@ import { Check, Copy, FileText, Pencil, Printer, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { MarkdownRenderPane } from "./MarkdownRenderPane";
 import { MobileSelectionBar } from "./MobileSelectionBar";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { isDiskFile } from "@/services/disk/diskText";
+import { useNode } from "@/store/diskFilesStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useMarkdownFullPageViewStore } from "@/store/markdownFullPageViewStore";
@@ -40,7 +41,7 @@ export function MarkdownFullPageView({
   const openTab = useTabsStore((s) => s.openTab);
   const addRecent = useRecentFilesStore((s) => s.addRecent);
   const setMarkdownEditing = useUIStore((s) => s.setMarkdownEditing);
-  const node = useWorkspaceStore((s) => s.nodes[fileId]);
+  const node = useNode(fileId);
   const isMobile = useIsMobile();
   const paneRef = useRef<HTMLDivElement>(null);
 
@@ -220,7 +221,7 @@ export function MarkdownFullPageView({
             setReloadNonce((n) => n + 1);
           }}
         />
-        {content !== null && <Backlinks key={fileId} fileId={fileId} />}
+        {content !== null && !isDiskFile(fileId) && <Backlinks key={fileId} fileId={fileId} />}
       </div>
 
       {isMobile && (

@@ -128,6 +128,14 @@ export default function FeaturesPage() {
         </li>
       </ul>
 
+      <h2>Files on your computer</h2>
+      <p>
+        In Chrome and Edge you can open a file or a whole folder from your
+        computer and save changes in place with <kbd>Ctrl</kbd>+<kbd>S</kbd>. If
+        another program changed the file in the meantime, you are asked before
+        anything is overwritten. These files are never copied to Google Drive.
+      </p>
+
       <h2>Saving and storage</h2>
       <p>
         You choose where your notes live. There are two modes, and you can start

@@ -110,10 +110,13 @@ const FAQ: { question: string; answer: ReactNode }[] = [
     question: "Can I open and edit files from my computer?",
     answer: (
       <p>
-        You can import files with <kbd>Ctrl</kbd>+<kbd>O</kbd> and edit them.
-        The imported copy lives in your NextNotePad workspace; the original file
-        on your disk is not changed. To get files back out, export the workspace
-        as a ZIP.
+        Yes. In Chrome and Edge on a computer, choose{" "}
+        <strong>Edit File on This Computer</strong> or{" "}
+        <strong>Edit Folder on This Computer</strong> in the File menu. The file
+        is saved in place when you press <kbd>Ctrl</kbd>+<kbd>S</kbd>, and it is
+        never copied to Google Drive. In every browser you can also import a
+        copy with <kbd>Ctrl</kbd>+<kbd>O</kbd>, which leaves the original file
+        unchanged.
       </p>
     ),
   },

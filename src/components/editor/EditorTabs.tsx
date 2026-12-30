@@ -29,7 +29,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { getFileIcon } from "@/lib/fileIcons";
 import { useTabsStore } from "@/store/tabsStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useTabNodes } from "@/store/diskFilesStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useSettingsStore } from "@/store/settingsStore";
 import { closeAllSpecialViews } from "@/services/specialViews";
@@ -49,7 +49,7 @@ export function EditorTabs() {
   const reorderTabs = useTabsStore((s) => s.reorderTabs);
   const reopenClosed = useTabsStore((s) => s.reopenClosed);
   const closedStackLength = useTabsStore((s) => s.closedStack.length);
-  const nodes = useWorkspaceStore((s) => s.nodes);
+  const nodes = useTabNodes();
   const addRecent = useRecentFilesStore((s) => s.addRecent);
 
   const settings = useSettingsStore((s) => s.settings);

@@ -13,6 +13,10 @@ interface FileSystemHandle {
   ): Promise<PermissionState>;
 }
 
+interface FileSystemDirectoryHandle {
+  values(): AsyncIterableIterator<FileSystemFileHandle | FileSystemDirectoryHandle>;
+}
+
 interface DirectoryPickerOptions {
   id?: string;
   mode?: FileSystemPermissionMode;
@@ -20,6 +24,7 @@ interface DirectoryPickerOptions {
 }
 
 interface Window {
+  showOpenFilePicker?(options?: { multiple?: boolean }): Promise<FileSystemFileHandle[]>;
   showDirectoryPicker?(
     options?: DirectoryPickerOptions,
   ): Promise<FileSystemDirectoryHandle>;

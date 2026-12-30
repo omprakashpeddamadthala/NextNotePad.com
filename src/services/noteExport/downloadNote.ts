@@ -1,11 +1,11 @@
 import { toast } from "sonner";
 import { readNoteContent } from "@/services/copyNote";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { findNode } from "@/store/diskFilesStore";
 import { downloadFileName, encodeText } from "./encodeText";
 
 /** Saves one note to the computer as a file, in the note's own encoding. */
 export async function downloadNote(fileId: string): Promise<void> {
-  const node = useWorkspaceStore.getState().nodes[fileId];
+  const node = findNode(fileId);
   if (!node || node.type !== "file") return;
   if (node.locked) {
     toast.error("Unlock this note before downloading it.");

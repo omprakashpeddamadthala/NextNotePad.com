@@ -6,14 +6,14 @@ import { closeAllSpecialViews } from "@/services/specialViews";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import { useEditorInsertStore } from "@/store/editorInsertStore";
 import { useTabsStore } from "@/store/tabsStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { findNode } from "@/store/diskFilesStore";
 import { keepState } from "./useKeptState";
 
 export async function getActiveNoteContent(): Promise<{ name: string; content: string } | null> {
   const { tabs, activeTabId } = useTabsStore.getState();
   const activeTab = tabs.find((t) => t.id === activeTabId);
   if (!activeTab) return null;
-  const node = useWorkspaceStore.getState().nodes[activeTab.fileId];
+  const node = findNode(activeTab.fileId);
   if (!node || node.type !== "file" || node.locked) return null;
 
   const model = getModel(activeTab.fileId);

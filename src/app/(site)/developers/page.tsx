@@ -172,8 +172,8 @@ export default function DevelopersPage() {
       <h2>What it is not</h2>
       <p>
         NextNotePad is an editor, not an IDE. It does not run code, connect to a
-        terminal, use language servers for autocomplete across a project, or
-        open folders from your computer directly. For quick editing, notes and
+        terminal or use language servers for autocomplete across a project. For
+        quick editing, notes and
         everyday text chores it saves you a download; for building software, use
         a full IDE.
       </p>

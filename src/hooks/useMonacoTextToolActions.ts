@@ -5,7 +5,7 @@ import { useRegisterAction } from "@/hooks/useRegisterAction";
 import { extensionOf } from "@/services/templates/templateText";
 import { useSnippetsStore } from "@/store/snippetsStore";
 import { useTabsStore } from "@/store/tabsStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { findNode } from "@/store/diskFilesStore";
 import {
   base64Encode,
   base64Decode,
@@ -149,7 +149,7 @@ function saveSelectionAsSnippet(editor: MonacoEditorNS.IStandaloneCodeEditor): v
   }
   const { tabs, activeTabId } = useTabsStore.getState();
   const fileId = tabs.find((t) => t.id === activeTabId)?.fileId;
-  const name = (fileId && useWorkspaceStore.getState().nodes[fileId]?.name) || "";
+  const name = (fileId && findNode(fileId)?.name) || "";
   useSnippetsStore.getState().openSave(text, extensionOf(name));
 }
 

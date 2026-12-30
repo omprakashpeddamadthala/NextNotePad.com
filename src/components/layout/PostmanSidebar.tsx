@@ -12,6 +12,7 @@ import {
   PanelLeftClose,
   type LucideIcon,
 } from "lucide-react";
+import { DiskFolderPanel } from "@/components/disk/DiskFolderPanel";
 import { FileTree } from "@/components/explorer/FileTree";
 import { RecycleBinPanel } from "@/components/trash/RecycleBinPanel";
 import { useWorkspaceStore } from "@/store/workspaceStore";
@@ -233,6 +234,7 @@ export function CollectionsSidebar() {
             <EmptyWorkspace />
           )}
         </div>
+        {!showTrash && <DiskFolderPanel />}
       </div>
     </TooltipProvider>
   );

@@ -138,7 +138,6 @@ export function getOrCreateModel(
   }
 
   const initialText = existing ? existing.model.getValue() : content;
-  const lastSavedValue = existing ? existing.lastSavedValue : content;
   if (existing && !existing.isMonaco) {
     existing.model.dispose();
   }
@@ -151,6 +150,8 @@ export function getOrCreateModel(
   const model =
     existingMonaco ?? monaco.editor.createModel(initialText, language, uri);
 
+  // Monaco makes mixed line endings the same, which is not an edit by the user.
+  const lastSavedValue = existing ? existing.lastSavedValue : model.getValue();
   registry.set(fileId, { model, lastSavedValue, isMonaco: true });
   createdListeners.forEach((listener) => listener(fileId, model));
   return model;

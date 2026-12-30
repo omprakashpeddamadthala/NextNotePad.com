@@ -38,6 +38,7 @@ import { setFileLanguage } from "@/services/fileOperations";
 import { useDialogStore } from "@/store/dialogStore";
 import { useLockStore } from "@/store/lockStore";
 import { useTabsStore } from "@/store/tabsStore";
+import { useTabNodes } from "@/store/diskFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import type { EncodingName } from "@/types/settings";
 
@@ -62,7 +63,7 @@ export function MoreMenu() {
   const tabs = useTabsStore((s) => s.tabs);
   const activeTabId = useTabsStore((s) => s.activeTabId);
   const setActiveTab = useTabsStore((s) => s.setActiveTab);
-  const nodes = useWorkspaceStore((s) => s.nodes);
+  const nodes = useTabNodes();
   const openDialog = useDialogStore((s) => s.openDialog);
   // Here and not in the item, because the browser offers the install prompt before the menu is opened.
   const { installed, install } = useInstallApp();

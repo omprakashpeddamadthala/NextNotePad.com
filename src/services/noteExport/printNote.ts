@@ -1,7 +1,7 @@
 import { toast } from "sonner";
 import { readNoteContent } from "@/services/copyNote";
 import { renderMarkdown } from "@/lib/markdown/renderMarkdown";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { findNode } from "@/store/diskFilesStore";
 
 const PRINT_CSS = `
   @page { margin: 18mm 16mm; }
@@ -31,7 +31,7 @@ function isMarkdown(name: string, language: string): boolean {
  * paper. Plain text prints as monospace; Markdown prints rendered.
  */
 export async function printNote(fileId: string): Promise<void> {
-  const node = useWorkspaceStore.getState().nodes[fileId];
+  const node = findNode(fileId);
   if (!node || node.type !== "file") return;
   if (node.locked) {
     toast.error("Unlock this note before printing it.");

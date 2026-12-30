@@ -48,6 +48,9 @@ import { THEME_MODULES } from "@/lib/monaco/themes";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import { useSettingsStore } from "@/store/settingsStore";
+import { DiskConflictError } from "@/services/disk/diskFiles";
+import { isDiskFile } from "@/services/disk/diskText";
+import { findNode, useNode } from "@/store/diskFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useEditorStatusStore } from "@/store/editorStatusStore";
@@ -139,7 +142,6 @@ export function MonacoEditorWrapper({
 
   const theme = useSettingsStore((s) => s.theme);
   const settings = useSettingsStore((s) => s.settings);
-  const nodes = useWorkspaceStore((s) => s.nodes);
   const updateNode = useWorkspaceStore((s) => s.updateNode);
   const setDirty = useTabsStore((s) => s.setDirty);
   const updateViewState = useTabsStore((s) => s.updateViewState);
@@ -148,7 +150,7 @@ export function MonacoEditorWrapper({
     (s) => s.setSelectedNodeId,
   );
 
-  const file = nodes[fileId];
+  const file = useNode(fileId);
   const language = file?.type === "file" ? file.language : "plaintext";
   const isLocked = file?.type === "file" && file.locked;
   const readOnly = useTabsStore(
@@ -159,7 +161,7 @@ export function MonacoEditorWrapper({
   const countTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   function suggestLanguage(id: string | null, text: string) {
-    const node = id ? useWorkspaceStore.getState().nodes[id] : undefined;
+    const node = id ? findNode(id) : undefined;
     const unclear = node?.type === "file" && node.language === "plaintext" && !node.name.includes(".");
     const language = unclear && !dismissedLanguageHints.has(node.id) ? detectLanguage(text) : null;
     setLanguageHint(language && node ? { fileId: node.id, language } : null);
@@ -194,6 +196,7 @@ export function MonacoEditorWrapper({
   );
 
   function scheduleAutoSave(id: string, tid: string) {
+    if (isDiskFile(id)) return;
     const autoSave = useSettingsStore.getState().settings.autoSave;
     if (autoSave === "off" || autoSave === "manual") return;
     const delay = AUTO_SAVE_INTERVALS_MS[autoSave] ?? 5000;
@@ -217,8 +220,9 @@ export function MonacoEditorWrapper({
       setDirty(tid, false);
       updateNode(id, { size: value.length });
     } catch (err) {
+      if (err instanceof DiskConflictError) return;
       const detail = err instanceof Error ? err.message : "Unknown error.";
-      toast.error(`Couldn't save "${nodes[id]?.name ?? "file"}".`, {
+      toast.error(`Couldn't save "${findNode(id)?.name ?? "file"}".`, {
         id: `save-failed-${id}`,
         description: opts?.silent
           ? `${detail} Your changes are still here — retry with Ctrl+S.`
@@ -256,7 +260,7 @@ export function MonacoEditorWrapper({
     model: modelRegistry.NoteTextModel,
   ) {
     if (!registerGlobalActions) return;
-    const node = useWorkspaceStore.getState().nodes[id];
+    const node = findNode(id);
     if (
       node?.type === "file" &&
       (node.language === "markdown" ||
@@ -287,7 +291,7 @@ export function MonacoEditorWrapper({
 
     persistViewState(currentTabIdRef.current);
 
-    const node = useWorkspaceStore.getState().nodes[id];
+    const node = findNode(id);
     if (node?.type === "file" && node.locked) {
       setLoading(false);
       currentFileIdRef.current = id;
@@ -307,7 +311,7 @@ export function MonacoEditorWrapper({
         setLoading(false);
         return;
       }
-      const loadedNode = useWorkspaceStore.getState().nodes[id];
+      const loadedNode = findNode(id);
       model = modelRegistry.getOrCreateModel(
         monaco,
         id,
@@ -605,7 +609,7 @@ export function MonacoEditorWrapper({
       if (!editorRef.current?.hasTextFocus()) return;
 
       const node =
-        useWorkspaceStore.getState().nodes[currentFileIdRef.current ?? ""];
+        findNode(currentFileIdRef.current ?? "");
       if (node?.type !== "file" || node.language !== "markdown") return;
 
       const imgItem = Array.from(e.clipboardData?.items ?? []).find(

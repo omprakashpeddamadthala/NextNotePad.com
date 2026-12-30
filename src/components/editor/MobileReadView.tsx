@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { Check, Copy, PenLine } from "lucide-react";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { MobileSelectionBar } from "./MobileSelectionBar";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useNode } from "@/store/diskFilesStore";
 import { useUIStore } from "@/store/uiStore";
 import { useLiveNoteText } from "@/hooks/useLiveNoteText";
 import { copyNote, copyText } from "@/services/copyNote";
@@ -19,7 +19,7 @@ interface MobileReadViewProps {
  * unsaved edits, native long-press selection, and a floating Copy bar.
  */
 export function MobileReadView({ fileId }: MobileReadViewProps) {
-  const name = useWorkspaceStore((s) => s.nodes[fileId]?.name ?? "");
+  const name = useNode(fileId)?.name ?? "";
   const toggleMobileReadMode = useUIStore((s) => s.toggleMobileReadMode);
   const { text: content, failed } = useLiveNoteText(fileId, 150);
 

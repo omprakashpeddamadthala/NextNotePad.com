@@ -24,6 +24,9 @@ import { duplicateNode } from "@/services/fileOperations";
 import { toggleDictation } from "@/services/dictation/dictationController";
 import { AUTO_SAVE_INTERVALS_MS } from "@/lib/constants/defaultSettings";
 import { countWords } from "@/services/textTools/textTools";
+import { DiskConflictError } from "@/services/disk/diskFiles";
+import { isDiskFile } from "@/services/disk/diskText";
+import { useNode } from "@/store/diskFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useSettingsStore } from "@/store/settingsStore";
@@ -118,7 +121,7 @@ export function MobileNoteEditor({
   // Paste fallback sheet state when navigator.clipboard.readText is blocked
   const [pasteFallbackOpen, setPasteFallbackOpen] = useState(false);
 
-  const file = useWorkspaceStore((s) => s.nodes[fileId]);
+  const file = useNode(fileId);
   const updateNode = useWorkspaceStore((s) => s.updateNode);
   const setDirty = useTabsStore((s) => s.setDirty);
   const updateViewState = useTabsStore((s) => s.updateViewState);
@@ -202,6 +205,7 @@ export function MobileNoteEditor({
           toast.success("Saved");
         }
       } catch (err) {
+        if (err instanceof DiskConflictError) return;
         const detail = err instanceof Error ? err.message : "Unknown error.";
         toast.error(`Couldn't save "${file?.name ?? "note"}".`, {
           id: `save-failed-${fileId}`,
@@ -213,6 +217,7 @@ export function MobileNoteEditor({
   );
 
   const scheduleAutoSave = useCallback(() => {
+    if (isDiskFile(fileId)) return;
     const autoSave = useSettingsStore.getState().settings.autoSave;
     if (autoSave === "off" || autoSave === "manual") return;
     const delay = AUTO_SAVE_INTERVALS_MS[autoSave] ?? 5000;
@@ -220,7 +225,7 @@ export function MobileNoteEditor({
     autoSaveTimerRef.current = setTimeout(() => {
       void persistFile({ silent: true });
     }, delay);
-  }, [persistFile]);
+  }, [fileId, persistFile]);
 
   // Load initial content & attach shared model
   useEffect(() => {

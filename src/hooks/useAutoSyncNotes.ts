@@ -5,6 +5,8 @@ import { useTabsStore } from "@/store/tabsStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
+import { hasUnsavedDiskFiles } from "@/services/disk/diskFiles";
+import { isDiskFile } from "@/services/disk/diskText";
 import { useAuthStore } from "@/store/authStore";
 import { useLockStore } from "@/store/lockStore";
 import { useSyncStatusStore } from "@/store/syncStatusStore";
@@ -39,6 +41,8 @@ export function useAutoSyncNotes(): void {
         if (signedIn && !useSyncStatusStore.getState().online) return;
 
         for (const tab of tabs) {
+          // Files on the computer are saved only when the user asks.
+          if (isDiskFile(tab.fileId)) continue;
           const model = modelRegistry.getModel(tab.fileId);
           if (!model) continue;
 
@@ -76,7 +80,7 @@ export function useAutoSyncNotes(): void {
     }
 
     function handleBeforeUnload(e: BeforeUnloadEvent) {
-      if (useAuthStore.getState().status === "authenticated" && hasUnsavedNotes()) {
+      if (hasUnsavedDiskFiles() || (useAuthStore.getState().status === "authenticated" && hasUnsavedNotes())) {
         e.preventDefault();
       }
       void syncDirtyNotes();
