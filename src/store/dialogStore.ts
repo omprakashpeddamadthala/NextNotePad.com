@@ -8,7 +8,8 @@ type DialogName =
   | "workspaceStats"
   | "templates"
   | "support"
-  | "runbookValues";
+  | "runbookValues"
+  | "firstVisit";
 
 interface DialogState {
   open: Record<DialogName, boolean>;
@@ -33,6 +34,7 @@ const initialOpen: Record<DialogName, boolean> = {
   templates: false,
   support: false,
   runbookValues: false,
+  firstVisit: false,
 };
 
 export const useDialogStore = create<DialogState & DialogActions>()((set) => ({

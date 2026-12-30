@@ -83,6 +83,10 @@ const DevToolsDialog = dynamic(
     ssr: false,
   },
 );
+const FirstVisitCard = dynamic(
+  () => import("@/components/onboarding/FirstVisitCard").then((m) => m.FirstVisitCard),
+  { ssr: false },
+);
 const RunbookValuesDialog = dynamic(
   () => import("@/components/dialogs/RunbookValuesDialog").then((m) => m.RunbookValuesDialog),
   { ssr: false },
@@ -355,6 +359,7 @@ export function AppShell() {
       <TemplatesDialog />
       <SnippetsDialog />
       <RunbookValuesDialog />
+      <FirstVisitCard />
       <VersionHistoryDialog />
       <SyncOfflineFilesDialog />
       <LockUnlockDialog />
