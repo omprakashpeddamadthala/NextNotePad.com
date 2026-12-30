@@ -16,6 +16,7 @@ import {
   RotateCcw,
   ClipboardPaste,
   Keyboard,
+  Sparkles,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -405,6 +406,12 @@ def calculate_metrics(items: list[dict]) -> float:
               label: "Smart Paste",
               desc: "Offer matching actions when you paste JSON, SQL, a JWT, cURL and more. Works in your browser only.",
               icon: ClipboardPaste,
+            },
+            {
+              key: "aiAllowed" as const,
+              label: "AI Tools",
+              desc: "Let the AI menu send the selected text, or the whole note, to Google Gemini when you choose an action.",
+              icon: Sparkles,
             },
             {
               key: "vsCodeKeys" as const,

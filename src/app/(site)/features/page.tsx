@@ -111,12 +111,13 @@ export default function FeaturesPage() {
           <strong>Find in Files</strong> across the whole workspace.
         </li>
         <li>
-          <strong>Quick Open</strong> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) to jump to
-          any file by name.
+          <strong>One search box</strong> (<kbd>Ctrl</kbd>+<kbd>P</kbd>) for
+          files, commands, tools and snippets.
         </li>
         <li>
           <strong>Command Palette</strong> (<kbd>Ctrl</kbd>+<kbd>Shift</kbd>+
-          <kbd>P</kbd>) to run any command without hunting through menus.
+          <kbd>P</kbd>), the same box limited to commands. Typing{" "}
+          <kbd>&gt;</kbd> first does the same.
         </li>
         <li>
           <strong>Go to line</strong> (<kbd>Ctrl</kbd>+<kbd>G</kbd>).
@@ -197,8 +198,9 @@ export default function FeaturesPage() {
       </p>
       <p>
         There are also optional AI tools that fix grammar and spelling or turn
-        text into Markdown. These send the selected text to Google Gemini to
-        process it, so avoid using them on anything confidential.
+        text into Markdown. They are off until you allow them. They send the
+        selected text to Google Gemini to process it, so avoid using them on
+        anything confidential.
       </p>
 
       <h2>Privacy and protection</h2>
@@ -226,7 +228,8 @@ export default function FeaturesPage() {
       <h2>Install it like an app</h2>
       <p>
         NextNotePad is a progressive web app. In browsers that support it you
-        can install it from the address bar or the in-app install button. It
+        can install it from the address bar or with Install App in the app&apos;s
+        More menu. It
         then opens in its own window and has its own icon.
       </p>
     </ContentPage>

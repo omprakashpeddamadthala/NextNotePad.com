@@ -14,12 +14,11 @@ function isIOS(): boolean {
   );
 }
 
-export function InstallAppButton({ iconOnly = false }: { iconOnly?: boolean }) {
+/** Installs the app, or explains how where the browser offers no prompt. */
+export function useInstallApp() {
   const { installed, hasNativePrompt, promptInstall } = useInstallPrompt();
 
-  if (installed) return null;
-
-  async function handleClick() {
+  async function install() {
     if (hasNativePrompt) {
       await promptInstall();
       return;
@@ -33,6 +32,14 @@ export function InstallAppButton({ iconOnly = false }: { iconOnly?: boolean }) {
     );
   }
 
+  return { installed, install };
+}
+
+export function InstallAppButton({ iconOnly = false }: { iconOnly?: boolean }) {
+  const { installed, install } = useInstallApp();
+
+  if (installed) return null;
+
   return (
     <Button
       size={iconOnly ? "icon-lg" : "sm"}
@@ -42,7 +49,7 @@ export function InstallAppButton({ iconOnly = false }: { iconOnly?: boolean }) {
           ? "border-primary/20 bg-background/80 text-primary hover:border-primary/35 hover:bg-primary/8 shadow-raised size-11 rounded-lg"
           : "border-border/40 bg-transparent text-muted-foreground hover:text-foreground hover:bg-accent/40 h-7 gap-1.5 rounded-lg px-2 text-[11px] font-medium shadow-none",
       )}
-      onClick={() => void handleClick()}
+      onClick={() => void install()}
       aria-label={`Install ${APP_BRAND.name} app`}
       title={`Install ${APP_BRAND.name} app`}
     >

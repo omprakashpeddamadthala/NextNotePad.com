@@ -56,6 +56,8 @@ import { useExplorerSelectionStore } from "@/store/explorerSelectionStore";
 import { formatActiveEditor } from "@/services/formatting/formatActiveEditor";
 import { toggleBookmark, nextBookmarkLine } from "@/lib/monaco/bookmarks";
 import { closeFindWidget, toggleFindWidget } from "@/lib/monaco/findWidget";
+import { detectLanguage } from "@/services/smartPaste/detect";
+import { LanguageHint } from "./LanguageHint";
 import { attachSmartPaste, takeNoteFromPaste, type PasteHint, type SmartPaste } from "@/lib/monaco/smartPaste";
 import { attachSpellCheck } from "@/lib/monaco/spellcheck";
 import { loadMonacoReact } from "@/lib/monaco/loadMonacoReact";
@@ -113,6 +115,9 @@ function MonacoActionRegistrar({
   return null;
 }
 
+/** Notes where the language suggestion was closed, until the page reloads. */
+const dismissedLanguageHints = new Set<string>();
+
 export function MonacoEditorWrapper({
   fileId,
   tabId,
@@ -127,6 +132,8 @@ export function MonacoEditorWrapper({
   const [reloadNonce, setReloadNonce] = useState(0);
   const [pasteHint, setPasteHint] = useState<PasteHint | null>(null);
   const smartPasteRef = useRef<SmartPaste | null>(null);
+  const [languageHint, setLanguageHint] = useState<{ fileId: string; language: string } | null>(null);
+  const aiAllowedKeyRef = useRef<MonacoEditorNS.IContextKey<boolean> | null>(null);
   const runFirstPasteActionRef = useRef<(() => void) | null>(null);
   const isMobile = useIsMobile();
 
@@ -151,6 +158,13 @@ export function MonacoEditorWrapper({
   const autoSaveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const countTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
+  function suggestLanguage(id: string | null, text: string) {
+    const node = id ? useWorkspaceStore.getState().nodes[id] : undefined;
+    const unclear = node?.type === "file" && node.language === "plaintext" && !node.name.includes(".");
+    const language = unclear && !dismissedLanguageHints.has(node.id) ? detectLanguage(text) : null;
+    setLanguageHint(language && node ? { fileId: node.id, language } : null);
+  }
+
   // Debounced so counting a large note never slows down typing.
   function scheduleWordCount() {
     if (countTimerRef.current) clearTimeout(countTimerRef.current);
@@ -168,6 +182,7 @@ export function MonacoEditorWrapper({
         characters: model.getValueLength(),
         selectionWords,
       });
+      suggestLanguage(currentFileIdRef.current, model.getValue());
     }, 250);
   }
 
@@ -346,6 +361,10 @@ export function MonacoEditorWrapper({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [language]);
 
+  useEffect(() => {
+    aiAllowedKeyRef.current?.set(settings.aiAllowed);
+  }, [settings.aiAllowed]);
+
   const pendingGoto = usePendingGotoStore((s) => s.pending);
   useEffect(() => {
     if (pendingGoto) goToPendingLine(fileId);
@@ -487,6 +506,8 @@ export function MonacoEditorWrapper({
       }
     });
 
+    aiAllowedKeyRef.current = editor.createContextKey("nnpAiAllowed", useSettingsStore.getState().settings.aiAllowed);
+
     editor.addAction({
       id: "tools.snippets.save.contextMenu",
       label: "Save Selection as Snippet…",
@@ -539,7 +560,8 @@ export function MonacoEditorWrapper({
         label,
         contextMenuGroupId: "9_ai",
         contextMenuOrder: order,
-        precondition: "editorHasSelection",
+        // Right-clicking shows AI only to people who use it. The Tools menu always has it.
+        precondition: "editorHasSelection && nnpAiAllowed",
         run: () => {
           runAction(actionId);
         },
@@ -656,6 +678,16 @@ export function MonacoEditorWrapper({
           canShowTree={file?.type === "file" && treeFormatFor(file.language, file.name) === "json"}
           runFirstRef={runFirstPasteActionRef}
           onHide={() => smartPasteRef.current?.hide()}
+        />
+      )}
+      {languageHint?.fileId === fileId && language === "plaintext" && !pasteHint && !isLocked && (
+        <LanguageHint
+          fileId={fileId}
+          language={languageHint.language}
+          onDismiss={() => {
+            dismissedLanguageHints.add(fileId);
+            setLanguageHint(null);
+          }}
         />
       )}
       {isLocked && <LockedFileOverlay key={fileId} fileId={fileId} />}

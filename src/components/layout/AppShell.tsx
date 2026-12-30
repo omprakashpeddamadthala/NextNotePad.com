@@ -54,21 +54,9 @@ const SettingsDialog = dynamic(
     ssr: false,
   },
 );
-const QuickOpenDialog = dynamic(
-  () =>
-    import("@/components/search/QuickOpenDialog").then(
-      (m) => m.QuickOpenDialog,
-    ),
-  {
-    ssr: false,
-  },
-);
-const CommandPalette = dynamic(
-  () =>
-    import("@/components/search/CommandPalette").then((m) => m.CommandPalette),
-  {
-    ssr: false,
-  },
+const SearchBox = dynamic(
+  () => import("@/components/search/SearchBox").then((m) => m.SearchBox),
+  { ssr: false },
 );
 const AboutDialog = dynamic(
   () => import("@/components/dialogs/AboutDialog").then((m) => m.AboutDialog),
@@ -354,8 +342,7 @@ export function AppShell() {
       {focusMode && <FocusModeExit />}
 
       <SettingsDialog />
-      <QuickOpenDialog />
-      <CommandPalette />
+      <SearchBox />
       <AboutDialog />
       <SupportDialog />
       {isMobile && <DevToolsDialog />}

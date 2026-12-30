@@ -1,6 +1,8 @@
 import {
   Braces,
+  CalendarDays,
   ClipboardCopy,
+  Mic,
   ListTodo,
   Palette,
   Trash2,
@@ -48,7 +50,8 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
-import { defaultFilter } from "cmdk";
+import { rank, type Ranked } from "@/services/search/rank";
+import { toast } from "sonner";
 import { useDialogStore } from "@/store/dialogStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { keepState } from "@/components/devTools/useKeptState";
@@ -61,7 +64,8 @@ import { runAction } from "@/services/shortcuts/actionRegistry";
 import { THEME_ORDER } from "@/lib/constants/themes";
 import { THEME_MODULES } from "@/lib/monaco/themes";
 import { emptyTrash } from "@/services/fileOperations";
-import { copyStandupSummary } from "@/services/dailyNotes";
+import { copyStandupSummary, openTodayDailyNote } from "@/services/dailyNotes";
+import { toggleDictation } from "@/services/dictation/dictationController";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 import {
   CASE_CONVERTER_OPTIONS,
@@ -169,6 +173,29 @@ function buildCommands(): PaletteCommand[] {
       category: "File",
       icon: ListTodo,
       run: () => openGoalsCalendarView({ tasks: true }),
+    },
+    {
+      id: "daily-note",
+      label: "Today's Daily Note",
+      keywords: ["daily log", "journal"],
+      category: "File",
+      icon: CalendarDays,
+      run: () => void openTodayDailyNote().catch(() => toast.error("Couldn't open today's daily note.")),
+    },
+    {
+      id: "workspace-stats",
+      label: "Workspace Statistics",
+      category: "View",
+      icon: BarChart3,
+      run: () => useDialogStore.getState().openDialog("workspaceStats"),
+    },
+    {
+      id: "voice-typing",
+      label: "Voice Typing",
+      keywords: ["dictation", "microphone"],
+      category: "Tools",
+      icon: Mic,
+      run: () => toggleDictation(),
     },
     {
       id: "copy-standup",
@@ -582,12 +609,6 @@ export const PALETTE_COMMAND_GROUPS: [string, PaletteCommand[]][] = groupByCateg
 const ALL_COMMANDS = PALETTE_COMMAND_GROUPS.flatMap(([, commands]) => commands);
 
 /** Matching commands, best first. */
-export function searchCommands(query: string): PaletteCommand[] {
-  return ALL_COMMANDS.map((cmd) => ({
-    cmd,
-    score: defaultFilter!(`${cmd.label} ${cmd.category}`, query, cmd.keywords),
-  }))
-    .filter(({ score }) => score > 0)
-    .sort((a, b) => b.score - a.score)
-    .map(({ cmd }) => cmd);
+export function searchCommands(query: string): Ranked<PaletteCommand>[] {
+  return rank(ALL_COMMANDS, query, (cmd) => [cmd.label, [cmd.category, ...(cmd.keywords ?? [])]]);
 }

@@ -42,6 +42,8 @@ export interface EditorSettings {
   zoomLevel: number;
   /** Auto-correct voice typing (grammar, fillers, spoken punctuation). */
   dictationAutoCorrect: boolean;
+  /** The user agreed that AI actions send text to Google Gemini. */
+  aiAllowed: boolean;
   /** Offer matching actions after a paste. */
   smartPaste: boolean;
   /** Ctrl+D and Ctrl+L select, as in VS Code, instead of duplicating and deleting a line. */

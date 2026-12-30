@@ -94,3 +94,40 @@ const SECRET_PATTERNS: [label: string, pattern: RegExp][] = [
 export function detectSecret(text: string): string | null {
   return SECRET_PATTERNS.find(([, pattern]) => pattern.test(text))?.[0] ?? null;
 }
+
+/** Enough to recognize a language without slowing down a large note. */
+const LANGUAGE_SAMPLE = 20_000;
+
+function isYaml(lines: string[]): boolean {
+  if (!lines.every((line) => /^\s*(---|\.\.\.|- .*|-|["']?[\w./-]+["']?:(\s.*)?)$/.test(line))) return false;
+  const keys = lines.filter((line) => /^\s*(- )?["']?[\w./-]+["']?:(\s|$)/.test(line)).length;
+  // "Note: call Sam" is also key and value, so it needs nesting or a document marker too.
+  const nested = lines.some((line, i) => /:\s*$/.test(line) && /^(\s+\S|- )/.test(lines[i + 1] ?? ""));
+  return keys >= 2 && (nested || lines[0] === "---");
+}
+
+const SHELL_COMMAND =
+  /^\s*(\$ )?(sudo\s+)?(apt|apt-get|aws|brew|cat|cd|chmod|chown|cp|curl|docker|echo|export|find|git|grep|helm|kubectl|ls|make|mkdir|mv|node|npm|npx|pip3?|pnpm|python3?|rm|scp|sed|source|ssh|systemctl|tail|tar|terraform|wget|yarn)\s+\S/;
+
+function isShell(lines: string[]): boolean {
+  if (/^#!.*\b(ba|z|k)?sh\b/.test(lines[0] ?? "")) return true;
+  const commands = lines.filter((line, i) => !/^\s*#/.test(line) && !/\\$/.test(lines[i - 1] ?? ""));
+  // "make dinner" and "find keys" read like commands, so one line must have shell punctuation.
+  return (
+    commands.length > 0 &&
+    commands.every((line) => SHELL_COMMAND.test(line)) &&
+    commands.some((line) => /\s--?[a-zA-Z]|[|$~]|&&|\w\/\w|^\s*(sudo |git |docker |kubectl |npm )/.test(line))
+  );
+}
+
+/** The language of a note whose name doesn't tell, or null when it isn't clear. */
+export function detectLanguage(raw: string): "sql" | "yaml" | "shell" | null {
+  // Cut at a line end, so the last line is never half a statement.
+  const text = (raw.length > LANGUAGE_SAMPLE ? raw.slice(0, raw.lastIndexOf("\n", LANGUAGE_SAMPLE)) : raw).trim();
+  const lines = text.split(/\r?\n/).filter((line) => line.trim());
+  if (lines.length === 0) return null;
+  if (isShell(lines)) return "shell";
+  if (isSql(lines.filter((line) => !/^\s*--/.test(line)).join("\n"))) return "sql";
+  if (isYaml(lines.filter((line) => !/^\s*#/.test(line)))) return "yaml";
+  return null;
+}

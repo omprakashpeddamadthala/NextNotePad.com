@@ -89,7 +89,8 @@ const FAQ: { question: string; answer: ReactNode }[] = [
     answer: (
       <p>
         Yes. NextNotePad is a progressive web app, so in supporting browsers you
-        can install it from the address bar or the install button in the app. It
+        can install it from the address bar or with Install App in the app&apos;s
+        More menu. It
         then opens in its own window with its own icon.
       </p>
     ),

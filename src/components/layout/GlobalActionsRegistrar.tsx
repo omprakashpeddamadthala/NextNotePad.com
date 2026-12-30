@@ -116,8 +116,8 @@ export function GlobalActionsRegistrar() {
     },
     [],
   );
-  useRegisterAction("search.quickOpen", () => useDialogStore.getState().openDialog("quickOpen"), []);
-  useRegisterAction("view.commandPalette", () => useDialogStore.getState().openDialog("commandPalette"), []);
+  useRegisterAction("search.quickOpen", () => useDialogStore.getState().openSearch(), []);
+  useRegisterAction("view.commandPalette", () => useDialogStore.getState().openSearch(">"), []);
   useRegisterAction("view.openSettings", () => useDialogStore.getState().openDialog("settings"), []);
   useRegisterAction("tools.snippets.insert", () => useSnippetsStore.getState().openInsert(), []);
   useRegisterAction("tools.diffChecker", () => openDiffCheckerForActiveTab(), []);

@@ -188,7 +188,7 @@ export const SITE_PAGES: SitePage[] = [
     path: "/keyboard-shortcuts",
     title: "Keyboard Shortcuts",
     description:
-      "The complete list of NextNotePad keyboard shortcuts for files, editing, search, view and tabs, including Find in Files, Quick Open and the Command Palette.",
+      "The complete list of NextNotePad keyboard shortcuts for files, editing, search, view and tabs, including Find in Files, the search box and the Command Palette.",
     navLabel: "Keyboard shortcuts",
     section: "help",
     primaryKeyword: "online notepad keyboard shortcuts",

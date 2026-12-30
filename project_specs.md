@@ -121,7 +121,7 @@ For every task:
 
 ---
 
-## 25. Current task — Improvement plan, Phase 3: connect and trim (approved 2026-12-30; Steps A and B built 2026-12-30; Steps C and D to do)
+## 25. Current task — Improvement plan, Phase 3: connect and trim (approved 2026-12-30; Steps A, B and C built 2026-12-30; Step D to do)
 
 **What the user asked (2026-12-30):** "Check out the main branch and fix all", with the document "NextNotePad: product audit and developer roadmap".
 

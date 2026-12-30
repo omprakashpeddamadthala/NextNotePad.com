@@ -133,15 +133,15 @@ export function MarkdownFullPageView({
   }
 
   return (
-    <div className="relative flex h-full w-full flex-col overflow-hidden bg-background select-text">
+    <div className="@container relative flex h-full w-full flex-col overflow-hidden bg-background select-text">
       <div className="flex h-11 shrink-0 items-center justify-between border-b bg-[var(--np-toolbar-bg)] px-3 text-xs sm:h-9">
         <div className="flex items-center gap-2 min-w-0">
           <FileText className="size-3.5 shrink-0 text-primary" />
           <span className="truncate font-semibold text-foreground">{node.name}</span>
-          <span className="hidden sm:inline-flex rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-medium text-primary">
+          <span className="hidden @xl:inline-flex shrink-0 whitespace-nowrap rounded-full bg-primary/10 border border-primary/20 px-2 py-0.5 text-[10px] font-medium text-primary">
             MD Viewer
           </span>
-          <span className="hidden md:inline text-muted-foreground text-[11px]">
+          <span className="hidden @2xl:inline shrink-0 whitespace-nowrap text-muted-foreground text-[11px]">
             {words} words • {readTimeMin} min read
           </span>
         </div>
@@ -155,7 +155,7 @@ export function MarkdownFullPageView({
             title="Edit Markdown Source (Raw)"
           >
             <Pencil className="size-3 text-primary" />
-            <span>Edit<span className="hidden sm:inline"> Source</span></span>
+            <span>Edit<span className="hidden @lg:inline"> Source</span></span>
           </Button>
 
           <Button
@@ -171,7 +171,7 @@ export function MarkdownFullPageView({
             ) : (
               <Copy className="size-3 text-primary" />
             )}
-            <span>{copied ? "Copied" : "Copy"}<span className="hidden sm:inline">{copied ? "" : " MD"}</span></span>
+            <span>{copied ? "Copied" : "Copy"}<span className="hidden @lg:inline">{copied ? "" : " MD"}</span></span>
           </Button>
 
           <Button
@@ -183,7 +183,7 @@ export function MarkdownFullPageView({
             title="Download PDF / Print"
           >
             <Printer className="size-3" />
-            <span className="hidden sm:inline">PDF</span>
+            <span className="hidden @lg:inline">PDF</span>
           </Button>
 
           {showClose && (

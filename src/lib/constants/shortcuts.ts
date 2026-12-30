@@ -62,7 +62,7 @@ export const SHORTCUTS: ShortcutDef[] = [
   { action: "search.replace", label: "Replace", keys: "Ctrl+H", category: "Search" },
   { action: "search.goToLine", label: "Go To Line", keys: "Ctrl+G", category: "Search" },
   { action: "search.findInFiles", label: "Find in Files", keys: "Ctrl+Shift+F", category: "Search" },
-  { action: "search.quickOpen", label: "Quick Open", keys: "Ctrl+P", category: "Search" },
+  { action: "search.quickOpen", label: "Search Everything", keys: "Ctrl+P", category: "Search" },
   { action: "view.commandPalette", label: "Command Palette", keys: "Ctrl+Shift+P", category: "View" },
   { action: "view.openSettings", label: "Open Settings", keys: "Ctrl+,", category: "View" },
   { action: "view.toggleWordWrap", label: "Toggle Word Wrap", keys: "Alt+Z", category: "View" },

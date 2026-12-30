@@ -8,11 +8,9 @@ import {
   Command as CommandIcon,
   Clock,
   ChevronRight,
-  GitCompare,
   Wrench,
   Search,
   LayoutTemplate,
-  Settings2,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -253,17 +251,11 @@ export function EditorWelcome() {
                 onClick={() => runAction("search.findInFiles")}
               />
               <ToolRow
-                icon={GitCompare}
-                label="Diff Checker"
-                description="Compare two notes side by side"
-                onClick={() => runAction("tools.diffChecker")}
-              />
-              <ToolRow
                 icon={CommandIcon}
-                label="Command Palette"
-                description="Run any action or switch theme quickly"
-                shortcut="Ctrl+Shift+P"
-                onClick={() => openDialog("commandPalette")}
+                label="Search Everything"
+                description="Files, commands, tools and snippets"
+                shortcut="Ctrl+P"
+                onClick={() => runAction("search.quickOpen")}
               />
             </div>
           </section>
@@ -274,14 +266,6 @@ export function EditorWelcome() {
           <div className="flex items-center gap-3">
             <span>NextNotePad.com v{APP_VERSION.version}</span>
             <span>•</span>
-            <button
-              type="button"
-              onClick={() => openDialog("settings")}
-              className="inline-flex items-center gap-1 hover:text-foreground transition-colors cursor-pointer"
-            >
-              <Settings2 className="size-3" />
-              Settings
-            </button>
             <button
               type="button"
               onClick={() => runAction("view.toggleRecycleBin")}
@@ -305,7 +289,7 @@ export function EditorWelcome() {
               <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">
                 Ctrl+P
               </kbd>{" "}
-              Quick Open
+              Search
             </span>
             <span>
               <kbd className="rounded border border-border/60 bg-muted/60 px-1.5 py-0.5 font-mono text-[10px] text-foreground">

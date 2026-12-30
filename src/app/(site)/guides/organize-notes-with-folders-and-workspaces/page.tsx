@@ -103,8 +103,8 @@ export default function OrganizeNotesPage() {
       </p>
       <ul>
         <li>
-          <kbd>Ctrl</kbd>+<kbd>P</kbd> opens <strong>Quick Open</strong>: type
-          part of a file name and press Enter.
+          <kbd>Ctrl</kbd>+<kbd>P</kbd> opens the <strong>search box</strong>:
+          type part of a file name and press Enter.
         </li>
         <li>
           <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>F</kbd> runs{" "}

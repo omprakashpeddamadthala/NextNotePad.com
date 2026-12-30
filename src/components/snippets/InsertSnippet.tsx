@@ -9,11 +9,12 @@ import { Label } from "@/components/ui/label";
 import { SkeletonText } from "@/components/ui/skeleton";
 import { fillSnippet, matchesSnippet, snippetFields, type Snippet } from "@/services/snippets/snippetText";
 import { loadSnippets } from "@/services/snippets/snippets";
+import { useSnippetsStore } from "@/store/snippetsStore";
 
 export function InsertSnippet({ onDone }: { onDone: () => void }) {
   const [loaded, setLoaded] = useState<{ snippets: Snippet[]; failed: number } | null>(null);
   const [query, setQuery] = useState("");
-  const [picked, setPicked] = useState<Snippet | null>(null);
+  const [picked, setPicked] = useState<Snippet | null>(() => useSnippetsStore.getState().picked);
   const [values, setValues] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -33,8 +34,6 @@ export function InsertSnippet({ onDone }: { onDone: () => void }) {
     if (snippetFields(snippet.body).length === 0) insert(snippet);
     else setPicked(snippet);
   }
-
-  if (!loaded) return <SkeletonText lines={5} />;
 
   if (picked) {
     return (
@@ -80,6 +79,8 @@ export function InsertSnippet({ onDone }: { onDone: () => void }) {
       </form>
     );
   }
+
+  if (!loaded) return <SkeletonText lines={5} />;
 
   const results = loaded.snippets.filter((snippet) => matchesSnippet(snippet, query));
 

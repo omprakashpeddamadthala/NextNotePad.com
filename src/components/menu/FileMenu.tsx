@@ -11,14 +11,11 @@ import {
   Download,
   Upload,
   History,
-  CalendarDays,
   FileDown,
   Printer,
   LayoutTemplate,
   FileClock,
-  Target,
 } from "lucide-react";
-import { toast } from "sonner";
 import { TopMenu } from "./TopMenu";
 import {
   DropdownMenuItem,
@@ -35,8 +32,6 @@ import { useDialogStore } from "@/store/dialogStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTabsStore } from "@/store/tabsStore";
-import { openTodayDailyNote } from "@/services/dailyNotes";
-import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
 
 export function FileMenu() {
   const openDialog = useDialogStore((s) => s.openDialog);
@@ -71,18 +66,6 @@ export function FileMenu() {
         <DropdownMenuShortcut>
           {shortcutKeys("file.open")}
         </DropdownMenuShortcut>
-      </DropdownMenuItem>
-      <DropdownMenuItem
-        onSelect={() =>
-          void openTodayDailyNote().catch(() =>
-            toast.error("Couldn't open today's daily note."),
-          )
-        }
-      >
-        <CalendarDays /> Today&apos;s Daily Note
-      </DropdownMenuItem>
-      <DropdownMenuItem onSelect={() => openGoalsCalendarView()}>
-        <Target /> Calendar &amp; Goal Notes…
       </DropdownMenuItem>
       <DropdownMenuSeparator />
       <DropdownMenuItem onSelect={() => runAction("file.save")}>

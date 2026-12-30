@@ -37,7 +37,7 @@ const FEATURES = [
   {
     icon: Search,
     title: "Find anything fast",
-    text: "Find and replace, find in files, Quick Open and a Command Palette, all from the keyboard.",
+    text: "Find and replace, find in files, and one search box for files, commands and tools, all from the keyboard.",
   },
   {
     icon: LockKeyhole,

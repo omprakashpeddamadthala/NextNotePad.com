@@ -1,8 +1,7 @@
 import { create } from "zustand";
 
 type DialogName =
-  | "commandPalette"
-  | "quickOpen"
+  | "search"
   | "settings"
   | "about"
   | "exportImport"
@@ -12,17 +11,20 @@ type DialogName =
 
 interface DialogState {
   open: Record<DialogName, boolean>;
+  /** What is typed in the search box. A leading ">" shows commands only. */
+  searchText: string;
 }
 
 interface DialogActions {
+  openSearch: (text?: string) => void;
+  setSearchText: (text: string) => void;
   openDialog: (name: DialogName) => void;
   closeDialog: (name: DialogName) => void;
   setDialogOpen: (name: DialogName, open: boolean) => void;
 }
 
 const initialOpen: Record<DialogName, boolean> = {
-  commandPalette: false,
-  quickOpen: false,
+  search: false,
   settings: false,
   about: false,
   exportImport: false,
@@ -33,6 +35,9 @@ const initialOpen: Record<DialogName, boolean> = {
 
 export const useDialogStore = create<DialogState & DialogActions>()((set) => ({
   open: initialOpen,
+  searchText: "",
+  openSearch: (text = "") => set((s) => ({ open: { ...s.open, search: true }, searchText: text })),
+  setSearchText: (searchText) => set({ searchText }),
   openDialog: (name) => set((s) => ({ open: { ...s.open, [name]: true } })),
   closeDialog: (name) => set((s) => ({ open: { ...s.open, [name]: false } })),
   setDialogOpen: (name, value) => set((s) => ({ open: { ...s.open, [name]: value } })),

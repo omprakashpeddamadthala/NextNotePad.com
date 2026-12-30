@@ -85,6 +85,7 @@ function BarButton({ icon: Icon, label, onClick, onLongPress, disabled, primary 
 export function MobileBottomBar() {
   const setMobileSidebarOpen = useUIStore((s) => s.setMobileSidebarOpen);
   const openDialog = useDialogStore((s) => s.openDialog);
+  const openSearch = useDialogStore((s) => s.openSearch);
   const { file } = useActiveFile();
   const parentId = useNewNodeTargetParentId();
   const [copiedNote, setCopiedNote] = useState(false);
@@ -119,7 +120,7 @@ export function MobileBottomBar() {
       <BarButton
         icon={Search}
         label="Search"
-        onClick={() => openDialog("quickOpen")}
+        onClick={() => openSearch()}
       />
       <BarButton
         icon={Plus}

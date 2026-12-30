@@ -1,23 +1,7 @@
-"use client";
-
 import { useMemo, useEffect, useState } from "react";
-import {
-  CommandDialog,
-  CommandInput,
-  CommandList,
-  CommandEmpty,
-  CommandGroup,
-  CommandItem,
-} from "@/components/ui/command";
-import { getFileIcon } from "@/lib/fileIcons";
-import { useDialogStore } from "@/store/dialogStore";
-import { useWorkspaceStore } from "@/store/workspaceStore";
+import { toast } from "sonner";
 import { INTERNAL_GOALS_FOLDER_NAME, isInternalGoalsNode } from "@/lib/utils/treeUtils";
-import { useRecentFilesStore } from "@/store/recentFilesStore";
-import { useTabsStore } from "@/store/tabsStore";
-import { useAuthStore } from "@/store/authStore";
-import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
-import { useIsMobile } from "@/hooks/useMediaQuery";
+import { closeAllSpecialViews } from "@/services/specialViews";
 import * as cloudRepo from "@/services/storage/cloudWorkspaceRepository";
 import {
   getCachedDriveFileIndexSync,
@@ -25,11 +9,15 @@ import {
   loadDriveFileIndex,
   prefetchFileContents,
 } from "@/services/storage/driveDataClient";
-import { toast } from "sonner";
-import { FolderGit2 } from "lucide-react";
+import { useAdminViewStore } from "@/store/adminViewStore";
+import { useAuthStore } from "@/store/authStore";
+import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
+import { useRecentFilesStore } from "@/store/recentFilesStore";
+import { useTabsStore } from "@/store/tabsStore";
+import { useWorkspaceStore } from "@/store/workspaceStore";
 import type { FileNode } from "@/types/file";
 
-interface SearchableFile {
+export interface SearchableFile {
   id: string;
   name: string;
   path: string;
@@ -39,12 +27,8 @@ interface SearchableFile {
   workspaceName?: string;
 }
 
-export function QuickOpenDialog() {
-  const open = useDialogStore((s) => s.open.quickOpen);
-  const setDialogOpen = useDialogStore((s) => s.setDialogOpen);
-  const setOpen = (v: boolean) => setDialogOpen("quickOpen", v);
-  const isMobile = useIsMobile();
-
+/** Files of every workspace, recent ones first, and a way to open one that may be in another workspace. */
+export function useSearchableFiles(open: boolean) {
   const nodes = useWorkspaceStore((s) => s.nodes);
   const recent = useRecentFilesStore((s) => s.recent);
   const addRecent = useRecentFilesStore((s) => s.addRecent);
@@ -157,9 +141,9 @@ export function QuickOpenDialog() {
     });
   }, [cloudFiles, nodes, recent, status, activeWorkspaceId, activeWorkspace]);
 
-  async function handleSelect(file: SearchableFile) {
-    setOpen(false);
-
+  async function openFile(file: SearchableFile) {
+    useAdminViewStore.getState().close();
+    closeAllSpecialViews();
     if (
       file.workspaceId &&
       activeWorkspaceId &&
@@ -243,74 +227,5 @@ export function QuickOpenDialog() {
     addRecent(file.id);
   }
 
-  return (
-    <CommandDialog
-      open={open}
-      onOpenChange={setOpen}
-      title="Quick Open — Search Files"
-      description="Search and open files across all your workspaces"
-      className={
-        isMobile
-          ? "top-[calc(0.5rem+env(safe-area-inset-top))] max-w-[calc(100%-1rem)] rounded-2xl!"
-          : undefined
-      }
-    >
-      <CommandInput
-        className={isMobile ? "text-base" : undefined}
-        placeholder={
-          isMobile
-            ? "Search all notes…"
-            : "Search files across all workspaces… (e.g. env, .ts, README)"
-        }
-      />
-      <CommandList
-        className={isMobile ? "max-h-[calc(100dvh-7rem)]" : undefined}
-      >
-        <CommandEmpty>No files found matching your search.</CommandEmpty>
-        <CommandGroup heading="Files across all workspaces">
-          {files.map((file) => {
-            const Icon = getFileIcon(file.name);
-            const isAnotherWorkspace =
-              file.workspaceId &&
-              activeWorkspaceId &&
-              file.workspaceId !== activeWorkspaceId;
-
-            return (
-              <CommandItem
-                key={`${file.workspaceId || "ws"}-${file.id}`}
-                value={`${file.name} ${file.path} ${file.workspaceName || ""}`}
-                onSelect={() => void handleSelect(file)}
-                className="flex cursor-pointer items-center gap-2.5 py-2"
-              >
-                <Icon className="size-4 shrink-0" />
-                <div className="flex min-w-0 flex-1 items-center gap-2">
-                  <span className="text-foreground truncate text-xs font-medium">
-                    {file.name}
-                  </span>
-                  {file.workspaceName && (
-                    <span
-                      className={`inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-0.5 text-[10px] font-medium ${
-                        isAnotherWorkspace
-                          ? "border border-amber-500/20 bg-amber-500/10 text-amber-500"
-                          : "bg-muted/70 text-muted-foreground border-border/40 border"
-                      }`}
-                      title={`Workspace: ${file.workspaceName}`}
-                    >
-                      <FolderGit2 className="size-2.5 opacity-70" />
-                      <span className="max-w-[120px] truncate">
-                        {file.workspaceName}
-                      </span>
-                    </span>
-                  )}
-                </div>
-                <span className="text-muted-foreground ml-auto max-w-[160px] truncate text-[11px]">
-                  {file.path}
-                </span>
-              </CommandItem>
-            );
-          })}
-        </CommandGroup>
-      </CommandList>
-    </CommandDialog>
-  );
+  return { files, openFile, activeWorkspaceId };
 }
