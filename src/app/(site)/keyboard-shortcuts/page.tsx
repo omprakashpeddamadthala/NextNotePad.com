@@ -71,6 +71,12 @@ export default function KeyboardShortcutsPage() {
                         (installed app: <Keys combo={shortcut.keys} />)
                       </>
                     )}
+                    {shortcut.vsCodeKeys && (
+                      <>
+                        {" "}
+                        (VS Code keys: <Keys combo={shortcut.vsCodeKeys} />)
+                      </>
+                    )}
                   </td>
                 </tr>
               ))}
@@ -81,6 +87,13 @@ export default function KeyboardShortcutsPage() {
       <p>
         On a Mac, <kbd>Option</kbd> plus a letter types a character, so use the
         menus instead of the <kbd>Alt</kbd> keys above.
+      </p>
+      <h2>VS Code keys</h2>
+      <p>
+        If you are used to VS Code, turn on <strong>VS Code Keys</strong> in
+        Settings under Editor. Then <Keys combo="Ctrl+D" /> selects the next
+        match and <Keys combo="Ctrl+L" /> selects the line, instead of
+        duplicating or deleting it.
       </p>
       <h2>Voice typing</h2>
       <p>

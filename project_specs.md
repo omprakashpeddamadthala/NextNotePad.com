@@ -1,6 +1,6 @@
 # NextNotePad.com — Project Spec
 
-_Last updated: 2026-12-29 · App version 1.0.0_
+_Last updated: 2026-12-30 · App version 1.0.0_
 
 This is the blueprint Claude reads before doing anything. It describes the app **as it exists today**. Any new task adds a section under "Current task" and must be approved before code is written.
 
@@ -121,7 +121,95 @@ For every task:
 
 ---
 
-## 24. Current task — Improvement plan, Phase 2: build the habit (approved and built 2026-12-29; real Google sign-in and installed-app check by user pending)
+## 25. Current task — Improvement plan, Phase 3: connect and trim (approved 2026-12-30; Step A built 2026-12-30; Steps B, C and D to do)
+
+**What the user asked (2026-12-30):** "Check out the main branch and fix all", with the document "NextNotePad: product audit and developer roadmap".
+
+### What the code check found
+Every problem in the audit was compared with the code on `main`. The palette was also tried in the running app as a guest. Speed and labels while signed in were read from the code only.
+
+| Audit finding | What the code shows |
+| --- | --- |
+| Palette misses tools | Different cause. All 52 tools **are** in the palette, and "cron" matches the Cron tool best. It is listed sixth, below the visible area, because groups always keep the same order. Search words are not passed on either: "epoch" finds only "Buy Me a Coffee" and "About". |
+| Open Tasks is slow | Real. Notes are read 8 at a time, each group waits for its slowest note, and nothing shows until all are read. Note text is already cached on the device, so a second index is not needed. |
+| Workspace name changes | Real. "My Workspace" is a fixed placeholder in three places, shown whenever the name is not known yet. |
+| FAQ leaves out the server | Real. |
+| `Ctrl+D` / `Ctrl+L` | Real. The app replaces the editor's own VS Code behaviour. |
+| Marketing page when signed in | Real. Only the installed app hides it. |
+| App lock, any length | Real, but **chosen on purpose** earlier. A test and a line in Settings both say so. See "Please decide". |
+| Two fonts selected | Real. It checks whether the font name appears anywhere in the list, and "System Mono" can never be highlighted. |
+| Dark preview, "Zoom -1" | Real. |
+| Show starred tools first | Already done. Only the "Popular" list has to go. |
+| Clear save status | Mostly done. A live status is in the top bar, not in the status bar. |
+
+### Step A — Fix the problems
+1. **Palette:** best match first, and each tool's search words count.
+2. **Open Tasks:** tasks appear as notes are read, with "40 of 122 notes". One slow note no longer holds up the others. Notes that fail are counted, with a retry.
+3. **Workspace name:** shows "Loading…" until the real name is known, never a made-up name.
+4. **FAQ:** says that signed-in text passes through our server on the way to Drive, with a link to the security page.
+5. **VS Code keys:** a switch in Settings. With it on, `Ctrl+D` selects the next match and `Ctrl+L` selects the line. Off by default, so nobody's keys change unasked.
+6. **Marketing page:** hidden for signed-in users. Search engines and visitors still get it.
+7. **App lock:** new passwords need at least 8 characters, checked in the form and on the server. Existing passwords keep working. Settings says the lock does not encrypt notes.
+8. **Small ones:** one highlighted font, preview in the active theme, zoom as a percentage.
+
+### Step B — 52 tools become 35
+- **Remove:** Morse & ROT13, Text ⇄ Binary, User-Agent Inspector.
+- **Merge:** six converters into Encode / Decode; JSON Formatter, Flatten, Escape and JSONPath into one JSON workbench; JSON to TypeScript and Schema into one generator; HTTP codes, headers and MIME types into one HTTP reference.
+- **Fold in:** Regex Escape into Regex Tester, Slug into Case Converter, Sort & Dedupe into Whitespace Cleanup.
+- Every function of a merged tool stays. Old stars, recent tools and Smart Paste links lead to the new tool, and old names still find it in search.
+- All seven `/tools` addresses stay the same. The number 52 changes everywhere it is shown.
+- The "Popular" list goes. The tools panel can also open as an editor tab.
+- Selected text fills a tool's input when the tool opens. Without a selection it works as today.
+- Limit: the audit says to check usage data first, but the app has none. The removal list is a judgment.
+
+### Step C — One search box and a calmer main screen
+- **`Ctrl+P`** searches files, commands, tools and snippets. Starting with `>` shows commands only. `Ctrl+Shift+P` opens the same box with `>` filled in.
+- **Header:** menus, search, Today, Dev Tools, save status and account. Goals moves into the daily log area; voice typing, install and settings move into menus.
+- **One visible place** each for statistics, diff, settings and daily notes.
+- **AI:** one AI menu. Before the first use it says that text goes to Google and asks for a yes.
+- **Status bar:** always shows the save status.
+- **Language:** a note without a file extension that contains SQL, YAML or shell commands gets a suggestion.
+
+### Step D — New daily features that need no outside service
+1. **Start-of-day screen:** today's log, open tasks, pinned notes (today's favorites) and recent files, on the existing home screen.
+2. **Ticket links:** rules in Settings turn `ABC-123` into a clickable link, and shorten a pasted ticket or pull request address to a labelled link.
+3. **Runbooks:** copy buttons on code blocks in the Markdown preview, and saved values for dev, staging and production that fill `{{host}}`. Values are saved as normal text, so Settings warns against storing passwords there.
+4. **Links between notes:** `[[note]]` links, a list of notes that link here, and `#tags`.
+5. **Log viewer:** a new tool, so the hub then has 36. Filter by level or text, JSON lines as a table, hide tokens and emails.
+6. **Local files:** open files and folders on your computer in Chrome and Edge, and save in place. If another program changed the file, the app asks before overwriting. These files are never copied to Drive. Large change, because it touches how notes are saved.
+7. **First visit:** asks for keys, theme and where to save, then opens a sample runbook. Existing users do not see it.
+
+### Not included — each needs something only the user can provide
+| Feature | What is needed first |
+| --- | --- |
+| GitHub sync | A GitHub app registration, and a decision on where its access keys are stored |
+| Encrypted share link | A place to store shared text. Today the database holds accounts only |
+| Browser extension | A separate project and a Chrome Web Store account |
+| Request runner | The extension. The audit also says to build it last |
+| Own AI key, local model, new AI actions | A decision on which providers, and where users' keys are kept |
+| Usage numbers | What to count, where to store it, and new wording on the security page |
+
+Also left out: a resizable tools panel (already resizable) and a shortcut per starred tool (the search box reaches every tool).
+
+### Please decide (approving the plan accepts these)
+1. App lock minimum of 8 characters, which reverses the earlier choice
+2. Removing three tools and merging away 14 more without usage data
+3. VS Code keys off by default
+
+### Not changed
+- Database, sign-in, colour themes and existing notes
+- API routes, except the password length check in app lock
+- Phone layout, except where a merged tool or a moved button appears there
+
+### Done when (each step)
+- Types, lint, all tests and the build pass. New tests cover palette order and search words, loading tasks in parts, password length, old tool names, ticket rules, note links, log filters and changed local files.
+- Checked in the browser as a guest and with a simulated sign-in: normal and error cases, desktop and phone width, no console errors
+- The user checks a real Google sign-in and the installed app
+- Each step gets its own commit on a new branch, `feature/phase-3-connect-and-trim`, and is finished before the next one starts
+
+---
+
+## 24. Previous task — Improvement plan, Phase 2: build the habit (approved and built 2026-12-29; real Google sign-in and installed-app check by user pending)
 
 **What the user asked (2026-12-29):** "start phase 2 also". Phase 2 of the plan: Smart Paste, secret guard, the first six tool pages, a snippet library, and the daily log with tasks.
 

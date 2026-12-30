@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { findShortcut, type ActionId } from "@/lib/constants/shortcuts";
 import { runAction } from "@/services/shortcuts/actionRegistry";
+import { useSettingsStore } from "@/store/settingsStore";
 
 const TEXT_EDITING_NATIVE_ACTIONS: ActionId[] = [
   "edit.undo",
@@ -44,6 +45,7 @@ export function useKeyboardShortcuts(): void {
       const combo = eventToCombo(e);
       const shortcut = findShortcut(combo);
       if (!shortcut) return;
+      if (shortcut.vsCodeKeys && useSettingsStore.getState().settings.vsCodeKeys) return;
       if (isTextEditingContextFocused() && TEXT_EDITING_NATIVE_ACTIONS.includes(shortcut.action)) return;
       const handled = runAction(shortcut.action);
       if (handled) e.preventDefault();

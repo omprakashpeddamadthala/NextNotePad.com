@@ -5,6 +5,7 @@ import {
   DEFAULT_AUTO_TIMEOUT_MINUTES,
   DEFAULT_LOCK_POLICY,
   DEFAULT_PWA_ON_RESUME,
+  newLockPasswordProblem,
   sanitizeLockOptions,
 } from "@/lib/lock/lockPolicy";
 import { lockServerError, setUnlockCookie } from "@/lib/lock/lockHttp";
@@ -28,6 +29,8 @@ export async function POST(request: NextRequest) {
     if (typeof password !== "string" || password.length === 0) {
       return badRequest("Lock password is required");
     }
+    const problem = newLockPasswordProblem(password);
+    if (problem) return badRequest(problem);
 
     const options = sanitizeLockOptions(body);
     const policy = options.policy ?? DEFAULT_LOCK_POLICY;

@@ -19,6 +19,7 @@ export const DEFAULT_SETTINGS: EditorSettings = {
   zoomLevel: 0,
   dictationAutoCorrect: true,
   smartPaste: true,
+  vsCodeKeys: false,
   spellCheck: false,
   spellCheckWords: [],
   userTemplates: [],

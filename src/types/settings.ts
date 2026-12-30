@@ -44,6 +44,8 @@ export interface EditorSettings {
   dictationAutoCorrect: boolean;
   /** Offer matching actions after a paste. */
   smartPaste: boolean;
+  /** Ctrl+D and Ctrl+L select, as in VS Code, instead of duplicating and deleting a line. */
+  vsCodeKeys: boolean;
   /** Underline misspelled words in plain-text and Markdown notes. */
   spellCheck: boolean;
   /** Words added to the personal spell-check dictionary. */

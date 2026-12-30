@@ -4,6 +4,7 @@ import {
   incrementDriveMetric,
   measureDriveTiming,
 } from "@/lib/performance/driveMetrics";
+import { mapConcurrent } from "@/lib/utils/mapConcurrent";
 import type { WorkspaceNode } from "@/types/file";
 
 interface CachedWorkspaceRecord {
@@ -563,22 +564,6 @@ export async function invalidateWorkspaceTree(
 export async function invalidateDriveFileIndex(): Promise<void> {
   if (!activeUserId) return;
   await deleteRecord(userKey("files"));
-}
-
-async function mapConcurrent<T>(
-  values: T[],
-  concurrency: number,
-  fn: (value: T) => Promise<void>,
-): Promise<void> {
-  let next = 0;
-  await Promise.all(
-    Array.from({ length: Math.min(concurrency, values.length) }, async () => {
-      while (next < values.length) {
-        const value = values[next++];
-        await fn(value);
-      }
-    }),
-  );
 }
 
 export async function prefetchFileContents(

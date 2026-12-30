@@ -15,6 +15,7 @@ import {
   Plus,
   RotateCcw,
   ClipboardPaste,
+  Keyboard,
 } from "lucide-react";
 import { Label } from "@/components/ui/label";
 import { Input } from "@/components/ui/input";
@@ -28,6 +29,7 @@ import {
 } from "@/components/ui/select";
 import { Button } from "@/components/ui/button";
 import { useSettingsStore } from "@/store/settingsStore";
+import { THEME_MODULES } from "@/lib/monaco/themes";
 import type { CursorStyle } from "@/types/settings";
 
 const FONT_PRESETS = [
@@ -67,9 +69,15 @@ const CURSOR_STYLES: { value: CursorStyle; label: string; desc: string }[] = [
   { value: "underline-thin", label: "Underline (Thin)", desc: "Subtle hairline baseline" },
 ];
 
+/** The font a list asks for first; the others are only fallbacks. */
+function firstFont(fontFamily: string): string {
+  return fontFamily.split(",")[0].replace(/["']/g, "").trim().toLowerCase();
+}
+
 export function EditorSettingsTab() {
   const settings = useSettingsStore((s) => s.settings);
   const updateSettings = useSettingsStore((s) => s.updateSettings);
+  const editorColors = useSettingsStore((s) => THEME_MODULES[s.theme].monacoTheme.colors);
   const [sampleLang, setSampleLang] = useState<"ts" | "py" | "md">("ts");
 
   const changeFontSize = (delta: number) => {
@@ -132,33 +140,35 @@ def calculate_metrics(items: list[dict]) -> float:
         </div>
 
         <div
-          className="relative rounded-lg border border-border bg-[#181a1f] p-4 text-foreground overflow-hidden shadow-sunken font-mono select-none"
+          className="relative rounded-lg border border-border p-4 overflow-hidden shadow-sunken font-mono select-none"
           style={{
+            backgroundColor: editorColors["editor.background"],
+            color: editorColors["editor.foreground"],
             fontFamily: settings.fontFamily,
             fontSize: `${Math.min(Math.max(settings.fontSize, 11), 18)}px`,
             lineHeight: 1.6,
             tabSize: settings.tabWidth,
           }}
         >
-          <div className="flex items-center gap-1.5 pb-2 mb-2 border-b border-white/5 text-[10px]">
+          <div className="flex items-center gap-1.5 pb-2 mb-2 border-b border-current/10 text-[10px]">
             <span className="size-2 rounded-full bg-rose-500/80" />
             <span className="size-2 rounded-full bg-amber-500/80" />
             <span className="size-2 rounded-full bg-emerald-500/80" />
-            <span className="ml-2 font-mono text-[10px] text-white/70">
+            <span className="ml-2 font-mono text-[10px] opacity-80">
               preview.{sampleLang} • {settings.fontSize}px • {settings.tabWidth} spaces
             </span>
           </div>
 
           <div className="flex">
             {settings.showLineNumbers && (
-              <div className="pr-3 text-right text-white/30 select-none border-r border-white/10 mr-3 text-xs">
+              <div className="pr-3 text-right opacity-60 select-none border-r border-current/20 mr-3 text-xs">
                 <div>1</div>
                 <div>2</div>
                 <div>3</div>
               </div>
             )}
 
-            <div className="flex-1 whitespace-pre overflow-x-auto text-emerald-400/90 text-xs">
+            <div className="flex-1 whitespace-pre overflow-x-auto text-xs">
               {sampleCode[sampleLang].split("\n").map((line, i) => (
                 <div key={i} className="flex items-center">
                   <span>{line}</span>
@@ -178,10 +188,10 @@ def calculate_metrics(items: list[dict]) -> float:
             </div>
 
             {settings.showMinimap && (
-              <div className="w-8 ml-3 border-l border-white/10 pl-1.5 opacity-30 flex flex-col gap-1 text-[4px]">
-                <div className="h-1 bg-white/40 rounded-xs w-full" />
-                <div className="h-1 bg-white/40 rounded-xs w-3/4" />
-                <div className="h-1 bg-white/40 rounded-xs w-4/5" />
+              <div className="w-8 ml-3 border-l border-current/30 pl-1.5 opacity-30 flex flex-col gap-1 text-[4px]">
+                <div className="h-1 bg-current rounded-xs w-full" />
+                <div className="h-1 bg-current rounded-xs w-3/4" />
+                <div className="h-1 bg-current rounded-xs w-4/5" />
               </div>
             )}
           </div>
@@ -207,7 +217,7 @@ def calculate_metrics(items: list[dict]) -> float:
             </div>
             <div className="flex flex-wrap gap-1.5">
               {FONT_PRESETS.map((preset) => {
-                const isActive = settings.fontFamily.includes(preset.name);
+                const isActive = firstFont(settings.fontFamily) === firstFont(preset.value);
                 return (
                   <button
                     key={preset.name}
@@ -395,6 +405,12 @@ def calculate_metrics(items: list[dict]) -> float:
               label: "Smart Paste",
               desc: "Offer matching actions when you paste JSON, SQL, a JWT, cURL and more. Works in your browser only.",
               icon: ClipboardPaste,
+            },
+            {
+              key: "vsCodeKeys" as const,
+              label: "VS Code Keys",
+              desc: "Ctrl+D selects the next match and Ctrl+L selects the line, instead of duplicating or deleting it.",
+              icon: Keyboard,
             },
             {
               key: "spellCheck" as const,

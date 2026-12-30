@@ -9,6 +9,15 @@ export const DEFAULT_PWA_ON_RESUME = true;
 export const DEFAULT_AUTO_TIMEOUT_MINUTES = 0;
 const MAX_AUTO_TIMEOUT_MINUTES = 24 * 60;
 
+const MIN_LOCK_PASSWORD_LENGTH = 8;
+
+/** Why a new lock password is refused, or null when it is fine. Older, shorter ones still unlock. */
+export function newLockPasswordProblem(password: unknown): string | null {
+  return typeof password === "string" && [...password].length >= MIN_LOCK_PASSWORD_LENGTH
+    ? null
+    : `Use at least ${MIN_LOCK_PASSWORD_LENGTH} characters for the lock password`;
+}
+
 export interface LockOptions {
   policy?: LockPolicy;
   pwaOnResume?: boolean;

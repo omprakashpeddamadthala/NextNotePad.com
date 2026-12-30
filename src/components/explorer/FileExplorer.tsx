@@ -21,9 +21,8 @@ import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTrashStore } from "@/store/trashStore";
 import { useUIStore } from "@/store/uiStore";
 import { useDialogStore } from "@/store/dialogStore";
-import { useAuthStore } from "@/store/authStore";
-import { useMultiWorkspaceStore } from "@/store/multiWorkspaceStore";
 import { useCreateAndRename } from "@/hooks/useCreateAndRename";
+import { useWorkspaceName } from "@/hooks/useWorkspaceName";
 import { useNewNodeTargetParentId } from "@/hooks/useNewNodeTargetParentId";
 import {
   importNativeDrop,
@@ -37,10 +36,7 @@ export function FileExplorer() {
   const setMobileWorkspaceSheetOpen = useUIStore(
     (s) => s.setMobileWorkspaceSheetOpen,
   );
-  const authStatus = useAuthStore((s) => s.status);
-  const workspaceName = useMultiWorkspaceStore(
-    (s) => s.workspaces.find((w) => w.id === s.activeWorkspaceId)?.name,
-  );
+  const workspaceName = useWorkspaceName();
   const [search, setSearch] = useState("");
   const filterQuery = useWorkspaceStore((s) => s.filterQuery);
   const setFilterQuery = useWorkspaceStore((s) => s.setFilterQuery);
@@ -77,9 +73,7 @@ export function FileExplorer() {
             Workspace
           </span>
           <span className="text-foreground block truncate text-[15px] font-semibold">
-            {authStatus === "guest"
-              ? "Guest workspace"
-              : (workspaceName ?? "My Workspace")}
+            {workspaceName}
           </span>
         </span>
         <ChevronDown className="text-muted-foreground size-4 shrink-0" />

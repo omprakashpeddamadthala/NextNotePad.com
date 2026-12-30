@@ -41,7 +41,8 @@ const FAQ: { question: string; answer: ReactNode }[] = [
       <p>
         Guest-mode notes stay in your browser and are not uploaded. Signed-in
         notes are stored in your Google Drive, and the app asks only for access
-        to files it creates. If you use the optional AI tools, the selected text
+        to files it creates. On the way to and from Drive, their text passes
+        through the NextNotePad server, which does not store it. If you use the optional AI tools, the selected text
         is sent to an AI provider for processing. For anything sensitive, lock
         the file with a passphrase so it is encrypted before it is stored. Read{" "}
         <Link href="/security">Privacy and security</Link> for the details.

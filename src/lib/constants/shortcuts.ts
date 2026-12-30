@@ -39,6 +39,8 @@ export interface ShortcutDef {
   keys: string;
   /** Used in a normal browser tab, where the browser keeps `keys` for itself. */
   browserKeys?: string;
+  /** Replaces `keys` when "VS Code keys" is on in Settings. The editor itself already knows these. */
+  vsCodeKeys?: string;
   category: "File" | "Edit" | "Search" | "View" | "Window";
 }
 
@@ -52,8 +54,8 @@ export const SHORTCUTS: ShortcutDef[] = [
   { action: "file.closeAllTabs", label: "Close All Tabs", keys: "Ctrl+Shift+W", browserKeys: "Alt+Shift+Q", category: "File" },
   { action: "edit.undo", label: "Undo", keys: "Ctrl+Z", category: "Edit" },
   { action: "edit.redo", label: "Redo", keys: "Ctrl+Y", category: "Edit" },
-  { action: "edit.deleteLine", label: "Delete Line", keys: "Ctrl+L", category: "Edit" },
-  { action: "edit.duplicateLine", label: "Duplicate Line", keys: "Ctrl+D", category: "Edit" },
+  { action: "edit.deleteLine", label: "Delete Line", keys: "Ctrl+L", vsCodeKeys: "Ctrl+Shift+K", category: "Edit" },
+  { action: "edit.duplicateLine", label: "Duplicate Line", keys: "Ctrl+D", vsCodeKeys: "Alt+Shift+Down", category: "Edit" },
   { action: "edit.selectAll", label: "Select All", keys: "Ctrl+A", category: "Edit" },
   { action: "edit.formatDocument", label: "Format Document / Selection", keys: "Shift+Alt+F", category: "Edit" },
   { action: "search.find", label: "Find", keys: "Ctrl+F", category: "Search" },
@@ -88,8 +90,9 @@ export const SHORTCUT_BY_ACTION: Record<ActionId, ShortcutDef> = SHORTCUTS.reduc
  * The keys to show for an action here. Empty on a Mac browser tab for actions
  * with browserKeys, because Option+letter types a character there.
  */
-export function shortcutKeys(action: ActionId): string {
-  const { keys, browserKeys } = SHORTCUT_BY_ACTION[action];
+export function shortcutKeys(action: ActionId, useVsCodeKeys = false): string {
+  const { keys, browserKeys, vsCodeKeys } = SHORTCUT_BY_ACTION[action];
+  if (useVsCodeKeys && vsCodeKeys) return vsCodeKeys;
   if (!browserKeys || isInstalledPwa()) return keys;
   return typeof navigator !== "undefined" && /Mac/.test(navigator.platform) ? "" : browserKeys;
 }

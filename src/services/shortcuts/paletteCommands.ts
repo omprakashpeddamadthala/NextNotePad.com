@@ -48,6 +48,7 @@ import {
   Wrench,
   type LucideIcon,
 } from "lucide-react";
+import { defaultFilter } from "cmdk";
 import { useDialogStore } from "@/store/dialogStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { DEV_TOOLS } from "@/services/devTools/registry";
@@ -72,6 +73,8 @@ export interface PaletteCommand {
   category: string;
   shortcut?: string;
   icon?: LucideIcon;
+  /** Extra words that find this command, such as "epoch" for the timestamp tool. */
+  keywords?: string[];
   run: () => void;
 }
 
@@ -554,6 +557,7 @@ function buildCommands(): PaletteCommand[] {
     ...DEV_TOOLS.map((tool) => ({
       id: `devtool-${tool.id}`,
       label: `Dev Tool: ${tool.title}`,
+      keywords: tool.keywords,
       category: "Developer",
       icon: Wrench,
       run: () => useDevToolsStore.getState().openHub(tool.id),
@@ -564,3 +568,16 @@ function buildCommands(): PaletteCommand[] {
 }
 
 export const PALETTE_COMMAND_GROUPS: [string, PaletteCommand[]][] = groupByCategory(buildCommands());
+
+const ALL_COMMANDS = PALETTE_COMMAND_GROUPS.flatMap(([, commands]) => commands);
+
+/** Matching commands, best first. */
+export function searchCommands(query: string): PaletteCommand[] {
+  return ALL_COMMANDS.map((cmd) => ({
+    cmd,
+    score: defaultFilter!(`${cmd.label} ${cmd.category}`, query, cmd.keywords),
+  }))
+    .filter(({ score }) => score > 0)
+    .sort((a, b) => b.score - a.score)
+    .map(({ cmd }) => cmd);
+}

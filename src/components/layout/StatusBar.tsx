@@ -61,7 +61,9 @@ export function StatusBar() {
     characters,
     selectionWords,
   } = useEditorStatusStore();
-  const zoomLevel = useSettingsStore((s) => s.settings.zoomLevel);
+  const zoomPercent = useSettingsStore(({ settings: { fontSize, zoomLevel } }) =>
+    Math.round(((fontSize + zoomLevel) / fontSize) * 100),
+  );
   const { file } = useActiveFile();
   const nodes = useWorkspaceStore((s) => s.nodes);
   const openDialog = useDialogStore((s) => s.openDialog);
@@ -128,7 +130,7 @@ export function StatusBar() {
           onClick={() => runAction("view.resetZoom")}
           title="Zoom level (Click to reset · Ctrl+0)"
         >
-          Zoom {zoomLevel >= 0 ? `+${zoomLevel}` : zoomLevel}
+          {zoomPercent}%
         </Segment>
       </div>
     </div>

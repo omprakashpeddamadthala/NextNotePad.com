@@ -30,7 +30,7 @@ import {
 import { toast } from "sonner";
 import { useAuthStore } from "@/store/authStore";
 import { useLockStore } from "@/store/lockStore";
-import type { LockOptions, LockPolicy } from "@/lib/lock/lockPolicy";
+import { newLockPasswordProblem, type LockOptions, type LockPolicy } from "@/lib/lock/lockPolicy";
 import { lockApi } from "@/services/lock/lockApi";
 
 export function SecuritySettingsTab() {
@@ -119,6 +119,11 @@ export function SecuritySettingsTab() {
       setSetupError("Password is required");
       return;
     }
+    const problem = newLockPasswordProblem(setupPassword);
+    if (problem) {
+      setSetupError(problem);
+      return;
+    }
     if (setupPassword !== setupConfirm) {
       setSetupError("Passwords do not match");
       return;
@@ -179,6 +184,11 @@ export function SecuritySettingsTab() {
     }
     if (!newPassword) {
       setChangeError("New password is required");
+      return;
+    }
+    const problem = newLockPasswordProblem(newPassword);
+    if (problem) {
+      setChangeError(problem);
       return;
     }
     if (newPassword !== confirmNewPassword) {
@@ -272,6 +282,10 @@ export function SecuritySettingsTab() {
                 {enabled
                   ? "Your NextNotePad workspace is protected with a separate lock password."
                   : "Lock NextNotePad with a dedicated password on subsequent visits and PWA reopen."}
+              </p>
+              <p className="text-xs text-muted-foreground mt-0.5">
+                The lock hides the app. It does not encrypt your notes; for that,
+                lock a file or folder with a passphrase.
               </p>
             </div>
           </div>
@@ -376,7 +390,7 @@ export function SecuritySettingsTab() {
 
             <div className="pt-1 flex items-center justify-between">
               <p className="text-[11px] text-muted-foreground">
-                No minimum length or complexity rules required.
+                At least 8 characters.
               </p>
               <Button
                 type="submit"
@@ -622,7 +636,7 @@ export function SecuritySettingsTab() {
                           setNewPassword(e.target.value);
                           if (changeError) setChangeError(null);
                         }}
-                        placeholder="Enter new password"
+                        placeholder="At least 8 characters"
                         className="text-xs"
                         autoComplete="new-password"
                       />

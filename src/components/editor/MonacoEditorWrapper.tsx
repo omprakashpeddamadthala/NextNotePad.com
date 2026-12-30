@@ -436,11 +436,20 @@ export function MonacoEditorWrapper({
     }
 
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyD, () => {
-      editor.getAction("editor.action.copyLinesDownAction")?.run();
+      const vsCodeKeys = useSettingsStore.getState().settings.vsCodeKeys;
+      editor
+        .getAction(
+          vsCodeKeys
+            ? "editor.action.addSelectionToNextFindMatch"
+            : "editor.action.copyLinesDownAction",
+        )
+        ?.run();
     });
 
     editor.addCommand(monaco.KeyMod.CtrlCmd | monaco.KeyCode.KeyL, () => {
-      editor.getAction("editor.action.deleteLines")?.run();
+      if (useSettingsStore.getState().settings.vsCodeKeys)
+        editor.trigger("keyboard", "expandLineSelection", null);
+      else editor.getAction("editor.action.deleteLines")?.run();
     });
 
     editor.addCommand(
