@@ -121,7 +121,7 @@ For every task:
 
 ---
 
-## 25. Current task — Improvement plan, Phase 3: connect and trim (approved 2026-12-30; Steps A, B and C built 2026-12-30; Step D to do)
+## 25. Current task — Improvement plan, Phase 3: connect and trim (approved and built 2026-12-30; real Google sign-in and local files in Chrome by user pending)
 
 **What the user asked (2026-12-30):** "Check out the main branch and fix all", with the document "NextNotePad: product audit and developer roadmap".
 
@@ -178,6 +178,15 @@ Every problem in the audit was compared with the code on `main`. The palette was
 5. **Log viewer:** a new tool, so the hub then has 36. Filter by level or text, JSON lines as a table, hide tokens and emails.
 6. **Local files:** open files and folders on your computer in Chrome and Edge, and save in place. If another program changed the file, the app asks before overwriting. These files are never copied to Drive. Large change, because it touches how notes are saved.
 7. **First visit:** asks for keys, theme and where to save, then opens a sample runbook. Existing users do not see it.
+
+### Decided while building Step D
+- Files on the computer are saved only with `Ctrl+S`. Autosave would write into source files while you are still typing.
+- They are kept in their own store (`src/store/diskFilesStore.ts`), apart from notes. Everything that syncs, exports or searches notes can't see them.
+- Only UTF-8 text files up to 20 MB open. Saving any other kind would damage it.
+- After a reload the last folder can be reopened with one click. Single files have to be chosen again.
+- The first-visit setup is a card and not a pop-up window, so a new visitor can still just start typing.
+- The chosen runbook environment is not remembered, so nobody comes back to a runbook that is still set to production.
+- Renaming a note does not update `[[links]]` to it.
 
 ### Not included — each needs something only the user can provide
 | Feature | What is needed first |
