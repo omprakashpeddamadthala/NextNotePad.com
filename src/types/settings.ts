@@ -1,3 +1,5 @@
+import type { TicketRule } from "@/services/tickets/ticketLinks";
+
 export type CursorStyle =
   | "line"
   | "block"
@@ -53,4 +55,6 @@ export interface EditorSettings {
   /** Words added to the personal spell-check dictionary. */
   spellCheckWords: string[];
   userTemplates: UserTemplate[];
+  /** Turn names such as ABC-123 into links. */
+  ticketRules: TicketRule[];
 }

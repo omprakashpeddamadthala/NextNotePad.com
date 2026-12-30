@@ -201,6 +201,12 @@ export default function FeaturesPage() {
         or an access token. Both checks run in your browser.
       </p>
       <p>
+        <strong>Ticket links</strong> make names such as <code>ABC-123</code>{" "}
+        open the ticket, once you add your tracker&apos;s address in Settings.
+        Paste a pull request or ticket address and it can be shortened to a
+        labelled link.
+      </p>
+      <p>
         There are also optional AI tools that fix grammar and spelling or turn
         text into Markdown. They are off until you allow them. They send the
         selected text to Google Gemini to process it, so avoid using them on

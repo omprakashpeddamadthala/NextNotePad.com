@@ -51,6 +51,13 @@ export function MarkdownRenderPane({
         centered ? "mx-auto max-w-3xl" : "max-w-none",
         className,
       )}
+      onClick={(e) => {
+        const link = (e.target as Element).closest("a");
+        if (!link || link.getAttribute("href")?.startsWith("#")) return;
+        // In a new tab, so the editor and any unsaved work stay put.
+        e.preventDefault();
+        window.open(link.href, "_blank", "noopener,noreferrer");
+      }}
       dangerouslySetInnerHTML={{ __html: html ?? "" }}
     />
   );

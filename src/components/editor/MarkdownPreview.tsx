@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { MarkdownRenderPane } from "./MarkdownRenderPane";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import { useMarkdownPreviewContentStore } from "@/store/markdownPreviewContentStore";
+import { useSettingsStore } from "@/store/settingsStore";
 import { renderMarkdown } from "@/lib/markdown/renderMarkdown";
 import { openMarkdownFullPage } from "@/services/markdownFullPageView";
 
@@ -54,7 +55,8 @@ export function MarkdownPreview({ fileId }: MarkdownPreviewProps) {
 
   const isLive = liveFileId === fileId;
   const content = isLive ? liveContent : initialContent;
-  const html = useMemo(() => renderMarkdown(content ?? ""), [content]);
+  const ticketRules = useSettingsStore((s) => s.settings.ticketRules);
+  const html = useMemo(() => renderMarkdown(content ?? "", ticketRules), [content, ticketRules]);
 
   if (error && !isLive) {
     return <MarkdownRenderPane state="error" error={error} onRetry={retry} />;

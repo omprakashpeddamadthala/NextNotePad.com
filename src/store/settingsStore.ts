@@ -30,12 +30,13 @@ export const useSettingsStore = create<SettingsState & SettingsActions>()(
 
       setTheme: (theme) => set({ theme }),
 
-      // Your own templates and dictionary words are content, not preferences, so a reset keeps them.
+      // Your own templates, ticket rules and dictionary words are content, not preferences, so a reset keeps them.
       resetSettings: () =>
         set((state) => ({
           settings: {
             ...DEFAULT_SETTINGS,
             userTemplates: state.settings.userTemplates,
+            ticketRules: state.settings.ticketRules,
             spellCheckWords: state.settings.spellCheckWords,
           },
         })),

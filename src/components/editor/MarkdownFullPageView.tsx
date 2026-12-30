@@ -9,6 +9,7 @@ import { useWorkspaceStore } from "@/store/workspaceStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import { useMarkdownFullPageViewStore } from "@/store/markdownFullPageViewStore";
+import { useSettingsStore } from "@/store/settingsStore";
 import { useUIStore } from "@/store/uiStore";
 import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getActiveRepository } from "@/services/storage/activeRepository";
@@ -101,7 +102,8 @@ export function MarkdownFullPageView({
     };
   }, [fileId, reloadNonce]);
 
-  const html = useMemo(() => renderMarkdown(content ?? ""), [content]);
+  const ticketRules = useSettingsStore((s) => s.settings.ticketRules);
+  const html = useMemo(() => renderMarkdown(content ?? "", ticketRules), [content, ticketRules]);
 
   const words = useMemo(() => {
     if (!content) return 0;

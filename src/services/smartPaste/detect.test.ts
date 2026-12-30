@@ -78,6 +78,11 @@ test("recognizes SQL, YAML and shell in a note without an extension", () => {
   assert.equal(detectLanguage("kubectl get pods \\\n  -n staging"), "shell");
 });
 
+test("recognizes ticket and pull request addresses, but no other link", () => {
+  assert.equal(detectPaste("https://github.com/acme/app/pull/12"), "link");
+  assert.equal(detectPaste("https://example.com/page"), null);
+});
+
 test("ordinary notes get no language suggestion", () => {
   for (const text of [
     "",

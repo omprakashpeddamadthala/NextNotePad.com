@@ -24,6 +24,7 @@ export const DEFAULT_SETTINGS: EditorSettings = {
   spellCheck: false,
   spellCheckWords: [],
   userTemplates: [],
+  ticketRules: [],
 };
 
 export const AUTO_SAVE_INTERVALS_MS: Record<string, number> = {

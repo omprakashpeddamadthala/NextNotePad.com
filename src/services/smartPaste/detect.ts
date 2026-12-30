@@ -1,4 +1,6 @@
-export type PasteKind = "json" | "jwt" | "curl" | "timestamp" | "base64" | "cron" | "sql";
+import { shortLinkLabel } from "@/services/tickets/ticketLinks";
+
+export type PasteKind = "link" | "json" | "jwt" | "curl" | "timestamp" | "base64" | "cron" | "sql";
 
 /** Larger pastes are skipped so typing never waits for detection. */
 const MAX_LENGTH = 1_000_000;
@@ -71,6 +73,7 @@ export function detectPaste(raw: string): PasteKind | null {
   if (raw.length > MAX_LENGTH) return null;
   const text = raw.trim();
   if (!text) return null;
+  if (shortLinkLabel(text)) return "link";
   if (isJwt(text)) return "jwt";
   if (isJson(text)) return "json";
   if (/^(\$\s+)?curl\s+[\s\S]*(https?:\/\/|\s-)/i.test(text)) return "curl";
