@@ -56,7 +56,7 @@ Each URL owns one primary intent (enforced by the cannibalization test in `seo.t
 | `/faq` | live | online notepad faq | does it work offline, is it free |
 | `/tools/diff-checker` | live | diff checker / compare text online | compare two files, text compare |
 | `/tools/json-formatter` | live | json formatter online | json beautifier, minify json |
-| `/tools` | live | online developer tools | all 35 tools in one place |
+| `/tools` | live | online developer tools | all 36 tools in one place |
 | `/tools/regex-tester` | live | regex tester | javascript regex, capture groups |
 | `/tools/jwt-decoder` | live | jwt decoder | decode jwt, jwt expiry |
 | `/tools/curl-converter` | live | curl converter | curl to fetch, curl to python |

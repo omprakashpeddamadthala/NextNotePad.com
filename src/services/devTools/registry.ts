@@ -236,6 +236,16 @@ export const DEV_TOOLS: DevToolDef[] = [
     editorActionId: "tools.diffChecker",
   },
   {
+    id: "log-viewer",
+    title: "Log Viewer",
+    description: "Filter a log by level or text, show JSON lines as a table, and hide tokens and emails.",
+    category: "regex-text",
+    badge: "Logs",
+    keywords: ["log", "logs", "stack trace", "error", "filter", "json lines", "ndjson", "mask", "redact"],
+    kind: "panel",
+    inputKey: "log.text",
+  },
+  {
     id: "case-converter",
     title: "Case Converter (11 Cases)",
     description: "Convert between camelCase, snake_case, kebab-case, path/case and more, or make a URL slug.",

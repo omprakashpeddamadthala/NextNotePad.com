@@ -31,6 +31,7 @@ import { TransformToolPanel } from "./TransformToolPanel";
 import { CronHelperPanel } from "./CronHelperPanel";
 import { CurlConverterPanel } from "./CurlConverterPanel";
 import { JwtPanel } from "./JwtPanel";
+import { LogViewerPanel } from "./LogViewerPanel";
 import { RegexTesterPanel } from "./RegexTesterPanel";
 import {
   ChmodPanel,
@@ -85,6 +86,8 @@ function renderPanel(tool: DevToolDef, onCloseModal?: () => void) {
   switch (tool.id) {
     case "regex-tester":
       return <RegexTesterPanel />;
+    case "log-viewer":
+      return <LogViewerPanel />;
     case "jwt-decoder":
       return <JwtPanel />;
     case "curl-converter":

@@ -23,6 +23,17 @@ export async function getActiveNoteContent(): Promise<{ name: string; content: s
   return { name: node.name, content: content ?? "" };
 }
 
+/** Puts the open note's text into a tool, or says why it can't. */
+export async function loadFromNote(setInput: (text: string) => void): Promise<void> {
+  const note = await getActiveNoteContent();
+  if (!note) {
+    toast.info("Open an unlocked note first to load its text.");
+    return;
+  }
+  setInput(note.content);
+  toast.success(`Loaded ${note.name}`);
+}
+
 /** The selection last sent to each tool, so reopening a tool does not overwrite what was typed in it. */
 const lastFilled = new Map<string, string>();
 

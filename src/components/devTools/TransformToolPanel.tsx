@@ -10,12 +10,11 @@ import { JsonInputError } from "@/services/devTools/jsonTools";
 import type { DevToolDef, DevToolMode, DevToolTransformAction } from "@/services/devTools/registry";
 import {
   copyToClipboard,
-  getActiveNoteContent,
   insertIntoActiveOrNewNote,
+  loadFromNote,
   openOutputAsNewTab,
 } from "./editorBridge";
 import { useKeptState } from "./useKeptState";
-import { toast } from "sonner";
 import { cn } from "@/lib/utils";
 
 interface TransformResult {
@@ -87,16 +86,6 @@ export function TransformToolPanel({ tool }: { tool: DevToolDef }) {
     el.focus();
   }
 
-  async function loadFromNote() {
-    const active = await getActiveNoteContent();
-    if (!active) {
-      toast.info("Open an unlocked note first to load its text.");
-      return;
-    }
-    setInput(active.content);
-    toast.success(`Loaded ${active.name}`);
-  }
-
   return (
     <div className="space-y-4">
       {modes.length > 1 && (
@@ -158,7 +147,7 @@ export function TransformToolPanel({ tool }: { tool: DevToolDef }) {
                 type="button"
                 size="sm"
                 variant="ghost"
-                onClick={() => void loadFromNote()}
+                onClick={() => void loadFromNote(setInput)}
                 className="in-data-standalone:hidden h-6 gap-1 px-2 text-[11px] cursor-pointer"
                 title="Load text from the currently open note"
               >
