@@ -16,7 +16,7 @@ export function useRenderedMarkdown(content: string | null) {
     const fields = snippetFields(source);
     const values = environment ? parseValues(runbookValues[environment]) : {};
     return {
-      html: renderMarkdown(fillFields(source, values), { ticketRules, copyButtons: true }),
+      html: renderMarkdown(fillFields(source, values), { ticketRules, copyButtons: true, noteLinks: true }),
       fields,
       missing: environment ? fields.filter((field) => !values[field]) : [],
     };

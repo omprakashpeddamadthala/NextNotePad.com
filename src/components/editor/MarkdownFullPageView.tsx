@@ -14,6 +14,7 @@ import { useIsMobile } from "@/hooks/useMediaQuery";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import * as modelRegistry from "@/lib/monaco/modelRegistry";
 import { useRenderedMarkdown } from "@/hooks/useRenderedMarkdown";
+import { Backlinks } from "./Backlinks";
 import { RunbookBar } from "./RunbookBar";
 import { copyText } from "@/services/copyNote";
 import { countWords } from "@/services/textTools/textTools";
@@ -210,6 +211,7 @@ export function MarkdownFullPageView({
           state={error ? "error" : content === null ? "loading" : "ready"}
           error={error}
           html={html}
+          fileId={fileId}
           skeletonBodyLines={8}
           centered={false}
           className="w-full max-w-none"
@@ -218,6 +220,7 @@ export function MarkdownFullPageView({
             setReloadNonce((n) => n + 1);
           }}
         />
+        {content !== null && <Backlinks key={fileId} fileId={fileId} />}
       </div>
 
       {isMobile && (

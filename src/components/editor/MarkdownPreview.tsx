@@ -99,6 +99,7 @@ export function MarkdownPreview({ fileId }: MarkdownPreviewProps) {
         <MarkdownRenderPane
           state="ready"
           html={html}
+          fileId={fileId}
           centered={false}
           className="w-full max-w-none"
           onRetry={retry}

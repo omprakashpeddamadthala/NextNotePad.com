@@ -17,6 +17,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ToolbarButton } from "@/components/layout/ToolbarButton";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import { useSearchPanelStore } from "@/store/searchPanelStore";
 import { useRecentFilesStore } from "@/store/recentFilesStore";
 import {
   searchWorkspace,
@@ -38,7 +39,8 @@ export function SearchResultsPanel() {
   const nodes = useWorkspaceStore((s) => s.nodes);
   const addSearchHistory = useRecentFilesStore((s) => s.addSearchHistory);
 
-  const [query, setQuery] = useState("");
+  const query = useSearchPanelStore((s) => s.query);
+  const setQuery = useSearchPanelStore((s) => s.setQuery);
   const [replaceValue, setReplaceValue] = useState("");
   const [showReplace, setShowReplace] = useState(false);
   const [isRegex, setIsRegex] = useState(false);

@@ -206,6 +206,11 @@ export default function FeaturesPage() {
         with the values you saved for dev, staging or production.
       </p>
       <p>
+        <strong>Links between notes.</strong> Write <code>[[note name]]</code> in
+        a Markdown note to link to another one, and see which notes link back.
+        Click a <code>#tag</code> to list every note that uses it.
+      </p>
+      <p>
         <strong>Ticket links</strong> make names such as <code>ABC-123</code>{" "}
         open the ticket, once you add your tracker&apos;s address in Settings.
         Paste a pull request or ticket address and it can be shortened to a
