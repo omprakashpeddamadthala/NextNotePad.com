@@ -1,10 +1,13 @@
 import { toast } from "sonner";
 import { getModel } from "@/lib/monaco/modelRegistry";
+import type { DevToolDef } from "@/services/devTools/registry";
 import { createFile } from "@/services/fileOperations";
+import { closeAllSpecialViews } from "@/services/specialViews";
 import { getActiveRepository } from "@/services/storage/activeRepository";
 import { useEditorInsertStore } from "@/store/editorInsertStore";
 import { useTabsStore } from "@/store/tabsStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
+import { keepState } from "./useKeptState";
 
 export async function getActiveNoteContent(): Promise<{ name: string; content: string } | null> {
   const { tabs, activeTabId } = useTabsStore.getState();
@@ -20,8 +23,21 @@ export async function getActiveNoteContent(): Promise<{ name: string; content: s
   return { name: node.name, content: content ?? "" };
 }
 
+/** The selection last sent to each tool, so reopening a tool does not overwrite what was typed in it. */
+const lastFilled = new Map<string, string>();
+
+/** Puts the text selected in the note into a tool that is being opened. */
+export function fillFromSelection(tool: DevToolDef): void {
+  const key = tool.kind === "transform" ? `${tool.id}.input` : tool.inputKey;
+  const text = useEditorInsertStore.getState().getSelection?.();
+  if (!key || !text || lastFilled.get(tool.id) === text) return;
+  lastFilled.set(tool.id, text);
+  keepState(key, text);
+}
+
 export async function openOutputAsNewTab(filename: string, content: string): Promise<void> {
   const id = await createFile(null, filename, content);
+  closeAllSpecialViews();
   useTabsStore.getState().openTab(id);
   toast.success(`Opened ${filename} in a new tab`);
 }

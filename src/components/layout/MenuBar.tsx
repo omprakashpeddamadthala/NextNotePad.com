@@ -21,6 +21,7 @@ import { InstallAppButton } from "@/components/pwa/InstallAppButton";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { ToolbarButton } from "./ToolbarButton";
 import { VoiceDictationButton } from "@/components/editor/VoiceDictationButton";
+import { useDevToolsStore } from "@/store/devToolsStore";
 import { useDialogStore } from "@/store/dialogStore";
 import { useGoalsViewStore } from "@/store/goalsViewStore";
 import { openGoalsCalendarView } from "@/services/goals/goalNotesService";
@@ -39,6 +40,9 @@ export function MenuBar() {
   const toggleSidebar = useUIStore((s) => s.toggleSidebar);
   const toolsRailVisible = useUIStore((s) => s.toolsRailVisible);
   const toggleToolsRail = useUIStore((s) => s.toggleToolsRail);
+  const toolsExpanded = useDevToolsStore((s) => s.expanded);
+  const setToolsExpanded = useDevToolsStore((s) => s.setExpanded);
+  const toolsVisible = toolsRailVisible || toolsExpanded;
   const goalsViewOpen = useGoalsViewStore((s) => s.isOpen);
 
   return (
@@ -159,11 +163,11 @@ export function MenuBar() {
               <button
                 type="button"
                 aria-label="Toggle Developer Tools"
-                aria-pressed={toolsRailVisible}
-                onClick={() => toggleToolsRail()}
+                aria-pressed={toolsVisible}
+                onClick={() => (toolsExpanded ? setToolsExpanded(false) : toggleToolsRail())}
                 className={cn(
                   "flex h-7.5 cursor-pointer items-center gap-1.5 rounded-lg border px-2.5 text-xs font-medium transition-colors duration-150 outline-none focus-visible:ring-1 focus-visible:ring-ring/40",
-                  toolsRailVisible
+                  toolsVisible
                     ? "bg-primary/12 text-primary border-primary/30 shadow-sunken"
                     : "border-border/70 bg-background/70 text-foreground shadow-raised active:translate-y-px active:shadow-sunken hover:border-primary/40 hover:bg-primary/10 hover:text-primary",
                 )}

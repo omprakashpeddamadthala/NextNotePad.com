@@ -57,6 +57,13 @@ export default function JsonFormatterPage() {
           the JSON contains.
         </li>
       </ul>
+      <p>
+        Three more modes work on the same text. <strong>Flatten</strong> turns
+        nested objects into dot-path keys and back, <strong>Escape</strong>{" "}
+        converts text to and from a JSON string, and <strong>JSONPath</strong>{" "}
+        picks out values with an expression such as{" "}
+        <code>$.store.books[*].title</code>.
+      </p>
 
       <h2>Finding a mistake</h2>
       <p>

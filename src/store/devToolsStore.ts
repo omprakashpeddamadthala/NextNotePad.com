@@ -1,4 +1,5 @@
 import { create } from "zustand";
+import { MERGED_TOOLS } from "@/lib/constants/devTools";
 import type { DevToolCategory } from "@/services/devTools/registry";
 import { useUIStore } from "@/store/uiStore";
 
@@ -16,6 +17,10 @@ function readStringArray(key: string): string[] {
   }
 }
 
+function readToolIds(key: string): string[] {
+  return [...new Set(readStringArray(key).map((id) => MERGED_TOOLS[id] ?? id))];
+}
+
 function writeStringArray(key: string, items: string[]) {
   if (typeof window === "undefined") return;
   try {
@@ -25,6 +30,8 @@ function writeStringArray(key: string, items: string[]) {
 
 interface DevToolsState {
   isOpen: boolean;
+  /** Shown large in the editor area instead of in the side panel. */
+  expanded: boolean;
   activeToolId: string | null;
   category: DevToolCategory | "all";
   searchQuery: string;
@@ -34,6 +41,7 @@ interface DevToolsState {
   openHub: (toolId?: string | null, category?: DevToolCategory | "all") => void;
   closeHub: () => void;
   setOpen: (open: boolean) => void;
+  setExpanded: (expanded: boolean) => void;
   selectTool: (toolId: string | null) => void;
   setCategory: (category: DevToolCategory | "all") => void;
   setSearchQuery: (query: string) => void;
@@ -43,6 +51,7 @@ interface DevToolsState {
 
 export const useDevToolsStore = create<DevToolsState>()((set, get) => ({
   isOpen: false,
+  expanded: false,
   activeToolId: null,
   category: "all",
   searchQuery: "",
@@ -69,6 +78,8 @@ export const useDevToolsStore = create<DevToolsState>()((set, get) => ({
 
   setOpen: (isOpen) => set({ isOpen }),
 
+  setExpanded: (expanded) => set({ expanded }),
+
   selectTool: (toolId) => {
     if (!toolId) {
       set({ activeToolId: null });
@@ -94,8 +105,8 @@ export const useDevToolsStore = create<DevToolsState>()((set, get) => ({
 
   hydratePrefs: () => {
     set({
-      favorites: readStringArray(FAVORITES_KEY),
-      recentToolIds: readStringArray(RECENT_KEY),
+      favorites: readToolIds(FAVORITES_KEY),
+      recentToolIds: readToolIds(RECENT_KEY),
     });
   },
 }));

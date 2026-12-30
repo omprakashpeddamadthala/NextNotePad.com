@@ -51,6 +51,7 @@ import {
 import { defaultFilter } from "cmdk";
 import { useDialogStore } from "@/store/dialogStore";
 import { useDevToolsStore } from "@/store/devToolsStore";
+import { keepState } from "@/components/devTools/useKeptState";
 import { DEV_TOOLS } from "@/services/devTools/registry";
 import { useSettingsStore } from "@/store/settingsStore";
 import { useLockStore } from "@/store/lockStore";
@@ -554,14 +555,23 @@ function buildCommands(): PaletteCommand[] {
       icon: Wrench,
       run: () => useDevToolsStore.getState().openHub(null),
     },
-    ...DEV_TOOLS.map((tool) => ({
-      id: `devtool-${tool.id}`,
-      label: `Dev Tool: ${tool.title}`,
-      keywords: tool.keywords,
-      category: "Developer",
-      icon: Wrench,
-      run: () => useDevToolsStore.getState().openHub(tool.id),
-    })),
+    ...DEV_TOOLS.flatMap((tool): PaletteCommand[] => {
+      const command = { category: "Developer", icon: Wrench };
+      const open = () => useDevToolsStore.getState().openHub(tool.id);
+      if (!tool.modes) {
+        return [{ ...command, id: `devtool-${tool.id}`, label: `Dev Tool: ${tool.title}`, keywords: tool.keywords, run: open }];
+      }
+      return tool.modes.map((mode) => ({
+        ...command,
+        id: `devtool-${tool.id}-${mode.label}`,
+        label: `Dev Tool: ${tool.title} — ${mode.label}`,
+        keywords: mode.keywords,
+        run: () => {
+          keepState(`${tool.id}.action`, mode.transforms[0].label);
+          open();
+        },
+      }));
+    }),
   ];
 
   return [...shortcutCommands, ...extraCommands];

@@ -121,7 +121,7 @@ For every task:
 
 ---
 
-## 25. Current task — Improvement plan, Phase 3: connect and trim (approved 2026-12-30; Step A built 2026-12-30; Steps B, C and D to do)
+## 25. Current task — Improvement plan, Phase 3: connect and trim (approved 2026-12-30; Steps A and B built 2026-12-30; Steps C and D to do)
 
 **What the user asked (2026-12-30):** "Check out the main branch and fix all", with the document "NextNotePad: product audit and developer roadmap".
 
@@ -158,7 +158,7 @@ Every problem in the audit was compared with the code on `main`. The palette was
 - **Fold in:** Regex Escape into Regex Tester, Slug into Case Converter, Sort & Dedupe into Whitespace Cleanup.
 - Every function of a merged tool stays. Old stars, recent tools and Smart Paste links lead to the new tool, and old names still find it in search.
 - All seven `/tools` addresses stay the same. The number 52 changes everywhere it is shown.
-- The "Popular" list goes. The tools panel can also open as an editor tab.
+- The "Popular" list goes. The tools can also open large in the editor area, the same way Calendar & Goals does.
 - Selected text fills a tool's input when the tool opens. Without a selection it works as today.
 - Limit: the audit says to check usage data first, but the app has none. The removal list is a judgment.
 

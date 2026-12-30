@@ -20,6 +20,9 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 import { SkeletonText } from "@/components/ui/skeleton";
+import { useDevToolsStore } from "@/store/devToolsStore";
+import { useAdminViewStore } from "@/store/adminViewStore";
+import { closeAllSpecialViews } from "@/services/specialViews";
 import { useUIStore } from "@/store/uiStore";
 import { useKeyboardShortcuts } from "@/hooks/useKeyboardShortcuts";
 import { useIsMobile } from "@/hooks/useMediaQuery";
@@ -164,6 +167,12 @@ const DeleteWorkspaceModal = dynamic(
 // shadows. Each raised panel clips its own content instead (.np-panel).
 const RAISED_PANEL_STYLE = { overflow: "visible" } as const;
 
+function expandTools(): void {
+  useAdminViewStore.getState().close();
+  closeAllSpecialViews();
+  useDevToolsStore.getState().setExpanded(true);
+}
+
 export function AppShell() {
   useKeyboardShortcuts();
   useAuthBootstrap();
@@ -177,6 +186,7 @@ export function AppShell() {
   const bottomPanelVisible = useUIStore((s) => s.bottomPanelVisible);
   const toolsRailVisible = useUIStore((s) => s.toolsRailVisible);
   const setToolsRailVisible = useUIStore((s) => s.setToolsRailVisible);
+  const toolsExpanded = useDevToolsStore((s) => s.expanded);
   const mobileSidebarOpen = useUIStore((s) => s.mobileSidebarOpen);
   const setMobileSidebarOpen = useUIStore((s) => s.setMobileSidebarOpen);
   const mobileEditorFocused = useUIStore((s) => s.mobileEditorFocused);
@@ -187,7 +197,7 @@ export function AppShell() {
   // Focus mode hides the surroundings instead of re-rendering the editor, so
   // the open note, cursor and undo history stay exactly as they were.
   const showSidebar = sidebarVisible && !focusMode;
-  const showToolsRail = toolsRailVisible && !focusMode;
+  const showToolsRail = toolsRailVisible && !toolsExpanded && !focusMode;
   const showBottomPanel = bottomPanelVisible && !focusMode;
   const editorFrameClass = focusMode
     ? "animate-in fade-in mx-auto h-full w-full max-w-4xl pt-6 duration-300"
@@ -326,7 +336,7 @@ export function AppShell() {
                   style={RAISED_PANEL_STYLE}
                 >
                   <aside aria-label="Developer tools" className="np-panel h-full w-full min-w-0">
-                    <DevToolsHubView docked onClose={() => setToolsRailVisible(false)} />
+                    <DevToolsHubView docked onExpandedChange={expandTools} onClose={() => setToolsRailVisible(false)} />
                   </aside>
                 </ResizablePanel>
               </>

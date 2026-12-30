@@ -15,13 +15,9 @@ import {
 import {
   base32Decode,
   base32Encode,
-  binaryToText,
   hexDecode,
   hexEncode,
-  morseToText,
   runRegexTest,
-  textToBinary,
-  textToMorse,
   unicodeEscape,
   unicodeUnescape,
 } from "./regexTextTools";
@@ -34,8 +30,8 @@ import {
   parseSemver,
 } from "./networkGitTools";
 import { generateClampCss, parseHexColor, wcagContrastRatio } from "./designTools";
-import { DEV_TOOLS } from "./registry";
-import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
+import { DEV_TOOLS, getDevToolById, searchTools } from "./registry";
+import { DEV_TOOL_COUNT, MERGED_TOOLS } from "@/lib/constants/devTools";
 
 test("JSON tools validate, sort, flatten, unflatten, query and infer TS", () => {
   assert.equal(validateJson('{"a":1}'), "Valid JSON — Object (1 keys)");
@@ -75,10 +71,8 @@ test("Invalid JSON always reports where the error is", () => {
 test("Encoders and regex tools round-trip cleanly", () => {
   const sample = "NextNotePad";
   assert.equal(hexDecode(hexEncode(sample)), sample);
-  assert.equal(binaryToText(textToBinary(sample)), sample);
   assert.equal(base32Decode(base32Encode(sample)), sample);
   assert.equal(unicodeUnescape(unicodeEscape("Hi ₹")), "Hi ₹");
-  assert.equal(morseToText(textToMorse("SOS 123")), "SOS 123");
 
   const reRes = runRegexTest("(\\d+)", "g", "v10 and v20", "X");
   assert.equal(reRes.matches.length, 2);
@@ -138,4 +132,43 @@ test("Cron next runs follow real cron rules", () => {
 
 test("The advertised tool count matches the tool list", () => {
   assert.equal(DEV_TOOL_COUNT, DEV_TOOLS.length);
+});
+
+test("Every merged tool leads to a tool that exists, and its old name still finds it", () => {
+  const oldNames: Record<string, string> = {
+    "json-flatten": "JSON Flatten / Unflatten",
+    "json-escape": "JSON String Escape / Unescape",
+    "json-path": "JSONPath Tester",
+    "json-to-typescript": "JSON to TypeScript",
+    "json-schema": "JSON Schema Generator",
+    "regex-escape": "Regex Escape",
+    "slug-generator": "Slug Generator",
+    "line-tools": "Sort & Dedupe Lines",
+    "base64-tool": "Base64 Encode / Decode",
+    "base32-tool": "Base32 Encode / Decode",
+    "url-encoder": "URL Encode / Decode",
+    "html-entities": "HTML Entities Encode / Decode",
+    "hex-converter": "Hex Encode / Decode",
+    "unicode-converter": "Unicode Escapes & Code Points",
+    "http-status-codes": "HTTP Status Codes Directory",
+    "http-headers-ref": "HTTP Headers Reference",
+    "mime-types-lookup": "MIME Type Lookup",
+  };
+  assert.deepEqual(Object.keys(MERGED_TOOLS).sort(), Object.keys(oldNames).sort());
+  for (const [oldId, name] of Object.entries(oldNames)) {
+    assert.ok(getDevToolById(MERGED_TOOLS[oldId]), oldId);
+    assert.ok(searchTools(name).some((tool) => tool.id === MERGED_TOOLS[oldId]), name);
+  }
+});
+
+test("Modes have unique button names, and every example works with every button that takes it", async () => {
+  for (const tool of DEV_TOOLS.filter((t) => t.kind === "transform")) {
+    const modes = tool.modes ?? [{ sampleInput: tool.sampleInput ?? "", transforms: tool.transforms ?? [], query: undefined }];
+    const labels = modes.flatMap((mode) => mode.transforms.map((t) => t.label));
+    assert.ok(labels.length > 0, tool.id);
+    assert.equal(new Set(labels).size, labels.length, tool.id);
+    for (const mode of modes) {
+      assert.ok(await mode.transforms[0].run(mode.sampleInput, mode.query?.initial ?? ""), `${tool.id}: ${mode.transforms[0].label}`);
+    }
+  }
 });

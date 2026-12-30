@@ -40,7 +40,7 @@ export function pasteActionsFor(kind: PasteKind, { indent, canShowTree }: PasteC
           label: "Format",
           run: async (text) => (await import("@/services/devTools/jsonTools")).formatJsonWithIndent(text, indent),
         },
-        { label: "To TypeScript", run: (text) => openTool("json-to-typescript", { "json-to-typescript.input": text }) },
+        { label: "To TypeScript", run: (text) => openTool("json-codegen", { "json-codegen.input": text, "json-codegen.action": "TypeScript Interfaces" }) },
         canShowTree
           ? {
               label: "Tree view",

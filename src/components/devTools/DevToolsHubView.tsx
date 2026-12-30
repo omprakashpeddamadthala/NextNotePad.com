@@ -6,8 +6,9 @@ import {
   ArrowLeft,
   ChevronRight,
   Clock,
+  Maximize2,
+  PanelRight,
   Search,
-  Sparkles,
   Star,
   Wrench,
   X,
@@ -18,12 +19,14 @@ import {
   DEV_TOOLS,
   DEV_TOOL_CATEGORIES,
   getDevToolById,
+  searchTools,
   type DevToolDef,
 } from "@/services/devTools/registry";
 import { useDevToolsStore } from "@/store/devToolsStore";
 import { runAction } from "@/services/shortcuts/actionRegistry";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { cn } from "@/lib/utils";
+import { fillFromSelection } from "./editorBridge";
 import { TransformToolPanel } from "./TransformToolPanel";
 import { CronHelperPanel } from "./CronHelperPanel";
 import { CurlConverterPanel } from "./CurlConverterPanel";
@@ -38,12 +41,10 @@ import {
   UuidNanoIdPanel,
 } from "./InteractivePanelsPrimary";
 import {
-  BrowserUaInspectorPanel,
   ColorContrastPanel,
   CommitBranchPanel,
   CssUnitsClampPanel,
   GitignorePanel,
-  JsonPathPanel,
   MockDataPanel,
   NumberBasePanel,
   ReferenceDirectoryPanel,
@@ -102,16 +103,12 @@ function renderPanel(tool: DevToolDef, onCloseModal?: () => void) {
       return <KeyPairPanel />;
     case "chmod-calculator":
       return <ChmodPanel />;
-    case "json-path":
-      return <JsonPathPanel />;
     case "mock-data-generator":
       return <MockDataPanel />;
     case "number-base-converter":
       return <NumberBasePanel />;
     case "url-inspector":
       return <UrlInspectorPanel />;
-    case "browser-ua-inspector":
-      return <BrowserUaInspectorPanel />;
     case "gitignore-builder":
       return <GitignorePanel />;
     case "conventional-commit":
@@ -124,9 +121,7 @@ function renderPanel(tool: DevToolDef, onCloseModal?: () => void) {
       return <CssUnitsClampPanel />;
     case "web-sandbox-playground":
       return <WebSandboxPanel />;
-    case "http-status-codes":
-    case "http-headers-ref":
-    case "mime-types-lookup":
+    case "http-reference":
     case "git-commands-ref":
     case "ascii-table":
     case "keyboard-inspector":
@@ -200,10 +195,15 @@ function ToolCard({
 export function DevToolsHubView({
   onClose,
   docked = false,
+  expanded,
+  onExpandedChange,
 }: {
   onClose?: () => void;
   /** Beside the note instead of covering it, so starting an editor action leaves it open. */
   docked?: boolean;
+  expanded?: boolean;
+  /** Given where the tools can switch between the side panel and the editor area. */
+  onExpandedChange?: (expanded: boolean) => void;
 }) {
   const activeToolId = useDevToolsStore((s) => s.activeToolId);
   const category = useDevToolsStore((s) => s.category);
@@ -224,18 +224,12 @@ export function DevToolsHubView({
   const activeTool = useMemo(() => getDevToolById(activeToolId), [activeToolId]);
 
   const filteredTools = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return DEV_TOOLS.filter((tool) => {
-      if (category !== "all" && tool.category !== category) return false;
-      if (!q) return true;
-      return (
-        tool.title.toLowerCase().includes(q) ||
-        tool.description.toLowerCase().includes(q) ||
-        tool.badge.toLowerCase().includes(q) ||
-        tool.keywords.some((k) => k.includes(q))
-      );
-    });
+    return searchTools(searchQuery).filter((tool) => category === "all" || tool.category === category);
   }, [category, searchQuery]);
+
+  useEffect(() => {
+    if (activeTool) fillFromSelection(activeTool);
+  }, [activeTool]);
 
   const favoriteTools = useMemo(
     () => favorites.map((id) => getDevToolById(id)).filter((t): t is DevToolDef => Boolean(t)),
@@ -254,6 +248,21 @@ export function DevToolsHubView({
     }
     return counts;
   }, []);
+
+  const sizeLabel = expanded ? "Move tools to the side panel" : "Open tools in the editor area";
+  const sizeButton = onExpandedChange && (
+    <Button
+      type="button"
+      size="icon"
+      variant="ghost"
+      onClick={() => onExpandedChange(!expanded)}
+      title={sizeLabel}
+      aria-label={sizeLabel}
+      className="size-7 shrink-0 cursor-pointer"
+    >
+      {expanded ? <PanelRight className="size-4" /> : <Maximize2 className="size-3.5" />}
+    </Button>
+  );
 
   if (activeTool) {
     const isFav = favorites.includes(activeTool.id);
@@ -299,6 +308,7 @@ export function DevToolsHubView({
               <Star className={cn("size-3.5", isFav && "fill-amber-500 text-amber-500")} />
               <span className="hidden @xl:inline">{isFav ? "Favorited" : "Favorite"}</span>
             </Button>
+            {sizeButton}
             {onClose && (
               <Button
                 type="button"
@@ -342,18 +352,21 @@ export function DevToolsHubView({
                 </p>
               </div>
             </div>
-            {onClose && (
-              <Button
-                type="button"
-                size="icon"
-                variant="outline"
-                onClick={onClose}
-                className="size-8 shrink-0 cursor-pointer @xl:hidden"
-                aria-label="Close Developer Tools"
-              >
-                <X className="size-4" />
-              </Button>
-            )}
+            <div className="flex items-center gap-1 @xl:hidden">
+              {sizeButton}
+              {onClose && (
+                <Button
+                  type="button"
+                  size="icon"
+                  variant="outline"
+                  onClick={onClose}
+                  className="size-8 shrink-0 cursor-pointer"
+                  aria-label="Close Developer Tools"
+                >
+                  <X className="size-4" />
+                </Button>
+              )}
+            </div>
           </div>
 
           <div className="flex w-full items-center gap-2 @xl:w-auto">
@@ -377,6 +390,7 @@ export function DevToolsHubView({
                 </button>
               )}
             </div>
+            <span className="hidden @xl:inline-flex">{sizeButton}</span>
             {onClose && (
               <Button
                 type="button"
@@ -467,26 +481,6 @@ export function DevToolsHubView({
               </div>
             )}
           </div>
-        )}
-
-        {!searchQuery && category === "all" && (
-          <section className="space-y-2.5">
-            <h3 className="text-xs font-semibold uppercase tracking-wider text-muted-foreground flex items-center gap-1.5">
-              <Sparkles className="size-3.5 text-amber-500" />
-              Popular Quick Tools
-            </h3>
-            <div className="grid grid-cols-1 @xl:grid-cols-2 @5xl:grid-cols-4 gap-3">
-              {DEV_TOOLS.filter((t) => t.featured).map((tool) => (
-                <ToolCard
-                  key={tool.id}
-                  tool={tool}
-                  isFav={favorites.includes(tool.id)}
-                  onSelect={() => selectTool(tool.id)}
-                  onToggleFavorite={() => toggleFavorite(tool.id)}
-                />
-              ))}
-            </div>
-          </section>
         )}
 
         {filteredTools.length === 0 ? (

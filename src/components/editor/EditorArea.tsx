@@ -19,6 +19,7 @@ import { useUIStore } from "@/store/uiStore";
 import { useDiffViewStore } from "@/store/diffViewStore";
 import { useMarkdownFullPageViewStore } from "@/store/markdownFullPageViewStore";
 import { useAdminViewStore } from "@/store/adminViewStore";
+import { useDevToolsStore } from "@/store/devToolsStore";
 import { useGoalsViewStore } from "@/store/goalsViewStore";
 import { useAuthStore } from "@/store/authStore";
 import { useWorkspaceStore } from "@/store/workspaceStore";
@@ -64,6 +65,11 @@ const GoalsCalendarView = dynamic(
       <div className="flex h-full items-center justify-center text-sm text-muted-foreground">Loading Calendar &amp; Goals…</div>
     ),
   },
+);
+
+const ExpandedDevTools = dynamic(
+  () => import("@/components/devTools/ExpandedDevTools").then((m) => m.ExpandedDevTools),
+  { ssr: false, loading: () => <SkeletonText lines={8} className="p-4" /> },
 );
 
 function MobileCodeModeBanner({
@@ -127,6 +133,7 @@ export function EditorArea({ keyboardOpen = false }: EditorAreaProps) {
   const markdownFullPageFileId = useMarkdownFullPageViewStore((s) => s.fileId);
   const adminViewOpen = useAdminViewStore((s) => s.isOpen);
   const goalsViewOpen = useGoalsViewStore((s) => s.isOpen);
+  const toolsExpanded = useDevToolsStore((s) => s.expanded);
   const markdownPreviewVisible = useUIStore((s) => s.markdownPreviewVisible);
   const markdownEditingFileIds = useUIStore((s) => s.markdownEditingFileIds);
   const setMarkdownEditing = useUIStore((s) => s.setMarkdownEditing);
@@ -214,6 +221,8 @@ export function EditorArea({ keyboardOpen = false }: EditorAreaProps) {
           />
         ) : goalsViewOpen ? (
           <GoalsCalendarView />
+        ) : toolsExpanded ? (
+          <ExpandedDevTools />
         ) : tabs.length === 0 || !activeTab ? (
           <EditorWelcome />
         ) : isMarkdown && !isEditingMarkdown ? (

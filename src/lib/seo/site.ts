@@ -1,3 +1,4 @@
+import { DEV_TOOL_COUNT } from "@/lib/constants/devTools";
 import type { Metadata, MetadataRoute } from "next";
 
 /**
@@ -55,7 +56,7 @@ export const SITE_PAGES: SitePage[] = [
     path: "/tools",
     title: "Free Developer Tools That Run in Your Browser",
     description:
-      "52 free tools for developers: JSON, regex, JWT, cURL, cron, Base64, hashing, colors and more. They run in your browser, with no account needed.",
+      `${DEV_TOOL_COUNT} free tools for developers: JSON, regex, JWT, cURL, cron, Base64, hashing, colors and more. They run in your browser, with no account needed.`,
     navLabel: "All tools",
     section: "tools",
     primaryKeyword: "online developer tools",
