@@ -83,6 +83,10 @@ export default function FeaturesPage() {
           log, and one click copies a summary for your standup.
         </li>
         <li>
+          <strong>A start-of-day screen.</strong> With no note open, you see
+          today&apos;s log, open tasks, favorites and recent files.
+        </li>
+        <li>
           <strong>Open tasks.</strong> Lines that start with{" "}
           <code>- [ ]</code> in any note appear together in one list. Tick them
           there and the note is updated.
