@@ -104,7 +104,37 @@ CLAUDE.md was written as a general template. These parts don't match this app:
 1. **Supabase** — CLAUDE.md says Supabase. This app uses Prisma + Postgres + Google Drive. Supabase is **not** used.
 2. **Vercel** — CLAUDE.md says Vercel. This app ships as a Docker image.
 3. **Folders** — CLAUDE.md lists `/app`, `/app/(admin)`, `/app/interview/[token]`, `/supabase`. This app keeps code in `/src` (`src/app`, `src/components`, `src/lib`, `src/services`, `src/store`) and `/prisma`. There are no interview or candidate pages.
-4. **Secrets** — `Dockerfile` and `docker-compose.yml` contain a real-looking database password and server IP as default values. That breaks the "never put passwords in code" rule and should be moved out and the password changed.
+4. **Secrets** — `Dockerfile` and `docker-compose.yml` contain a real database password and server address as default values. Plan below.
+
+### Plan — take the database password out of the public files (approved and built 2026-12-30; server settings and new password by user pending)
+
+**What the check found**
+- The repository and the Docker image on Docker Hub are both public, so the password has been readable since 2026-10-03.
+- `.env` and `.env.local` were never committed. No other password or key was found in the files or the history.
+- If `JWT_SECRET` is not set on the server, sign-in sessions are protected by a key made from this same password (`src/lib/auth/jwtSecret.ts`). Someone who knows it could then sign in as another user. Without the password, the app would fall back to a key written in the public code, which is just as unsafe.
+- The build does not need a real database. A placeholder is enough, as in the GitHub checks.
+
+**Changes**
+1. `Dockerfile`: a placeholder address while building, and no database values at all in the finished image.
+2. `docker-compose.yml`: no default values. It stops with a clear message when `DATABASE_URL` or `JWT_SECRET` is missing.
+3. New `src/instrumentation.ts`: in production the app checks both values when it starts, and stops with a clear message when one is missing.
+4. `jwtSecret.ts`: in production only `JWT_SECRET` is used. The two unsafe fallbacks stay for local development only.
+5. `README.md`: which values the server needs.
+
+**Not changed**
+- The database, its data, sign-in itself, and the git history. Rewriting history would not help, because the password is already public and has to be changed anyway.
+
+**Order for the user — the site stops if this is skipped**
+1. Set `DATABASE_URL` and `JWT_SECRET` on the server.
+2. Merge, which publishes the new image, and deploy it. If `JWT_SECRET` is new, everyone signs in once more.
+3. Change the database password, and put the new one in `DATABASE_URL`.
+4. Allow only the app's server to reach the database.
+5. Delete old image versions on Docker Hub.
+
+If the site may be running without `JWT_SECRET`, or strangers may have used the password, do step 3 first and accept a short interruption.
+
+**Done when**
+- No password in tracked files, tests and build pass, the app starts with both values and stops with a clear message without them
 
 ---
 
@@ -348,7 +378,7 @@ The app should feel like real, solid layers lit from above: the frame at the bac
 **What the user asked (2026-11-22):** "remove workspace table, do not store in db, store that info in Google Drive itself", then "remove the copy tool".
 
 ### What exists today
-- Workspaces, folders, files and settings are **already** stored only in Google Drive. The new database (`144.24.155.218`) has just 2 tables: `User` and `AppConfig`. There is no workspace table in it.
+- Workspaces, folders, files and settings are **already** stored only in Google Drive. The new database (the new server) has just 2 tables: `User` and `AppConfig`. There is no workspace table in it.
 - The only code that still reads workspace data from a database is the one-time copy tool `src/lib/drive/legacyMigration.ts`. It runs on every Drive request (from `src/lib/drive/session.ts`) and copies old `Workspace` / `Folder` / `File` / `UserSettings` rows into Drive if they exist.
 
 ### Planned changes
@@ -364,7 +394,7 @@ The app should feel like real, solid layers lit from above: the frame at the bac
 - How workspaces are saved in Drive does not change.
 
 ### Risk (accepted by user)
-Anyone whose notes are still only in the old database (`103.99.36.194`) and were never copied to Drive will no longer get them copied automatically.
+Anyone whose notes are still only in the old database (the old server) and were never copied to Drive will no longer get them copied automatically.
 
 ### Done when
 - Types, lint and build pass

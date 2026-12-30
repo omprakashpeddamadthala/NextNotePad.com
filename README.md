@@ -52,7 +52,7 @@ You need Node.js 22 and a PostgreSQL database.
    | `DATABASE_URL`                             | PostgreSQL address, e.g. `postgresql://user:password@localhost:5432/nextnotepad`. Put this one in `.env`, because the Prisma commands read only that file. |
    | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET` | Google Cloud Console → APIs & Services → Credentials → OAuth 2.0 Client ID (Web application)                                                               |
    | `GOOGLE_REDIRECT_URI`                      | Must match an authorized redirect URI on that client. Locally: `http://localhost:3000/api/auth/google/callback`                                            |
-   | `JWT_SECRET`                               | Required. Signs session cookies; without it, logins are signed with a guessable key. Generate one with `openssl rand -base64 32`                           |
+   | `JWT_SECRET`                               | Required. Signs session cookies; without it, the live app does not start. Generate one with `openssl rand -base64 32`                           |
    | `ADMIN_EMAIL`                              | The Google account that is always an admin                                                                                                                 |
    | `GEMINI_API_KEY`, `GEMINI_MODEL`           | Optional. Can also be set in the Admin Panel                                                                                                               |
 
@@ -136,6 +136,8 @@ docker compose up --build
 ```
 
 This builds the image and serves the app on port 3000. Set `DATABASE_URL`, `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI` and `JWT_SECRET` in your shell or `.env` first.
+
+The published image contains no settings, because it is public. Your server has to pass in the same five values. Without `DATABASE_URL` or `JWT_SECRET` the app stops at start and the log says which one is missing.
 
 GitHub Actions checks types, lint and the build on every pull request and push to `main`. Pushes to `main` also publish the Docker image to Docker Hub.
 

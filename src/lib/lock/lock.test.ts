@@ -205,7 +205,26 @@ test("getTodayDateString uses the UTC calendar day", () => {
   assert.equal(getTodayDateString(new Date("2026-12-31T00:00:00-05:00")), "2026-12-31");
 });
 
-test("resolveJwtSecret preserves the legacy key derivation order", () => {
+test("the live app refuses to sign with anything but JWT_SECRET", () => {
+  const env = process.env as Record<string, string | undefined>;
+  const saved = { jwt: env.JWT_SECRET, node: env.NODE_ENV, db: env.DATABASE_PASSWORD };
+  const opts = { name: "session", derivedPrefix: "np-", fallback: "default-key" };
+  try {
+    env.NODE_ENV = "production";
+    env.DATABASE_PASSWORD = "db";
+    delete env.JWT_SECRET;
+    assert.throws(() => resolveJwtSecret(opts), /JWT_SECRET is not set/);
+    env.JWT_SECRET = "explicit";
+    assert.equal(new TextDecoder().decode(resolveJwtSecret(opts)), "explicit");
+  } finally {
+    for (const [name, value] of [["JWT_SECRET", saved.jwt], ["NODE_ENV", saved.node], ["DATABASE_PASSWORD", saved.db]] as const) {
+      if (value === undefined) delete env[name];
+      else env[name] = value;
+    }
+  }
+});
+
+test("resolveJwtSecret preserves the key order for local development", () => {
   const saved = { jwt: process.env.JWT_SECRET, db: process.env.DATABASE_PASSWORD };
   const decode = (bytes: Uint8Array) => new TextDecoder().decode(bytes);
   const opts = { name: "test", derivedPrefix: "np-test-", fallback: "default-key" };
