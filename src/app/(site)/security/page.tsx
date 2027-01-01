@@ -58,10 +58,17 @@ export default function SecurityPage() {
         with a passphrase (see below), or use guest mode.
       </p>
       <p>
-        NextNotePad&apos;s database holds only what is needed to run your
+        NextNotePad&apos;s database holds what is needed to run your
         account: your Google account ID and email address, the sign-in tokens
         used to reach your Drive on your behalf, account flags, and (if you turn
         it on) a hashed app-lock password.
+      </p>
+      <p>
+        For signed-in users it also records how long you used the editor each
+        day and when you were last active. The site&apos;s admins can see this
+        together with your name and email address. It does not include which
+        notes you opened or what you wrote. Everyone can see how many signed-in
+        users are online, but not who they are. Guests are not counted.
       </p>
 
       <h3>What the drive.file permission means</h3>

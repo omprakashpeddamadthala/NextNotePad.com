@@ -12,7 +12,7 @@ datasource db {
 
 // Google Drive is the source of truth for all application data (workspaces, folders, files,
 // settings, recents — see src/lib/drive/). The database holds only authentication / account
-// identity, plus the deployment-wide AppConfig below (admin AI keys, not per-user data).
+// identity, daily activity (UserActivity), and the deployment-wide AppConfig below (admin AI keys).
 
 model User {
   id        String   @id @default(cuid())
@@ -45,8 +45,23 @@ model User {
   lockFailedAttempts     Int       @default(0)
   lockLockedUntil        DateTime?
 
+  activity UserActivity[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+// One row per signed-in user per day. Online status and daily time both come from it.
+model UserActivity {
+  userId        String
+  day           String // YYYY-MM-DD, India time
+  activeSeconds Int      @default(0)
+  lastSeenAt    DateTime
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@id([userId, day])
+  @@index([day])
+  @@index([lastSeenAt])
 }
 
 /**

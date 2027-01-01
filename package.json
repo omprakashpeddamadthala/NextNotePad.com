@@ -34,6 +34,7 @@
     "test:snippets": "tsx --test src/services/snippets/snippetText.test.ts",
     "test:daily-log": "tsx --test src/services/dailyLog/dailyLog.test.ts",
     "test:save-status": "tsx --test src/store/syncStatusStore.test.ts",
+    "test:activity": "tsx --test src/lib/activity/activityRules.test.ts",
     "seo:audit": "tsx scripts/seo-audit.ts"
   },
   "dependencies": {

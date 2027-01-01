@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 import {
+  Activity,
   ShieldCheck,
   X,
   ChevronLeft,
@@ -32,6 +33,7 @@ import { useAdminViewStore } from "@/store/adminViewStore";
 import { useAuthStore } from "@/store/authStore";
 import { fetchJson, jsonBody } from "@/lib/api/fetchJson";
 import { cn } from "@/lib/utils";
+import { AdminActivitySection } from "./AdminActivitySection";
 import { AdminAiConfigSection } from "./AdminAiConfigSection";
 
 interface AdminUserDto {
@@ -141,7 +143,7 @@ export function AdminView() {
             type="button"
             onClick={() => setSection("users")}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
+              "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
               activeSection === "users"
                 ? "bg-primary text-primary-foreground shadow-key font-semibold"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
@@ -165,9 +167,23 @@ export function AdminView() {
 
           <button
             type="button"
+            onClick={() => setSection("activity")}
+            className={cn(
+              "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
+              activeSection === "activity"
+                ? "bg-primary text-primary-foreground shadow-key font-semibold"
+                : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
+            )}
+          >
+            <Activity className="size-3.5" />
+            <span>Activity</span>
+          </button>
+
+          <button
+            type="button"
             onClick={() => setSection("ai-config")}
             className={cn(
-              "flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
+              "flex shrink-0 items-center gap-1.5 whitespace-nowrap px-2.5 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer",
               activeSection === "ai-config"
                 ? "bg-primary text-primary-foreground shadow-key font-semibold"
                 : "text-muted-foreground hover:text-foreground hover:bg-muted/50",
@@ -189,6 +205,8 @@ export function AdminView() {
       <div className="np-scrollbar bg-background min-h-0 flex-1 overflow-auto px-4 py-4 sm:px-6">
         {activeSection === "ai-config" ? (
           <AdminAiConfigSection />
+        ) : activeSection === "activity" ? (
+          <AdminActivitySection />
         ) : (
           <div className="space-y-4">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
