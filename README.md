@@ -4,7 +4,7 @@ A fast, Notepad++-style text editor that runs in the browser, built with Next.js
 
 ![How NextNotePad saves notes: guests save to browser storage, signed-in users save to Google Drive after a session check](docs/architecture.svg)
 
-Guest notes are saved only in the browser. Signed-in notes go to Google Drive, and the database holds only accounts and AI settings. The AI tools send the selected text to Google Gemini.
+Guest notes are saved only in the browser. Signed-in notes go to Google Drive, and the database holds only accounts, daily activity times and AI settings. The AI tools send the selected text to Google Gemini.
 
 ## Features
 

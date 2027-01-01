@@ -29,6 +29,7 @@ import { useDevToolsStore } from "@/store/devToolsStore";
 import { openFileForUser } from "@/services/openFile";
 import type { FileNode } from "@/types/file";
 import { HomeTasks } from "./HomeTasks";
+import { OnlineCount } from "./OnlineCount";
 import { AppLogo } from "@/components/ui/AppLogo";
 import { TiltCard } from "@/components/ui/TiltCard";
 import { APP_VERSION } from "@/lib/constants/version";
@@ -163,10 +164,13 @@ export function EditorWelcome() {
             </div>
           </div>
 
-          <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/85 px-3 py-1 text-xs font-medium text-foreground shadow-raised">
-            <SaveStatusDot phase={saveStatus.phase} />
-            {saveStatus.label}
-          </span>
+          <div className="flex flex-wrap items-center gap-2">
+            <OnlineCount />
+            <span className="inline-flex items-center gap-1.5 rounded-full border border-border/70 bg-card/85 px-3 py-1 text-xs font-medium text-foreground shadow-raised">
+              <SaveStatusDot phase={saveStatus.phase} />
+              {saveStatus.label}
+            </span>
+          </div>
         </div>
 
         {/* Full-Width Quick Start Row */}

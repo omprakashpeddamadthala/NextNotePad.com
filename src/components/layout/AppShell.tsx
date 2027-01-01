@@ -39,6 +39,7 @@ import { CenterApiLoader } from "./CenterApiLoader";
 import { DriveLoadingScreen } from "./DriveLoadingScreen";
 import { FocusModeExit } from "./FocusModeExit";
 import { useDocumentTitle } from "@/hooks/useDocumentTitle";
+import { useActivitySignal } from "@/hooks/useActivitySignal";
 import { useAutoSyncNotes } from "@/hooks/useAutoSyncNotes";
 import { useLocalMirror } from "@/hooks/useLocalMirror";
 import { useDictationHotkey } from "@/hooks/useDictationHotkey";
@@ -177,6 +178,7 @@ export function AppShell() {
   useAutoSyncNotes();
   useLocalMirror();
   useDictationHotkey();
+  useActivitySignal();
 
   const sidebarVisible = useUIStore((s) => s.sidebarVisible);
   const bottomPanelVisible = useUIStore((s) => s.bottomPanelVisible);

@@ -1,6 +1,6 @@
 # NextNotePad.com — Project Spec
 
-_Last updated: 2026-12-30 · App version 1.0.0_
+_Last updated: 2027-01-01 · App version 1.0.0_
 
 This is the blueprint Claude reads before doing anything. It describes the app **as it exists today**. Any new task adds a section under "Current task" and must be approved before code is written.
 
@@ -27,7 +27,7 @@ Main features: Monaco editor (the VS Code editor), tabs and split view, file exp
 | Styling   | Tailwind CSS 4 + shadcn/ui (Radix)                                                            |
 | Editor    | Monaco Editor                                                                                 |
 | State     | Zustand, TanStack React Query                                                                 |
-| Database  | PostgreSQL via Prisma 7 — **accounts and admin config only**                                  |
+| Database  | PostgreSQL via Prisma 7 — **accounts, daily activity and admin config only**                                  |
 | User data | Google Drive API (signed in) / IndexedDB + localStorage (guest)                               |
 | Auth      | Google OAuth 2.0 + JWT session cookie (`jose`)                                                |
 | AI        | Google Gemini (`@google/genai`)                                                               |
@@ -57,7 +57,7 @@ Main features: Monaco editor (the VS Code editor), tabs and split view, file exp
 
 ### Admin only
 
-- Admin Panel inside the app: list / block / promote users (`/api/admin/users`), change AI keys and models (`/api/admin/ai-config`).
+- Admin Panel inside the app: list / block / promote users (`/api/admin/users`), see who is online and daily time spent (`/api/admin/activity`), change AI keys and models (`/api/admin/ai-config`).
 
 ---
 
@@ -66,6 +66,7 @@ Main features: Monaco editor (the VS Code editor), tabs and split view, file exp
 **PostgreSQL (Prisma)** — `prisma/schema.prisma`
 
 - `User` — Google id, email, name, avatar, Google tokens (server only), `isAdmin`, `blocked`, password-lock settings.
+- `UserActivity` — one row per signed-in user per day: active seconds and last-seen time.
 - `AppConfig` — one row: Gemini API key and model name (falls back to env vars when empty).
 - Nothing else. Workspaces, folders, files and settings live only in Google Drive.
 
@@ -151,7 +152,55 @@ For every task:
 
 ---
 
-## 25. Current task — Improvement plan, Phase 3: connect and trim (approved and built 2026-12-30; real Google sign-in and local files in Chrome by user pending)
+## 26. Current task — Admin activity and live online count (approved and built 2027-01-01; table added to the `nextnotepad` database 2027-01-01; real Google sign-in check by user pending)
+
+**What the user asked (2027-01-01):** "Add admin features, like any users logged in. I need to know the status of how many users are logged in daily and how many hours they are spending on the site. Show home page live status of online users."
+
+### How it works
+Sign-in lasts a year, so counting sign-ins would miss most visits. This counts **days a signed-in person used the app**. There is no earlier data, so numbers start on the day this goes live.
+
+1. **Signal:** while a signed-in user has the app open and visible, the browser tells the server "still here" once a minute. It stops when the page is hidden, the app is locked, or there was no typing, click, touch or scroll for 5 minutes.
+2. **Time:** the server adds the time since that user's last signal, only if the gap is 90 seconds or less. Two open tabs are not counted twice. Accurate to about a minute per visit.
+3. **Online:** a signal in the last 2 minutes.
+4. **Day:** midnight to midnight, India time.
+
+### What you see
+- **Admin Panel, "Activity" tab** (admins only): online now, users today, hours today; who is online; users and hours per day for the last 30 days; each person's time for a chosen day. Refreshes every minute.
+- **Home screen in the editor** (everyone, including guests): a small "3 users online" label beside the save status. Only the number, never names. Hidden if it can't be loaded.
+
+### Data
+One new table, `UserActivity`, with one row per user per day: user, day, active seconds, last seen. No note names, text, pages, IP addresses or devices.
+
+It is added with one SQL file, `prisma/migrations/20270101000000_add_user_activity/migration.sql`, which only creates this table. It must run **before** the new version goes live, and only after the user says yes to the exact database. Without the table the rest of the app keeps working.
+
+### Routes
+| Route | Who | Does |
+| --- | --- | --- |
+| `GET /api/activity` | Everyone | Returns the online number, remembered for 15 seconds to protect the database |
+| `POST /api/activity` | Signed in and unlocked | Records the signal |
+| `GET /api/admin/activity?day=` | Admins | Returns the daily totals, who is online, and the chosen day per user |
+
+### Decided
+- The online number is visible to everyone, even when it is 0 or 1
+- Guests are not counted, because that would mean giving every visitor a tracking ID
+- The security page says that daily active time and last-seen time are stored, and that admins can see them
+
+### Not included
+- Time on the public pages, such as `/tools` and `/guides`, which load none of the editor's code
+- Charts, export, email reports, and automatic deletion of old rows
+
+### Not changed
+- Sign-in, notes, Google Drive, existing tables, and the Users and AI Config tabs
+
+### Done when
+- Types, lint, tests and the build pass. A new test covers the time rules.
+- Checked in the browser as a guest, a signed-in user and an admin, on desktop and phone width, with no console errors
+- Guests and normal users are refused by the admin route
+- The user checks it with a real Google sign-in
+
+---
+
+## 25. Previous task — Improvement plan, Phase 3: connect and trim (approved and built 2026-12-30; real Google sign-in and local files in Chrome by user pending)
 
 **What the user asked (2026-12-30):** "Check out the main branch and fix all", with the document "NextNotePad: product audit and developer roadmap".
 
